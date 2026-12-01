@@ -76,10 +76,10 @@ INTRADAY_MODEL_RETRAIN_AGE_DAYS = 21
 INTRADAY_MODEL_RETRAIN_RETRY_DAYS = 7
 INTRADAY_MODEL_MAX_AGE_DAYS = 90
 EXTENDED_HOURS_MAX_INTRADAY_MODEL_AGE_DAYS = 30
-# The independently trained metrics fallback expires sooner than primary
-# intraday models and is enabled separately for each symbol/session only after
-# chronological holdout validation.
-INTRADAY_METRICS_FALLBACK_MAX_AGE_DAYS = 21
+# The fallback uses a chronological train/calibration/test split, so its
+# calibration data can predate artifact creation. Keep it fresh across the
+# weekly validation refresh while retaining a bounded expiry.
+INTRADAY_METRICS_FALLBACK_MAX_AGE_DAYS = 28
 INTRADAY_METRICS_FALLBACK_MIN_TEST_SAMPLES = 100
 INTRADAY_METRICS_FALLBACK_MIN_TEST_SESSIONS = 8
 INTRADAY_METRICS_FALLBACK_MAX_BRIER = 0.27
