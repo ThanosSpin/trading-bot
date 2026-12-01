@@ -24,7 +24,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 import joblib
 
 import config
-from predictive_model.data_loader import fetch_historical_data
+from predictive_model.data_loader import fetch_historical_data, fetch_intraday_history
 from predictive_model.model_evaluation import promotion_decision
 from predictive_model.model_xgb import train_model
 
@@ -33,6 +33,7 @@ DAILY_PERIOD = "3y"
 DAILY_INTERVAL = "1d"
 INTRADAY_PERIOD = "60d"
 INTRADAY_INTERVAL = "15m"
+INTRADAY_LOOKBACK_MINUTES = 60 * 24 * 60
 MODES = ("daily", "intraday_mr", "intraday_mom")
 MAX_MONTHLY_BACKUPS = 6
 
@@ -186,7 +187,12 @@ def _artifact_summary(artifact: dict) -> dict:
 def _fetch_training_data(symbol: str, mode: str):
     if mode == "daily":
         return fetch_historical_data(symbol, period=DAILY_PERIOD, interval=DAILY_INTERVAL)
-    return fetch_historical_data(symbol, period=INTRADAY_PERIOD, interval=INTRADAY_INTERVAL)
+    return fetch_intraday_history(
+        symbol,
+        lookback_minutes=INTRADAY_LOOKBACK_MINUTES,
+        interval=INTRADAY_INTERVAL,
+        include_extended_hours=True,
+    )
 
 
 def _train_to_stage(
@@ -472,7 +478,10 @@ def main() -> int:
     print(f"[MONTHLY] Symbols: {', '.join(symbols)}")
     print(f"[MONTHLY] Modes: {', '.join(MODES)}")
     print(f"[MONTHLY] Model directory: {MODEL_DIR}")
-    print(f"[MONTHLY] Intraday history: {INTRADAY_PERIOD} @ {INTRADAY_INTERVAL}")
+    print(
+        f"[MONTHLY] Intraday history: {INTRADAY_PERIOD} @ {INTRADAY_INTERVAL} "
+        "(extended hours enabled)"
+    )
     print(f"[MONTHLY] Multiclass: {USE_MULTICLASS}")
     print(f"[MONTHLY] Two-stage targets: {USE_TWO_STAGE}")
 
