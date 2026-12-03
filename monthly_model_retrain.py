@@ -462,10 +462,30 @@ def main() -> int:
             "and replace no active artifacts"
         ),
     )
+    parser.add_argument(
+        "--paper-experiment",
+        action="store_true",
+        help=(
+            "Paper-only experiment: install every successfully trained candidate "
+            "in the isolated models_paper directory, even if its promotion gate rejects it"
+        ),
+    )
     parser.add_argument("--no-email", action="store_true")
     args = parser.parse_args()
-    if args.validate_only and args.shadow:
-        parser.error("--validate-only and --shadow cannot be used together")
+    if args.validate_only and (args.shadow or args.paper_experiment):
+        parser.error("--validate-only cannot be combined with --shadow or --paper-experiment")
+    if args.shadow and args.paper_experiment:
+        parser.error("--shadow and --paper-experiment cannot be used together")
+    if args.paper_experiment:
+        isolated_paper_model_dir = (PROJECT_ROOT / "models_paper").resolve()
+        if (
+            str(config.BOT_ENV).strip().lower() != "paper"
+            or MODEL_DIR != isolated_paper_model_dir
+        ):
+            parser.error(
+                "--paper-experiment requires BOT_ENV=paper and MODEL_DIR="
+                f"{isolated_paper_model_dir}; refusing to replace shared models"
+            )
 
     symbols = _symbols(args.symbols)
     run_id = datetime.now().strftime("%Y%m%dT%H%M%S")
@@ -478,6 +498,11 @@ def main() -> int:
     print(f"[MONTHLY] Symbols: {', '.join(symbols)}")
     print(f"[MONTHLY] Modes: {', '.join(MODES)}")
     print(f"[MONTHLY] Model directory: {MODEL_DIR}")
+    if args.paper_experiment:
+        print(
+            "[PAPER EXPERIMENT] Promotion gates are recorded but bypassed for "
+            "successfully trained artifacts in models_paper only."
+        )
     print(
         f"[MONTHLY] Intraday history: {INTRADAY_PERIOD} @ {INTRADAY_INTERVAL} "
         "(extended hours enabled)"
@@ -492,7 +517,7 @@ def main() -> int:
         summaries, rejections, failures = _train_to_stage(
             symbols,
             stage_dir,
-            enforce_promotion_gate=not args.shadow,
+            enforce_promotion_gate=not (args.shadow or args.paper_experiment),
         )
 
     accepted_count = sum(
@@ -519,6 +544,7 @@ def main() -> int:
         "status": status,
         "validate_only": args.validate_only,
         "shadow": args.shadow,
+        "paper_experiment": args.paper_experiment,
         "symbols": symbols,
         "modes": list(MODES),
         "expected_models": expected_models,
@@ -532,15 +558,29 @@ def main() -> int:
         "failures": failures,
     }
 
-    if not failures and not args.validate_only and not args.shadow:
-        accepted_labels = [
-            label
-            for label, summary in summaries.items()
-            if (summary.get("promotion") or {}).get("accepted") is True
-        ]
+    should_promote = (
+        not args.validate_only
+        and not args.shadow
+        and (not failures or args.paper_experiment)
+    )
+    if should_promote:
+        if args.paper_experiment:
+            # Only artifacts successfully serialized and validated are eligible
+            # for the paper experiment; failed symbols keep their old champions.
+            candidate_labels = []
+            for label in summaries:
+                symbol, mode = label.split("/", 1)
+                if (stage_dir / f"{symbol}_{mode}_xgb.pkl").exists():
+                    candidate_labels.append(label)
+        else:
+            candidate_labels = [
+                label
+                for label, summary in summaries.items()
+                if (summary.get("promotion") or {}).get("accepted") is True
+            ]
         promoted_labels, promotion_failures = _promote_accepted(
             stage_dir,
-            accepted_labels,
+            candidate_labels,
         )
         failures.extend(promotion_failures)
         report["promoted_artifacts"] = promoted_labels
@@ -560,6 +600,11 @@ def main() -> int:
     if failures:
         if args.validate_only:
             print("[MONTHLY] FAILED - one or more active artifacts are invalid.")
+        elif args.paper_experiment:
+            print(
+                "[MONTHLY] PAPER EXPERIMENT PARTIAL/FAILED - successful staged "
+                "paper candidates may be active; failed candidates were left unchanged."
+            )
         else:
             print(
                 "[MONTHLY] FAILED - failed artifact promotions were rolled back; "
@@ -570,11 +615,19 @@ def main() -> int:
         return 1
 
     if rejections:
-        print(
-            f"[MONTHLY] COMPLETED - {len(summaries)} models evaluated; "
-            f"{accepted_count} accepted, {rejected_count} rejected; "
-            f"{report.get('promoted_count', 0)} promoted; rejected champions unchanged."
-        )
+        if args.paper_experiment:
+            print(
+                f"[MONTHLY] PAPER EXPERIMENT COMPLETED - {len(summaries)} models "
+                f"evaluated; {accepted_count} passed and {rejected_count} failed "
+                f"promotion gates; {report.get('promoted_count', 0)} trained "
+                "candidates installed in models_paper."
+            )
+        else:
+            print(
+                f"[MONTHLY] COMPLETED - {len(summaries)} models evaluated; "
+                f"{accepted_count} accepted, {rejected_count} rejected; "
+                f"{report.get('promoted_count', 0)} promoted; rejected champions unchanged."
+            )
         return 0
 
     if stage_dir.exists():
@@ -584,6 +637,8 @@ def main() -> int:
         action = "validated"
     elif args.shadow:
         action = "trained and evaluated in shadow mode; none promoted"
+    elif args.paper_experiment:
+        action = "trained and installed paper-only experimental candidates"
     else:
         action = "trained, validated, and promoted"
     print(f"[MONTHLY] SUCCESS - {expected_models} models {action}.")
