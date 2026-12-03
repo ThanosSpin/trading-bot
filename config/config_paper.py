@@ -30,9 +30,17 @@ if not API_SECRET:
 
 DATA_DIR = BASE_DIR / "data_paper"
 LOGS_DIR = BASE_DIR / "logs_paper"
+MODEL_DIR = BASE_DIR / "models_paper"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def get_model_path(symbol):
+    """Use paper-specific legacy model artifacts as well as XGBoost models."""
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    return os.path.join(MODEL_DIR, f"model_{symbol}.pkl")
 
 PORTFOLIO_PATH = str(DATA_DIR / "portfolio.json")
 LOG_FILE = str(LOGS_DIR / "trading_bot.log")
