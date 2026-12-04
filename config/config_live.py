@@ -8,6 +8,9 @@ from .config_base import (
     LIVE2_API_KEY,
     LIVE2_API_SECRET,
     LIVE2_BASE_URL,
+    LIVE_ENTRY_SYMBOLS as _BASE_LIVE_ENTRY_SYMBOLS,
+    PRE_MARKET_SYMBOLS as _BASE_PRE_MARKET_SYMBOLS,
+    SYMBOL as _BASE_SYMBOLS,
 )
 
 
@@ -33,6 +36,17 @@ if BOT_ENV == "live":
     BASE_URL = LIVE_BASE_URL
 
     DATA_DIR = BASE_DIR / "data"
+
+    # NVDA is intentionally outside the primary live bot's universe while
+    # the user manages their manually purchased position. Keep live2 and paper
+    # on their existing symbol sets.
+    SYMBOL = [s for s in _BASE_SYMBOLS if str(s).strip().upper() != "NVDA"]
+    PRE_MARKET_SYMBOLS = [
+        s for s in _BASE_PRE_MARKET_SYMBOLS if str(s).strip().upper() != "NVDA"
+    ]
+    LIVE_ENTRY_SYMBOLS = [
+        s for s in _BASE_LIVE_ENTRY_SYMBOLS if str(s).strip().upper() != "NVDA"
+    ]
 
 elif BOT_ENV == "live2":
     API_KEY = LIVE2_API_KEY
