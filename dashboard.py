@@ -134,7 +134,10 @@ c5.metric("Within Hours", "Yes" if within_hours else "No")
 c6.metric("Alpaca Clock", "OPEN" if alpaca_flag else "CLOSED")
 
 
-st.caption("🔍 Decision = what main.py will use for trading.")
+st.caption(
+    "Historical symbols are shown for analysis only; displaying a symbol here "
+    "does not add it to the active account's trading universe."
+)
 
 
 # Auto-refresh
@@ -150,13 +153,35 @@ st_autorefresh(interval=REFRESH_INTERVAL * 1000, key="global_refresh")
 st.caption(f"⏳ Auto-refreshing every {REFRESH_INTERVAL // 60} minutes.")
 
 
-# Normalize SYMBOL into list
-symbols = SYMBOL if isinstance(SYMBOL, list) else [SYMBOL]
-symbols = [s.upper() for s in symbols]
+# Show the configured universe plus symbols with a trade log for this account.
+# DATA_DIR is account-specific (live, live2, or paper), so histories stay
+# separate and a symbol found only in history cannot become order-eligible.
+configured_symbols = SYMBOL if isinstance(SYMBOL, list) else [SYMBOL]
+configured_symbols = [str(s).strip().upper() for s in configured_symbols if str(s).strip()]
+historical_symbols = sorted(
+    {
+        path.stem[len("trades_") :].strip().upper()
+        for path in Path(DATA_DIR).glob("trades_*.csv")
+        if path.is_file()
+        and path.stat().st_size > 1
+        and path.stem[len("trades_") :].strip()
+    }
+)
+symbols = list(dict.fromkeys(configured_symbols + historical_symbols))
+history_only_symbols = set(historical_symbols) - set(configured_symbols)
+if history_only_symbols:
+    st.caption(
+        f"Historical-only symbols for {BOT_ENV.upper()}: "
+        f"{', '.join(sorted(history_only_symbols))}. These are display-only."
+    )
 
 
 # Optional toggle to include SPY in dashboard
-include_spy = st.checkbox(f"Include {SPY_SYMBOL} in dashboard", value=False)
+spy = SPY_SYMBOL.upper()
+include_spy = st.checkbox(
+    f"Include {SPY_SYMBOL} in dashboard",
+    value=spy in historical_symbols,
+)
 
 
 def _has_model(sym: str) -> bool:
@@ -171,9 +196,6 @@ def _has_position(sym: str) -> bool:
         return float(lp.get("shares", 0.0)) > 0
     except Exception:
         return False
-
-
-spy = SPY_SYMBOL.upper()
 
 
 # Only include SPY when explicitly requested
