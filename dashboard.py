@@ -14,6 +14,7 @@ from trade_attribution import (
     build_buy_lot_attribution,
     build_trade_cycles,
     buy_lot_attribution_summary,
+    normalize_trade_log,
 )
 from pathlib import Path
 from config import (
@@ -1357,46 +1358,10 @@ for sym in symbols:
         except Exception as e:
             st.warning(f"Could not plot value chart: {e}")
 
-    # ---- coerce types safely ----
-    df["action"] = df["action"].astype(str).str.lower().str.strip()
-    df["price"] = pd.to_numeric(df.get("price"), errors="coerce")
-    df["timestamp"] = pd.to_datetime(df.get("timestamp"), utc=True, errors="coerce")
-
-    # shares column in your CSV is "shares AFTER this trade"
-    df["shares"] = pd.to_numeric(df.get("shares"), errors="coerce")
-
-    # optional new columns if you add them later
-    if "shares_before" in df.columns:
-        df["shares_before"] = pd.to_numeric(df["shares_before"], errors="coerce")
-    if "shares_after" in df.columns:
-        df["shares_after"] = pd.to_numeric(df["shares_after"], errors="coerce")
-
-    df = df.dropna(subset=["timestamp", "action", "price", "shares"])
-
-    # ---- build shares_before / shares_after ----
-    df = df.sort_values("timestamp").copy()
-
-    if "shares_after" not in df.columns:
-        df["shares_after"] = df["shares"]
-
-    if "shares_before" not in df.columns:
-        df["shares_before"] = df["shares_after"].shift(1).fillna(0.0)
-
-    # ---- derive executed quantity from share deltas ----
-
-    def _exec_qty(r):
-        sb = float(r["shares_before"])
-        sa = float(r["shares_after"])
-        if r["action"] == "buy":
-            return max(0.0, sa - sb)
-        if r["action"] == "sell":
-            return max(0.0, sb - sa)
-        return 0.0
-
-    df["exec_qty"] = df.apply(_exec_qty, axis=1)
-
-    # drop rows that don't change position
-    df = df[df["exec_qty"] > 0].copy()
+    # Normalize both old trade logs and enriched logs whose new share-delta
+    # columns are blank on historical rows. The helper infers those deltas and
+    # falls back to logged fill quantity when the deltas are unavailable.
+    df = normalize_trade_log(df)
 
     if df.empty:
         st.info("No filled trades detected (position never changed).")
@@ -2260,84 +2225,16 @@ if os.path.exists(portfolio_path):
                 if not os.path.exists(trade_path):
                     continue
                 try:
-                    dft = pd.read_csv(trade_path)
-                    dft["timestamp"] = pd.to_datetime(
-                        dft["timestamp"], utc=True, errors="coerce"
+                    dft = build_trade_cycles(
+                        pd.read_csv(trade_path),
+                        symbol=sym,
                     )
-                    dft["action"] = dft["action"].astype(str).str.lower().str.strip()
-                    dft["price"] = pd.to_numeric(dft.get("price"), errors="coerce")
-                    dft["shares"] = pd.to_numeric(dft.get("shares"), errors="coerce")
-
-                    dft = (
-                        dft.dropna(subset=["timestamp", "action", "price", "shares"])
-                        .sort_values("timestamp")
-                        .copy()
-                    )
-
-                    if "shares_after" not in dft.columns:
-                        dft["shares_after"] = dft["shares"]
-                    else:
-                        dft["shares_after"] = pd.to_numeric(
-                            dft["shares_after"], errors="coerce"
-                        ).fillna(dft["shares"])
-
-                    if "shares_before" not in dft.columns:
-                        dft["shares_before"] = dft["shares_after"].shift(1).fillna(0.0)
-                    else:
-                        dft["shares_before"] = pd.to_numeric(
-                            dft["shares_before"], errors="coerce"
-                        ).fillna(0.0)
-
-                    def _exec_qty_total(r):
-                        sb = float(r["shares_before"])
-                        sa = float(r["shares_after"])
-                        if r["action"] == "buy":
-                            return max(0.0, sa - sb)
-                        if r["action"] == "sell":
-                            return max(0.0, sb - sa)
-                        return 0.0
-
-                    dft["exec_qty"] = dft.apply(_exec_qty_total, axis=1)
-                    dft = dft[dft["exec_qty"] > 0].copy()
-                    if dft.empty:
-                        continue
-
-                    dft["cashflow"] = dft.apply(
-                        lambda r: (
-                            -(r["exec_qty"] * r["price"])
-                            if r["action"] == "buy"
-                            else (
-                                +(r["exec_qty"] * r["price"])
-                                if r["action"] == "sell"
-                                else 0.0
-                            )
-                        ),
-                        axis=1,
-                    )
-
-                    EPS = 1e-9
-                    in_cycle = False
-                    running = 0.0
-
-                    for _, r in dft.iterrows():
-                        sb = float(r["shares_before"])
-                        sa = float(r["shares_after"])
-                        cf = float(r["cashflow"])
-
-                        was_flat = abs(sb) <= EPS
-                        now_flat = abs(sa) <= EPS
-
-                        if (not in_cycle) and was_flat and (not now_flat):
-                            in_cycle = True
-                            running = 0.0
-
-                        if in_cycle:
-                            running += cf
-
-                        if in_cycle and (not was_flat) and now_flat:
-                            all_cycle_pnls.append(running)
-                            in_cycle = False
-                            running = 0.0
+                    if not dft.empty:
+                        all_cycle_pnls.extend(
+                            pd.to_numeric(dft["pnl_dollars"], errors="coerce")
+                            .dropna()
+                            .tolist()
+                        )
 
                 except Exception:
                     pass

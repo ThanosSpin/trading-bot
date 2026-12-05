@@ -104,6 +104,38 @@ class TradeAttributionTests(unittest.TestCase):
         self.assertEqual(cycles.iloc[0]["model_used"], "unknown")
         self.assertAlmostEqual(cycles.iloc[0]["return_pct"], 0.10)
 
+    def test_legacy_rows_with_blank_share_delta_columns_remain_usable(self):
+        legacy = pd.DataFrame(
+            [
+                {
+                    "timestamp": "2026-01-02T14:30:00Z",
+                    "symbol": "NVDA",
+                    "action": "buy",
+                    "qty": 10,
+                    "price": 100,
+                    "shares": 10,
+                    "shares_before": None,
+                    "shares_after": None,
+                },
+                {
+                    "timestamp": "2026-01-02T15:30:00Z",
+                    "symbol": "NVDA",
+                    "action": "sell",
+                    "qty": 10,
+                    "price": 110,
+                    "shares": 0,
+                    "shares_before": None,
+                    "shares_after": None,
+                },
+            ]
+        )
+
+        cycles = build_trade_cycles(legacy)
+
+        self.assertEqual(len(cycles), 1)
+        self.assertAlmostEqual(cycles.iloc[0]["pnl_dollars"], 100.0)
+        self.assertAlmostEqual(cycles.iloc[0]["return_pct"], 0.10)
+
     def test_summary_calculates_dollar_and_return_profit_factor(self):
         cycles = pd.DataFrame(
             [
