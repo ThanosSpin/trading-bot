@@ -2,7 +2,12 @@ import unittest
 
 import pandas as pd
 
-from trade_attribution import attribution_summary, build_trade_cycles
+from trade_attribution import (
+    attribution_summary,
+    build_buy_lot_attribution,
+    build_trade_cycles,
+    buy_lot_attribution_summary,
+)
 
 
 class TradeAttributionTests(unittest.TestCase):
@@ -128,6 +133,63 @@ class TradeAttributionTests(unittest.TestCase):
         self.assertEqual(int(summary.iloc[0]["cycles"]), 2)
         self.assertAlmostEqual(summary.iloc[0]["dollar_profit_factor"], 2.0)
         self.assertAlmostEqual(summary.iloc[0]["return_profit_factor"], 4.0)
+
+    def test_fifo_attributes_realized_pnl_to_each_buy_model(self):
+        trades = pd.DataFrame(
+            [
+                {
+                    "timestamp": "2026-01-02T14:30:00Z",
+                    "symbol": "ABBV",
+                    "action": "buy",
+                    "qty": 10,
+                    "price": 100,
+                    "shares_before": 0,
+                    "shares_after": 10,
+                    "model_used": "daily",
+                    "regime": "daily",
+                    "entry_reason": "ordinary",
+                },
+                {
+                    "timestamp": "2026-01-02T15:00:00Z",
+                    "symbol": "ABBV",
+                    "action": "buy",
+                    "qty": 5,
+                    "price": 102,
+                    "shares_before": 10,
+                    "shares_after": 15,
+                    "model_used": "intraday_mom",
+                    "regime": "mom",
+                    "entry_reason": "pyramid",
+                },
+                {
+                    "timestamp": "2026-01-02T16:00:00Z",
+                    "symbol": "ABBV",
+                    "action": "sell",
+                    "qty": 8,
+                    "price": 104,
+                    "shares_before": 15,
+                    "shares_after": 7,
+                    "exit_reason": "profit_trim",
+                },
+                {
+                    "timestamp": "2026-01-02T17:00:00Z",
+                    "symbol": "ABBV",
+                    "action": "sell",
+                    "qty": 7,
+                    "price": 105,
+                    "shares_before": 7,
+                    "shares_after": 0,
+                    "exit_reason": "model_exit",
+                },
+            ]
+        )
+
+        lots = build_buy_lot_attribution(trades)
+        summary = buy_lot_attribution_summary(lots).set_index("model_used")
+
+        self.assertAlmostEqual(summary.loc["daily", "pnl_dollars"], 42.0)
+        self.assertAlmostEqual(summary.loc["intraday_mom", "pnl_dollars"], 15.0)
+        self.assertAlmostEqual(summary["pnl_dollars"].sum(), 57.0)
 
 
 if __name__ == "__main__":

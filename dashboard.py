@@ -9,7 +9,12 @@ from portfolio import (
     get_daily_portfolio_file,
     get_live_portfolio,
 )
-from trade_attribution import attribution_summary, build_trade_cycles
+from trade_attribution import (
+    attribution_summary,
+    build_buy_lot_attribution,
+    build_trade_cycles,
+    buy_lot_attribution_summary,
+)
 from pathlib import Path
 from config import (
     BOT_ENV,
@@ -1451,6 +1456,7 @@ for sym in symbols:
 st.header("🧭 Closed-Position Attribution")
 
 cycle_frames = []
+buy_lot_frames = []
 for attribution_symbol in symbols:
     attribution_path = get_trade_log_file(attribution_symbol)
     if not os.path.exists(attribution_path):
@@ -1463,6 +1469,12 @@ for attribution_symbol in symbols:
         )
         if not symbol_cycles.empty:
             cycle_frames.append(symbol_cycles)
+        symbol_lots = build_buy_lot_attribution(
+            attribution_trades,
+            symbol=attribution_symbol,
+        )
+        if not symbol_lots.empty:
+            buy_lot_frames.append(symbol_lots)
     except Exception as error:
         st.warning(f"Could not attribute {attribution_symbol} trades: {error}")
 
@@ -1470,6 +1482,11 @@ if not cycle_frames:
     st.info("No completed flat-to-flat position cycles are available.")
 else:
     attributed_cycles = pd.concat(cycle_frames, ignore_index=True)
+    attributed_buy_lots = (
+        pd.concat(buy_lot_frames, ignore_index=True)
+        if buy_lot_frames
+        else pd.DataFrame()
+    )
     period_label = st.selectbox(
         "Attribution period",
         ["3 months", "6 months", "12 months", "All history"],
@@ -1486,6 +1503,10 @@ else:
         attributed_cycles = attributed_cycles[
             attributed_cycles["exit_time"] >= cutoff
         ].copy()
+        if not attributed_buy_lots.empty:
+            attributed_buy_lots = attributed_buy_lots[
+                attributed_buy_lots["exit_time"] >= cutoff
+            ].copy()
 
     filter_columns = ["symbol", "model_used", "regime", "entry_reason", "exit_reason"]
     filter_labels = {
@@ -1497,7 +1518,10 @@ else:
     }
     filter_boxes = st.columns(len(filter_columns))
     for box, column in zip(filter_boxes, filter_columns):
-        options = sorted(attributed_cycles[column].dropna().astype(str).unique())
+        values = [attributed_cycles[column].dropna().astype(str)]
+        if not attributed_buy_lots.empty and column in attributed_buy_lots:
+            values.append(attributed_buy_lots[column].dropna().astype(str))
+        options = sorted(pd.concat(values).unique())
         selected = box.multiselect(
             filter_labels[column],
             options,
@@ -1507,6 +1531,10 @@ else:
         attributed_cycles = attributed_cycles[
             attributed_cycles[column].astype(str).isin(selected)
         ]
+        if not attributed_buy_lots.empty:
+            attributed_buy_lots = attributed_buy_lots[
+                attributed_buy_lots[column].astype(str).isin(selected)
+            ]
 
     if attributed_cycles.empty:
         st.info("No completed cycles match the selected attribution filters.")
@@ -1515,7 +1543,7 @@ else:
         display_summary = summary.rename(
             columns={
                 "symbol": "Symbol",
-                "model_used": "Model",
+                "model_used": "First-buy model",
                 "regime": "Regime",
                 "entry_reason": "Entry reason",
                 "exit_reason": "Exit reason",
@@ -1550,12 +1578,28 @@ else:
             "‘No losing cycles’ means gross losses were zero, so profit factor "
             "has no finite value for this sample. It does not imply low risk."
         )
+        st.caption(
+            "Cycle P&L is grouped by the first buy’s model; later pyramid adds "
+            "may come from other models. Use the FIFO table below for buy/add attribution."
+        )
+        unknown_cycles = int(attributed_cycles["model_used"].eq("unknown").sum())
+        unknown_lots = (
+            int(attributed_buy_lots["model_used"].eq("unknown").sum())
+            if not attributed_buy_lots.empty
+            else 0
+        )
+        if unknown_cycles or unknown_lots:
+            st.caption(
+                f"Unknown model metadata: {unknown_cycles} cycle(s), "
+                f"{unknown_lots} FIFO allocation(s). These trade rows do not "
+                "contain a recorded model name; the dashboard leaves them unknown "
+                "rather than guessing from nearby signals."
+            )
         st.dataframe(
             display_summary.style.format(numeric_formats),
             use_container_width=True,
             hide_index=True,
         )
-
         with st.expander("Completed cycle details"):
             cycle_display = attributed_cycles.copy()
             cycle_display["entry_time"] = cycle_display["entry_time"].dt.tz_convert(tz)
@@ -1567,6 +1611,50 @@ else:
                 hide_index=True,
             )
 
+    if attributed_buy_lots.empty:
+        st.info("No completed buy lots are available for model-level attribution.")
+    else:
+        st.subheader("Realized P&L by buy/add model (FIFO)")
+        lot_summary = buy_lot_attribution_summary(attributed_buy_lots).rename(
+            columns={
+                "symbol": "Symbol",
+                "model_used": "Buy/add model",
+                "regime": "Regime",
+                "entry_reason": "Entry reason",
+                "matched_exits": "Matched sell allocations",
+                "matched_shares": "Matched shares",
+                "pnl_dollars": "Realized PnL $",
+                "win_rate_pct": "Winning allocations %",
+                "avg_return_pct": "Avg return %",
+                "dollar_profit_factor": "Dollar PF",
+                "return_profit_factor": "Return PF",
+            }
+        )
+        for column in ("Dollar PF", "Return PF"):
+            lot_summary[column] = lot_summary[column].map(
+                lambda value: (
+                    "No losing allocations"
+                    if pd.isna(value) or not np.isfinite(float(value))
+                    else f"{float(value):.2f}"
+                )
+            )
+        st.caption(
+            "FIFO matches each sell to the oldest remaining buy shares, so an "
+            "add’s realized P&L is credited to the model that generated that buy. "
+            "This is gross P&L before fees and slippage."
+        )
+        st.dataframe(
+            lot_summary.style.format(
+                {
+                    "Matched shares": "{:,.2f}",
+                    "Realized PnL $": "${:,.2f}",
+                    "Winning allocations %": "{:.1f}",
+                    "Avg return %": "{:.3f}%",
+                }
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
 
 # -------------------------------------------------
 # Price vs Model PERFORMANCE (with trade markers)

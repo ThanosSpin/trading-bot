@@ -199,3 +199,98 @@ def attribution_summary(cycles: pd.DataFrame, group_columns=None) -> pd.DataFram
     return pd.DataFrame(rows).sort_values(
         ["pnl_dollars", "cycles"], ascending=[False, False]
     )
+
+
+def build_buy_lot_attribution(
+    frame: pd.DataFrame, symbol: str | None = None
+) -> pd.DataFrame:
+    """Allocate realized P&L to each buy/add model using FIFO matching.
+
+    Each returned row is a matched portion of a buy lot and a later sell fill.
+    This avoids assigning a whole multi-entry position to only its first buy.
+    Incomplete cycles and unmatched sell quantities are omitted.
+    """
+    df = normalize_trade_log(frame)
+    if df.empty:
+        return pd.DataFrame()
+
+    allocations = []
+    lots = []
+    active_cycle = False
+    epsilon = 1e-9
+
+    for _, row in df.iterrows():
+        before = float(row["shares_before"] or 0.0)
+        after = float(row["shares_after"] or 0.0)
+        if not active_cycle:
+            if row["action"] != "buy" or abs(before) > epsilon or abs(after) <= epsilon:
+                continue
+            active_cycle = True
+
+        if row["action"] == "buy":
+            lots.append({"row": row, "remaining": float(row["exec_qty"])})
+        elif row["action"] == "sell":
+            remaining_sell = float(row["exec_qty"])
+            while remaining_sell > epsilon and lots:
+                lot = lots[0]
+                matched = min(remaining_sell, lot["remaining"])
+                buy = lot["row"]
+                pnl = matched * (float(row["price"]) - float(buy["price"]))
+                invested = matched * float(buy["price"])
+                allocations.append(
+                    {
+                        "symbol": _text(symbol or buy.get("symbol"), "unknown").upper(),
+                        "entry_time": buy["timestamp"],
+                        "exit_time": row["timestamp"],
+                        "holding_hours": (row["timestamp"] - buy["timestamp"]).total_seconds() / 3600.0,
+                        "model_used": _text(buy.get("model_used")),
+                        "regime": _text(buy.get("regime")),
+                        "entry_reason": _text(buy.get("entry_reason")),
+                        "exit_reason": _text(row.get("exit_reason")),
+                        "exit_model_used": _text(row.get("model_used")),
+                        "matched_shares": matched,
+                        "invested_capital": invested,
+                        "pnl_dollars": pnl,
+                        "return_pct": pnl / invested if invested > 0 else np.nan,
+                    }
+                )
+                remaining_sell -= matched
+                lot["remaining"] -= matched
+                if lot["remaining"] <= epsilon:
+                    lots.pop(0)
+
+        if row["action"] == "sell" and abs(after) <= epsilon:
+            # Only keep allocations for complete flat-to-flat cycles. If the
+            # trade log started mid-position, its initial cycle never begins.
+            lots = []
+            active_cycle = False
+
+    return pd.DataFrame(allocations)
+
+
+def buy_lot_attribution_summary(lots: pd.DataFrame) -> pd.DataFrame:
+    """Summarize realized FIFO allocations by the model that opened each lot."""
+    if lots is None or lots.empty:
+        return pd.DataFrame()
+
+    group_columns = ["symbol", "model_used", "regime", "entry_reason"]
+    rows = []
+    for keys, group in lots.groupby(group_columns, dropna=False):
+        keys = keys if isinstance(keys, tuple) else (keys,)
+        pnl = pd.to_numeric(group["pnl_dollars"], errors="coerce").dropna()
+        returns = pd.to_numeric(group["return_pct"], errors="coerce").dropna()
+        gross_loss = float(-pnl[pnl < 0].sum())
+        gross_return_loss = float(-returns[returns < 0].sum())
+        rows.append(
+            {
+                **dict(zip(group_columns, keys)),
+                "matched_exits": int(len(group)),
+                "matched_shares": float(group["matched_shares"].sum()),
+                "pnl_dollars": float(pnl.sum()),
+                "win_rate_pct": float((pnl > 0).mean() * 100.0),
+                "avg_return_pct": float(returns.mean() * 100.0),
+                "dollar_profit_factor": float(pnl[pnl > 0].sum()) / gross_loss if gross_loss else np.inf,
+                "return_profit_factor": float(returns[returns > 0].sum()) / gross_return_loss if gross_return_loss else np.inf,
+            }
+        )
+    return pd.DataFrame(rows).sort_values(["pnl_dollars", "matched_exits"], ascending=[False, False])
