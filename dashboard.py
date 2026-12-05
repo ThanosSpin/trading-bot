@@ -9,6 +9,8 @@ from portfolio import (
     get_daily_portfolio_file,
     get_live_portfolio,
 )
+from broker import get_trading_api
+from broker_history import fetch_filled_order_history, summarize_filled_orders
 from trade_attribution import (
     attribution_summary,
     build_buy_lot_attribution,
@@ -154,6 +156,25 @@ st_autorefresh(interval=REFRESH_INTERVAL * 1000, key="global_refresh")
 st.caption(f"⏳ Auto-refreshing every {REFRESH_INTERVAL // 60} minutes.")
 
 
+@st.cache_data(ttl=300, show_spinner=False)
+def _load_broker_filled_orders():
+    """Fetch read-only Alpaca fill summaries for the active BOT_ENV account."""
+    try:
+        return fetch_filled_order_history(get_trading_api()), None
+    except Exception as error:
+        return [], str(error)
+
+
+broker_fills, broker_fills_error = _load_broker_filled_orders()
+broker_symbols = sorted(
+    {
+        str(fill.get("symbol", "")).strip().upper()
+        for fill in broker_fills
+        if str(fill.get("symbol", "")).strip()
+    }
+)
+
+
 # Show the configured universe plus symbols with a trade log for this account.
 # DATA_DIR is account-specific (live, live2, or paper), so histories stay
 # separate and a symbol found only in history cannot become order-eligible.
@@ -168,7 +189,7 @@ historical_symbols = sorted(
         and path.stem[len("trades_") :].strip()
     }
 )
-symbols = list(dict.fromkeys(configured_symbols + historical_symbols))
+symbols = list(dict.fromkeys(configured_symbols + historical_symbols + broker_symbols))
 history_only_symbols = set(historical_symbols) - set(configured_symbols)
 if history_only_symbols:
     st.caption(
@@ -1189,13 +1210,105 @@ for sym in symbols:
 # -------------------------------------------------
 st.header("💼 Trade Logs & Analytics")
 
+st.caption(
+    f"Broker fills below are read from the active Alpaca {BOT_ENV.upper()} account. "
+    "Manual fills already affect broker equity and the account-level portfolio P&L. "
+    "The separate fill ledger below summarizes realized activity from all Alpaca fills; "
+    "bot-log attribution remains separate."
+)
+if broker_fills_error:
+    st.warning(f"Could not load Alpaca filled orders: {broker_fills_error}")
+elif broker_fills:
+    st.subheader("Account-level Alpaca fill accounting")
+    broker_accounting = pd.DataFrame(summarize_filled_orders(broker_fills))
+    if not broker_accounting.empty:
+        total_realized = float(broker_accounting["realized_pnl"].sum())
+        total_buys = float(broker_accounting["buy_notional"].sum())
+        total_sells = float(broker_accounting["sell_notional"].sum())
+        total_open_basis = float(broker_accounting["open_cost_basis"].sum())
+        a1, a2, a3, a4 = st.columns(4)
+        a1.metric("Filled buy value", f"${total_buys:,.2f}")
+        a2.metric("Filled sell value", f"${total_sells:,.2f}")
+        a3.metric("Realized FIFO P&L", f"${total_realized:,.2f}")
+        a4.metric("Open cost basis", f"${total_open_basis:,.2f}")
+
+        accounting_columns = {
+            "symbol": "Symbol",
+            "buy_qty": "Buy qty",
+            "buy_notional": "Buy value",
+            "sell_qty": "Sell qty",
+            "sell_notional": "Sell value",
+            "realized_pnl": "Realized FIFO P&L",
+            "open_qty": "Open qty (FIFO)",
+            "open_cost_basis": "Open cost basis",
+            "unmatched_sell_qty": "Sell qty without matched buy",
+        }
+        accounting_display = broker_accounting[list(accounting_columns)].rename(
+            columns=accounting_columns
+        )
+        st.dataframe(
+            accounting_display.style.format(
+                {
+                    "Buy qty": "{:,.4f}",
+                    "Buy value": "${:,.2f}",
+                    "Sell qty": "{:,.4f}",
+                    "Sell value": "${:,.2f}",
+                    "Realized FIFO P&L": "${:,.2f}",
+                    "Open qty (FIFO)": "{:,.4f}",
+                    "Open cost basis": "${:,.2f}",
+                    "Sell qty without matched buy": "{:,.4f}",
+                }
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
+        st.caption(
+            "This ledger uses Alpaca order average-fill prices and FIFO matching. "
+            "It includes both manual and bot orders, is before fees, and is not added "
+            "again to account-level P&L. Open cost basis is not current market value."
+        )
+
 
 for sym in symbols:
     st.subheader(f"🔎 Trades for {sym}")
+    symbol_fills = [fill for fill in broker_fills if fill.get("symbol") == sym]
+    if symbol_fills:
+        broker_df = pd.DataFrame(symbol_fills)
+        broker_df["filled_at"] = pd.to_datetime(
+            broker_df["filled_at"], utc=True, errors="coerce"
+        )
+        broker_df["Filled time"] = (
+            broker_df["filled_at"].dt.tz_convert(tz).dt.strftime("%Y-%m-%d %H:%M:%S %Z")
+        )
+        broker_df = broker_df.rename(
+            columns={
+                "side": "Side",
+                "filled_qty": "Filled qty",
+                "filled_avg_price": "Avg fill price",
+                "order_type": "Order type",
+                "status": "Status",
+                "order_id": "Order ID",
+            }
+        )
+        st.markdown("**Alpaca filled orders (manual and bot)**")
+        broker_display = broker_df[
+            ["Filled time", "Side", "Filled qty", "Avg fill price", "Order type", "Status", "Order ID"]
+        ].sort_values("Filled time", ascending=False)
+        visible_broker_columns = [
+            column
+            for column in broker_display.columns
+            if broker_display[column].notna().any()
+            and broker_display[column].astype(str).str.strip().ne("").any()
+        ]
+        st.dataframe(
+            broker_display[visible_broker_columns],
+            use_container_width=True,
+        )
+
     path = get_trade_log_file(sym)
 
     if not os.path.exists(path):
-        st.info(f"No trade log found for {sym}.")
+        st.info(f"No local bot trade log found for {sym}.")
         continue
 
     df = pd.read_csv(path)
@@ -1204,8 +1317,18 @@ for sym in symbols:
     df["local_time"] = df["timestamp"].dt.tz_convert(tz)
     df["local_str"] = df["local_time"].dt.strftime("%Y-%m-%d %H:%M:%S")
 
+    trade_display = df.sort_values("local_time", ascending=False)
+    visible_trade_columns = []
+    for column in trade_display.columns:
+        values = trade_display[column]
+        has_values = values.notna()
+        if pd.api.types.is_object_dtype(values):
+            text_values = values.astype(str).str.strip()
+            has_values &= text_values.ne("") & text_values.str.lower().ne("nan")
+        if has_values.any():
+            visible_trade_columns.append(column)
     st.dataframe(
-        df.sort_values("local_time", ascending=False), use_container_width=True
+        trade_display[visible_trade_columns], use_container_width=True
     )
 
     # ─────────────────────────────────────────────────────────────────────────────
