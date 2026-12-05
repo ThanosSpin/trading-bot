@@ -1432,7 +1432,7 @@ for sym in symbols:
                 pf_str = f"{profit_factor:.2f}"
             else:
                 profit_factor = float("inf")
-                pf_str = "∞"
+                pf_str = "No losing cycles"
 
             cA, cB, cC, cD = st.columns(4)
             cA.metric("Win Rate", f"{win_rate:.1f}%")
@@ -1533,9 +1533,23 @@ else:
             "PnL $": "${:,.2f}",
             "Avg PnL $": "${:,.2f}",
             "Avg return %": "{:.3f}%",
-            "Dollar PF": "{:.2f}",
-            "Return PF": "{:.2f}",
         }
+        # A profit factor with zero gross losses is mathematically infinite,
+        # but exporting the raw infinity is confusing and can break consumers.
+        # Keep finite values numeric-looking and label the zero-loss case.
+        for column in ("Dollar PF", "Return PF"):
+            display_summary[column] = display_summary[column].map(
+                lambda value: (
+                    "No losing cycles"
+                    if pd.isna(value) or not np.isfinite(float(value))
+                    else f"{float(value):.2f}"
+                )
+            )
+
+        st.caption(
+            "‘No losing cycles’ means gross losses were zero, so profit factor "
+            "has no finite value for this sample. It does not imply low risk."
+        )
         st.dataframe(
             display_summary.style.format(numeric_formats),
             use_container_width=True,
@@ -2297,7 +2311,7 @@ if os.path.exists(portfolio_path):
             c11.metric(
                 "Profit Factor",
                 (
-                    "∞"
+                    "No losing cycles"
                     if profit_factor == float("inf")
                     else ("N/A" if profit_factor is None else f"{profit_factor:.2f}")
                 ),
