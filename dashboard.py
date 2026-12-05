@@ -712,13 +712,13 @@ for sym in symbols:
         cash = live["cash"]
         shares = live["shares"]
         last_price = live["last_price"]
-        value = cash + shares * last_price
+        position_value = shares * last_price
 
         st.subheader(f"Live Portfolio ({sym})")
         c1, c2, c3 = st.columns(3)
         c1.metric("Cash", f"${cash:,.2f}")
         c2.metric("Shares", f"{shares:,.2f}")
-        c3.metric("Value", f"${value:,.2f}")
+        c3.metric("Position Market Value", f"${position_value:,.2f}")
 
     except Exception as e:
         st.error(f"Error fetching live Alpaca data for {sym}: {e}")
