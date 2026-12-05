@@ -367,6 +367,8 @@ def calculate_investor_fees(
     performance_fee_pct: float = 15.0,
     period_fraction: float = 1.0,
     resource_fee_base: float = None,
+    ending_capital_base: float = None,
+    hwm_excess_profit: float = None,
 ):
     """
     Calculate investor fees for one fee period.
@@ -408,6 +410,17 @@ def calculate_investor_fees(
 
             current/future period:
                 opening capital + new deposits
+
+    ending_capital_base:
+        Actual period-ending capital before investment gain and fees.
+        This includes the opening after-fee capital plus the full, unweighted
+        deposits and withdrawals during the period. If omitted, use
+        starting_capital for backward compatibility.
+
+    hwm_excess_profit:
+        Profit above the flow-adjusted high-water mark after the resource fee.
+        If supplied, incentive-fee profit must satisfy both this limit and
+        the annual hurdle.
     """
 
     # -------------------------------------------------
@@ -436,6 +449,9 @@ def calculate_investor_fees(
         float(resource_fee_base),
         0.0,
     )
+    if ending_capital_base is None:
+        ending_capital_base = starting_capital
+    ending_capital_base = max(float(ending_capital_base), 0.0)
 
     # -------------------------------------------------
     # EFFECTIVE FEE RATES
@@ -458,7 +474,7 @@ def calculate_investor_fees(
 
     gross_profit = starting_capital * (period_return_pct / 100.0)
 
-    gross_value = starting_capital + gross_profit
+    gross_value = ending_capital_base + gross_profit
 
     # -------------------------------------------------
     # RESOURCE FEE
@@ -506,6 +522,11 @@ def calculate_investor_fees(
         0.0,
         net_profit_after_resource - hurdle_profit,
     )
+    if hwm_excess_profit is not None:
+        feeable_profit = min(
+            feeable_profit,
+            max(float(hwm_excess_profit), 0.0),
+        )
 
     # -------------------------------------------------
     # PERFORMANCE FEE
@@ -2537,13 +2558,19 @@ if os.path.exists(portfolio_path):
                 )
 
                 st.caption(
-                    "Completed fee years use the full annual fee terms. "
-                    "The current incomplete fee year is shown as an estimate-to-date "
-                    "with the annual resource fee and hurdle prorated by elapsed time."
+                    "The resource fee uses the annual rate on the contributed-capital base: "
+                    "net deposits for completed years, and opening contributed capital "
+                    "plus net flows for the current year. "
+                    "The performance fee is calculated at the annual period end, after "
+                    "the resource fee, and only on gains above both the annual hurdle "
+                    "and the flow-adjusted after-fee high-water mark. The current "
+                    "incomplete year is an estimate-to-date with annual rates prorated."
                 )
 
                 max_years_back = 20
                 fee_rows = []
+                carried_after_fee_capital = max(float(initial_capital), 0.0)
+                carried_high_water_mark = max(float(initial_capital), 0.0)
 
                 launch_date = start_date.normalize()
                 final_date = end_date.normalize()
@@ -2575,16 +2602,14 @@ if os.path.exists(portfolio_path):
                         continue
 
                     # -------------------------------------------------
-                    # INVESTOR CAPITAL BASE FOR FEE PERIOD
+                    # OPENING CAPITAL BASE FOR FEE PERIOD
                     # -------------------------------------------------
                     #
-                    # We cannot use only the opening capital because the
-                    # account may begin the fee year at $0 and receive
-                    # deposits during the year.
+                    # Roll forward the previous period's after-fee ending
+                    # capital. Flow-adjusted performance capital for the
+                    # current period is therefore:
                     #
-                    # Fee capital is therefore:
-                    #
-                    #   opening investor capital
+                    #   opening after-fee capital
                     # + time-weighted deposits
                     # - time-weighted withdrawals
                     #
@@ -2592,8 +2617,12 @@ if os.path.exists(portfolio_path):
                     # weight. A flow near the end receives little weight.
                     # -------------------------------------------------
 
-                    before_period = df[df["date"] < period_start].sort_values("date")
+                    opening_period_capital = max(
+                        float(carried_after_fee_capital),
+                        0.0,
+                    )
 
+                    before_period = df[df["date"] < period_start].sort_values("date")
                     if not before_period.empty:
                         opening_investor_capital = float(
                             pd.to_numeric(
@@ -2605,11 +2634,31 @@ if os.path.exists(portfolio_path):
                         )
                     else:
                         opening_investor_capital = 0.0
+                    opening_investor_capital = max(opening_investor_capital, 0.0)
 
-                    opening_investor_capital = max(
-                        opening_investor_capital,
+                    # Adjust the prior after-fee high-water mark for account
+                    # cash flows. Contributions raise it dollar-for-dollar;
+                    # withdrawals reduce it in proportion to NAV removed.
+                    period_high_water_mark = max(
+                        float(carried_high_water_mark),
                         0.0,
                     )
+                    for _, flow_day in df_period.iterrows():
+                        flow_amount = float(flow_day.get("external_flow", 0.0) or 0.0)
+                        if flow_amount > 0.0:
+                            period_high_water_mark += flow_amount
+                        elif flow_amount < 0.0:
+                            nav_before_withdrawal = float(
+                                flow_day.get("total_equity", 0.0) or 0.0
+                            ) - flow_amount
+                            nav_after_withdrawal = float(
+                                flow_day.get("total_equity", 0.0) or 0.0
+                            )
+                            if nav_before_withdrawal > 0.0:
+                                period_high_water_mark *= max(
+                                    nav_after_withdrawal / nav_before_withdrawal,
+                                    0.0,
+                                )
 
                     # -------------------------------------------------
                     # Investor deposits / withdrawals inside period
@@ -2690,7 +2739,7 @@ if os.path.exists(portfolio_path):
                     # -------------------------------------------------
 
                     period_fee_capital = max(
-                        opening_investor_capital + weighted_net_flows,
+                        opening_period_capital + weighted_net_flows,
                         0.0,
                     )
 
@@ -2748,33 +2797,47 @@ if os.path.exists(portfolio_path):
                     # RESOURCE FEE BASE
                     # -------------------------------------------------
                     #
-                    # Complete fee period:
-                    #   charge resource fee on net deposits made in that period.
-                    #
-                    # Current incomplete period:
-                    #   charge resource fee on opening capital carried forward
-                    #   from the previous completed period.
+                    # Preserve the agreed resource-fee base separately from
+                    # the after-fee performance capital being rolled forward.
+                    # Completed years use that year's net deposits; the
+                    # current year includes opening contributed capital plus
+                    # net deposits and withdrawals. The annual rate is
+                    # prorated for an incomplete year below.
                     # -------------------------------------------------
 
                     if is_complete:
-                        # Completed period:
-                        # resource fee based on net capital that funded that period
                         resource_fee_base = max(
                             period_deposits - period_withdrawals,
                             0.0,
                         )
-
                     else:
-                        # Current / incomplete period:
-                        # opening capital carried from the previous period
-                        # + any new deposits made during this period
-                        # - any withdrawals made during this period
                         resource_fee_base = max(
                             opening_investor_capital
                             + period_deposits
                             - period_withdrawals,
                             0.0,
                         )
+
+                    period_account_net_flows = float(
+                        pd.to_numeric(
+                            df_period.get("external_flow", pd.Series(0.0, index=df_period.index)),
+                            errors="coerce",
+                        ).fillna(0.0).sum()
+                    )
+                    ending_capital_base = max(
+                        opening_period_capital + period_account_net_flows,
+                        0.0,
+                    )
+                    ending_capital_before_performance_fee = (
+                        ending_capital_base
+                        + period_fee_capital * (period_return_pct / 100.0)
+                        - resource_fee_base
+                        * (RESOURCE_FEE_PCT * period_fraction / 100.0)
+                    )
+                    hwm_excess_profit = (
+                        ending_capital_before_performance_fee
+                        - period_high_water_mark
+                    )
 
                     # -------------------------------------------------
                     # Apply your fee_model.py rules
@@ -2788,6 +2851,15 @@ if os.path.exists(portfolio_path):
                         performance_fee_pct=PERFORMANCE_FEE_PCT,
                         period_fraction=period_fraction,
                         resource_fee_base=resource_fee_base,
+                        ending_capital_base=ending_capital_base,
+                        hwm_excess_profit=hwm_excess_profit,
+                    )
+                    # The next fee period begins with this period's closing
+                    # capital after resource and performance fees.
+                    carried_after_fee_capital = fee_result["ending_capital"]
+                    carried_high_water_mark = max(
+                        period_high_water_mark,
+                        fee_result["ending_capital"],
                     )
                     # -------------------------------------------------
                     # Actual investor cash flows during fee period
@@ -2857,13 +2929,14 @@ if os.path.exists(portfolio_path):
                                 f"{effective_end:%Y-%m-%d}"
                             ),
                             "Status": status,
-                            "Opening Capital": f"${opening_investor_capital:,.2f}",
+                            "Opening Capital": f"${opening_period_capital:,.2f}",
                             "Fee Capital Base": f"${period_fee_capital:,.2f}",
                             "Deposits": f"${period_deposits:,.2f}",
                             "Withdrawals": f"${period_withdrawals:,.2f}",
                             "Actual Return": (
                                 f"{fee_result['period_return_pct']:.2f}%"
                             ),
+                            "High Water Mark": f"${period_high_water_mark:,.2f}",
                             "Gross Profit": (f"${fee_result['gross_profit']:,.2f}"),
                             "Resource Fee": (f"${fee_result['resource_fee']:,.2f}"),
                             "Resource Fee Base": (
