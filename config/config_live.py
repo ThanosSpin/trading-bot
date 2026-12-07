@@ -37,16 +37,10 @@ if BOT_ENV == "live":
 
     DATA_DIR = BASE_DIR / "data"
 
-    # NVDA is intentionally outside the primary live bot's universe while
-    # the user manages their manually purchased position. Keep live2 and paper
-    # on their existing symbol sets.
-    SYMBOL = [s for s in _BASE_SYMBOLS if str(s).strip().upper() != "NVDA"]
-    PRE_MARKET_SYMBOLS = [
-        s for s in _BASE_PRE_MARKET_SYMBOLS if str(s).strip().upper() != "NVDA"
-    ]
-    LIVE_ENTRY_SYMBOLS = [
-        s for s in _BASE_LIVE_ENTRY_SYMBOLS if str(s).strip().upper() != "NVDA"
-    ]
+    # Use the configured live universe, including NVDA.
+    SYMBOL = list(_BASE_SYMBOLS)
+    PRE_MARKET_SYMBOLS = list(_BASE_PRE_MARKET_SYMBOLS)
+    LIVE_ENTRY_SYMBOLS = list(_BASE_LIVE_ENTRY_SYMBOLS)
 
 elif BOT_ENV == "live2":
     API_KEY = LIVE2_API_KEY
