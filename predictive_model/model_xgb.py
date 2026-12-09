@@ -318,6 +318,8 @@ def _time_ordered_train_cal_test_split(
     y: pd.Series,
     train_frac: float = 0.60,
     cal_frac: float = 0.20,
+    label_end: Optional[pd.Series] = None,
+    horizon_bars: int = 1,
 ) -> Tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.Series, pd.DataFrame, pd.Series]:
     if len(X) != len(y):
         raise ValueError("X and y must have the same length")
@@ -336,10 +338,18 @@ def _time_ordered_train_cal_test_split(
     if train_end <= 0 or cal_end <= train_end or cal_end >= n:
         raise ValueError(f"Invalid chronological split boundaries for n={n}")
 
-    X_train = X.iloc[:train_end].copy()
-    y_train = y.iloc[:train_end].copy()
-    X_cal = X.iloc[train_end:cal_end].copy()
-    y_cal = y.iloc[train_end:cal_end].copy()
+    if not X.index.is_monotonic_increasing or not X.index.is_unique:
+        raise ValueError("Features must have a sorted, unique chronological index")
+    if label_end is None:
+        X_train = X.iloc[:max(0, train_end - horizon_bars)].copy()
+        X_cal = X.iloc[train_end:max(train_end, cal_end - horizon_bars)].copy()
+    else:
+        from predictive_model.policy_validation import purge_before, validate_timeline
+        validate_timeline(X, label_end)
+        X_train = purge_before(X.iloc[:train_end], label_end, X.index[train_end]).copy()
+        X_cal = purge_before(X.iloc[train_end:cal_end], label_end, X.index[cal_end]).copy()
+    y_train = y.loc[X_train.index].copy()
+    y_cal = y.loc[X_cal.index].copy()
     X_test = X.iloc[cal_end:].copy()
     y_test = y.iloc[cal_end:].copy()
 
@@ -416,9 +426,8 @@ def _build_thresholded_binary_target(
       0 = forward return below -min_move
       NaN = neutral/no-trade observation
 
-    Evaluation target:
-      1 = non-negative movement target
-      0 = otherwise, including neutral observations
+    Evaluation target: 1 = meaningful upward move, 0 = otherwise.
+    label_end retains the original market timestamp before any regime filtering.
     """
     df_feat = df_feat.copy()
 
@@ -429,10 +438,14 @@ def _build_thresholded_binary_target(
 
     close = pd.to_numeric(df_feat["Close"], errors="coerce")
     next_ret = close.shift(-horizon_bars) / close - 1.0
+    label_end = pd.Series(df_feat.index, index=df_feat.index).shift(-horizon_bars)
     if mode != "daily" and isinstance(df_feat.index, pd.DatetimeIndex):
         session_keys = intraday_session_keys(df_feat.index)
         same_session = session_keys.eq(session_keys.shift(-horizon_bars))
         next_ret = next_ret.where(same_session)
+        # Four existing rows must represent four actual 15-minute bars.
+        elapsed = label_end - pd.Series(df_feat.index, index=df_feat.index)
+        next_ret = next_ret.where(elapsed.eq(pd.Timedelta(minutes=15 * horizon_bars)))
 
     default_min_move = 0.002 if mode == "daily" or use_two_stage else 0.0008
     min_move = (
@@ -440,18 +453,19 @@ def _build_thresholded_binary_target(
     )
 
     df_feat["forward_return"] = next_ret
+    df_feat["label_end"] = label_end.where(next_ret.notna())
 
     valid_return = next_ret.notna()
 
     df_feat["evaluation_target"] = np.where(
         valid_return,
-        (next_ret > 0.0).astype(int),
+        (next_ret > min_move).astype(int),
         np.nan,
     )
 
     df_feat["movement_target"] = np.where(
         valid_return,
-        (next_ret.abs() >= min_move).astype(int),
+        (next_ret.abs() > min_move).astype(int),
         np.nan,
     )
 
@@ -797,6 +811,31 @@ def _order_intraday_model_candidates(preferred_order, fresh_models):
 # TRAIN MODEL
 # ---------------------------------------------------------
 def train_model(
+    df: pd.DataFrame,
+    symbol: str,
+    mode: str = "daily",
+    use_multiclass: bool = False,
+    use_two_stage: Optional[bool] = None,
+    benchmark_df: Optional[pd.DataFrame] = None,
+):
+    """Return a challenger using purged fit/calibration/policy/test windows.
+
+    Binary production training and all comparison models share one policy fitter.
+    The historical multiclass path is retained for compatibility, but does not
+    produce the new binary evaluation contract required for promotion.
+    """
+    if use_multiclass:
+        return _train_legacy_model(df, symbol, mode, use_multiclass=True,
+                                  use_two_stage=False, benchmark_df=benchmark_df)
+    from predictive_model.policy_validation import train_binary_artifact
+    if use_two_stage is None:
+        use_two_stage = bool(USE_TWO_STAGE_TARGETS)
+    if mode != "daily" and benchmark_df is None:
+        benchmark_df = df if symbol.upper() == "SPY" else fetch_historical_data("SPY", period="60d", interval="15m")
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df)
+
+
+def _train_legacy_model(
     df: pd.DataFrame,
     symbol: str,
     mode: str = "daily",
@@ -2023,6 +2062,8 @@ def predict_from_model(model_dict, df_features: pd.DataFrame):
             bearish_probability = movement_probability * (1.0 - direction_probability)
             flat_probability = 1.0 - movement_probability
             final_probability = direction_probability if movement_expected else 0.5
+            if model_dict.get("policy_version", 0) >= 7 and not movement_expected:
+                final_probability = 0.0
             decision_threshold = float(model_dict.get("decision_threshold", 0.5))
             threshold_metric = (model_dict.get("threshold_optimization") or {}).get(
                 "metric"
@@ -2036,6 +2077,10 @@ def predict_from_model(model_dict, df_features: pd.DataFrame):
                 "bullish_prob": bullish_probability,
                 "bearish_prob": bearish_probability,
                 "flat_prob": flat_probability,
+                "calibration_probability": bullish_probability,
+                "target_event": model_dict.get("target_event"),
+                "min_move": model_dict.get("min_move"),
+                "policy_version": model_dict.get("policy_version"),
                 "decision_threshold": decision_threshold,
                 "threshold_metric": threshold_metric,
                 "position_size": probability_to_position_size(
@@ -2059,6 +2104,10 @@ def predict_from_model(model_dict, df_features: pd.DataFrame):
             # calibrator here would distort an already calibrated probability.
             return {
                 "final_prob": prob,
+                "calibration_probability": prob,
+                "target_event": model_dict.get("target_event"),
+                "min_move": model_dict.get("min_move"),
+                "policy_version": model_dict.get("policy_version"),
                 "decision_threshold": decision_threshold,
                 "threshold_metric": threshold_metric,
                 "position_size": probability_to_position_size(

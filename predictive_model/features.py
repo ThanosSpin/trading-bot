@@ -525,12 +525,12 @@ def _build_base_features(
 # ============================================================================
 # PUBLIC FUNCTIONS (used by model_xgb)
 # ============================================================================
-def build_daily_features(df: pd.DataFrame) -> pd.DataFrame:
+def build_daily_features(df: pd.DataFrame, benchmark_df: Optional[pd.DataFrame] = None) -> pd.DataFrame:
     """
     Build full advanced feature set for daily data.
     """
     result = _build_base_features(df, mode="daily")
-    result = add_spy_regime_features(result)
+    result = add_spy_regime_features(result, benchmark_df=benchmark_df, mode="daily")
 
     # ✅ FINAL SAFETY CHECK
     result = _remove_unnamed_columns(result)
@@ -658,6 +658,7 @@ def add_spy_regime_features(
     df: pd.DataFrame,
     benchmark_df: Optional[pd.DataFrame] = None,
     spy_symbol: str = "SPY",
+    mode: str = "intraday",
 ) -> pd.DataFrame:
     """
     Add SPY market regime features (most predictive exogenous signal).
@@ -676,7 +677,7 @@ def add_spy_regime_features(
 
     try:
         if benchmark_df is None:
-            if isinstance(df.index, pd.DatetimeIndex):
+            if mode != "daily":
                 benchmark_df = fetch_historical_data(
                     spy_symbol,
                     period="60d",
@@ -685,7 +686,7 @@ def add_spy_regime_features(
             else:
                 benchmark_df = fetch_historical_data(
                     spy_symbol,
-                    period="3mo",
+                    period="3y",
                     interval="1d",
                 )
 
@@ -740,13 +741,12 @@ def add_spy_regime_features(
         )
 
         spy_vol10 = spy_close.pct_change().rolling(10).std()
-        spy_vol_mean = spy_vol10.mean()
-        if pd.isna(spy_vol_mean) or float(spy_vol_mean) == 0.0:
-            df["spy_vol_regime"] = 1.0
-        else:
-            df["spy_vol_regime"] = (
-                (spy_vol10 / spy_vol_mean).reindex(df.index, method="ffill").fillna(1.0)
-            )
+        # A full-sample mean leaks future volatility into historical features.
+        # Bound history so training and live windows use the same local scale.
+        spy_vol_mean = spy_vol10.rolling(60, min_periods=10).mean().shift(1).replace(0.0, np.nan)
+        df["spy_vol_regime"] = (
+            (spy_vol10 / spy_vol_mean).reindex(df.index, method="ffill").fillna(1.0)
+        )
 
         df["spy_mom_accel"] = df["spy_ret10d"].diff().fillna(0.0)
 

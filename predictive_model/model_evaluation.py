@@ -7,12 +7,10 @@ from typing import Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss
-from xgboost import XGBClassifier
 
 
-EVALUATION_VERSION = 6
+EVALUATION_VERSION = 7
 DEFAULT_COST_BPS = 10.0
 
 
@@ -250,271 +248,27 @@ def evaluate_walk_forward(
     training_target: Optional[pd.Series] = None,
     movement_target: Optional[pd.Series] = None,
     holding_period_bars: int = 1,
+    label_end: Optional[pd.Series] = None,
 ) -> dict:
-    """Fit expanding folds and test every eligible out-of-fold market bar."""
-    if training_target is None:
-        training_target = y.copy()
-    if movement_target is None:
-        movement_target = pd.Series(1, index=X.index, dtype=int)
-    if not (
-        len(X) == len(y) == len(forward_returns) == len(training_target)
-        == len(movement_target)
-    ):
-        raise ValueError("walk-forward inputs must have identical lengths")
+    """Evaluate one binary model policy with fit/calibration/tuning separation.
 
-    if holding_period_bars < 1:
-        raise ValueError("holding_period_bars must be at least one")
-    folds = walk_forward_splits(len(X), n_splits=n_splits, gap_bars=gap_bars)
-    records = []
-    fold_summaries = []
-    fold_threshold_optimizations = []
-    periods_per_year = (
-        252 if mode == "daily" else max(1, (252 * 26) // holding_period_bars)
-    )
-
-    for fold in folds:
-        train_end = fold["train_end"]
-        calibration_rows = max(20, int(train_end * 0.15))
-        fit_end = train_end - calibration_rows - gap_bars
-        if fit_end < 50:
-            raise ValueError(f"fold {fold['fold']} has insufficient fit rows")
-
-        X_fit = X.iloc[:fit_end]
-        y_fit = training_target.iloc[:fit_end]
-        X_cal = X.iloc[fit_end + gap_bars : train_end]
-        y_cal = training_target.iloc[fit_end + gap_bars : train_end]
-        X_test = X.iloc[fold["test_start"] : fold["test_end"]]
-        y_test = y.iloc[fold["test_start"] : fold["test_end"]]
-        returns_test = forward_returns.iloc[fold["test_start"] : fold["test_end"]]
-        move_fit = movement_target.iloc[:fit_end].astype(int)
-        move_cal = movement_target.iloc[fit_end + gap_bars : train_end].astype(int)
-
-        fit_mask = y_fit.notna()
-        calibration_mask = y_cal.notna()
-        X_fit = X_fit.loc[fit_mask]
-        y_fit = y_fit.loc[fit_mask].astype(int)
-        X_cal = X_cal.loc[calibration_mask]
-        y_cal = y_cal.loc[calibration_mask].astype(int)
-
-        if y_fit.nunique() < 2 or y_cal.nunique() < 2:
-            raise ValueError(f"fold {fold['fold']} lacks two classes in fit/calibration")
-
-        estimator = XGBClassifier(**model_params)
-        estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
-
-        fold_features = list(X.columns)
-        if max_features and 0 < max_features < len(fold_features):
-            importance = np.asarray(estimator.feature_importances_, dtype=float)
-            if len(importance) != len(fold_features):
-                raise ValueError(
-                    f"fold {fold['fold']} feature importance/schema mismatch"
-                )
-            ranked = np.argsort(importance)[::-1][: int(max_features)]
-            fold_features = [fold_features[index] for index in ranked]
-            X_fit = X_fit.loc[:, fold_features]
-            X_cal = X_cal.loc[:, fold_features]
-            X_test = X_test.loc[:, fold_features]
-            estimator = XGBClassifier(**model_params)
-            estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
-        calibrated = CalibratedClassifierCV(
-            estimator,
-            method="sigmoid",
-            cv="prefit",
-            # The estimator already carries the configured worker limit.
-            # Keeping calibration single-process avoids duplicating a fitted
-            # XGBoost model in memory on small VMs.
-            n_jobs=1,
-        )
-        calibrated.fit(X_cal, y_cal)
-        X_scored = X_test.iloc[::holding_period_bars]
-        y_scored = y_test.iloc[::holding_period_bars]
-        returns_scored = returns_test.iloc[::holding_period_bars]
-        probability = calibrated.predict_proba(X_scored)[:, 1]
-
-        movement_threshold = 0.0
-        movement_probability = np.ones(len(X_scored), dtype=float)
-        calibration_X_all = X.iloc[fit_end + gap_bars : train_end].loc[
-            :, fold_features
-        ]
-        calibration_probability = calibrated.predict_proba(calibration_X_all)[:, 1]
-        calibration_movement_probability = np.ones(
-            len(calibration_X_all), dtype=float
-        )
-        if movement_target.nunique() >= 2:
-            if move_fit.nunique() < 2 or move_cal.nunique() < 2:
-                raise ValueError(
-                    f"fold {fold['fold']} lacks two movement classes in fit/calibration"
-                )
-            movement_params = dict(model_params)
-            movement_params.pop("scale_pos_weight", None)
-            move_negative = int((move_fit == 0).sum())
-            move_positive = int((move_fit == 1).sum())
-            if move_negative and move_positive:
-                move_weight = move_negative / move_positive
-                if not 0.83 <= move_weight <= 1.2:
-                    movement_params["scale_pos_weight"] = move_weight
-            movement_estimator = XGBClassifier(**movement_params)
-            movement_estimator.fit(
-                X.iloc[:fit_end].loc[:, fold_features],
-                move_fit,
-                eval_set=[
-                    (
-                        X.iloc[fit_end + gap_bars : train_end].loc[:, fold_features],
-                        move_cal,
-                    )
-                ],
-                verbose=False,
-            )
-            movement_calibrated = CalibratedClassifierCV(
-                movement_estimator, method="sigmoid", cv="prefit", n_jobs=1
-            )
-            movement_calibrated.fit(
-                X.iloc[fit_end + gap_bars : train_end].loc[:, fold_features],
-                move_cal,
-            )
-            movement_cal_probability = movement_calibrated.predict_proba(
-                X.iloc[fit_end + gap_bars : train_end].loc[:, fold_features]
-            )[:, 1]
-            movement_threshold = _best_threshold(move_cal, movement_cal_probability)
-            movement_probability = movement_calibrated.predict_proba(X_scored)[:, 1]
-            calibration_movement_probability = movement_cal_probability
-
-        calibration_movement_gate = (
-            calibration_movement_probability >= movement_threshold
-        )
-        calibration_combined_probability = np.where(
-            calibration_movement_gate, calibration_probability, 0.0
-        )
-        threshold_optimization = optimize_cost_aware_threshold(
-            y.iloc[fit_end + gap_bars : train_end].to_numpy(),
-            calibration_combined_probability,
-            forward_returns.iloc[fit_end + gap_bars : train_end].to_numpy(),
-            cost_bps=cost_bps,
-            periods_per_year=periods_per_year,
-            minimum_trades=(3 if mode == "daily" else 5),
-        )
-        threshold = float(threshold_optimization["best_threshold"])
-        fold_threshold_optimizations.append(
-            {
-                "fold": int(fold["fold"]),
-                **threshold_optimization,
-            }
-        )
-
-        movement_gate = movement_probability >= movement_threshold
-        # Keep the decision score separate from the probability used to
-        # measure calibration.  The hard movement gate correctly suppresses
-        # trades, but replacing a probability with zero makes Brier/log-loss
-        # describe the gate rather than the two-stage model.  The joint
-        # probability is P(meaningful move) * P(up | meaningful move).
-        joint_probability = movement_probability * probability
-        # Match live execution: a failed meaningful-move gate suppresses the
-        # entry at every possible direction threshold.
-        combined_probability = np.where(movement_gate, probability, 0.0)
-        fold_metrics = cost_aware_metrics(
-            y_scored.to_numpy(),
-            combined_probability,
-            returns_scored.to_numpy(),
-            threshold=threshold,
-            cost_bps=cost_bps,
-            periods_per_year=periods_per_year,
-        )
-        fold_summaries.append(
-            {
-                **fold,
-                "fit_rows": int(len(X_fit)),
-                "calibration_rows": int(len(X_cal)),
-                "test_rows_all_market_bars": int(len(X_test)),
-                "test_rows_non_overlapping": int(len(X_scored)),
-                "feature_count": int(len(fold_features)),
-                "train_end_timestamp": str(X.index[train_end - 1]),
-                "test_start_timestamp": str(X_test.index[0]),
-                "test_end_timestamp": str(X_test.index[-1]),
-                "metrics": fold_metrics,
-                "movement_threshold": float(movement_threshold),
-                "decision_threshold": threshold,
-                "threshold_eligible": bool(threshold_optimization["eligible"]),
-            }
-        )
-        for (
-            timestamp,
-            target,
-            predicted,
-            calibrated_probability,
-            realized,
-            move_probability,
-        ) in zip(
-            X_scored.index,
-            y_scored.to_numpy(),
-            combined_probability,
-            joint_probability,
-            returns_scored.to_numpy(),
-            movement_probability,
-        ):
-            records.append(
-                {
-                    "timestamp": str(timestamp),
-                    "actual": int(target),
-                    "probability": float(predicted),
-                    "calibration_probability": float(calibrated_probability),
-                    "movement_probability": float(move_probability),
-                    "movement_threshold": float(movement_threshold),
-                    "forward_return": float(realized),
-                    "threshold": float(threshold),
-                    "fold": int(fold["fold"]),
-                }
-            )
-
-    frame = pd.DataFrame(records)
-    # Each fold's threshold was selected only from its preceding calibration
-    # window. This preserves a clean out-of-fold performance estimate. The
-    # median fold threshold becomes the stable live artifact boundary.
-    selected_threshold = float(
-        np.median(
-            [item["best_threshold"] for item in fold_threshold_optimizations]
-        )
-    )
-    threshold_optimization = {
-        "best_threshold": selected_threshold,
-        "best_score": float(
-            np.median(
-                [item["best_score"] for item in fold_threshold_optimizations]
-            )
-        ),
-        "metric": "cost_aware_fold_calibration_median",
-        "eligible": bool(
-            any(item["eligible"] for item in fold_threshold_optimizations)
-        ),
-        "cost_bps": float(cost_bps),
-        "grid": [],
-        "folds": fold_threshold_optimizations,
-    }
-    signals = frame["probability"].to_numpy() >= frame["threshold"].to_numpy()
-    aggregate = _metrics_from_signals(
-        frame,
-        signals,
-        cost_bps=cost_bps,
-        periods_per_year=periods_per_year,
-    )
-    return {
-        "version": EVALUATION_VERSION,
-        "method": "expanding_walk_forward_with_embargo",
-        "evaluation_universe": "all_eligible_bars_including_neutral_moves",
-        "mode": mode,
-        "n_splits": len(fold_summaries),
-        "gap_bars": int(gap_bars),
-        "cost_bps": float(cost_bps),
-        "holding_period_bars": int(holding_period_bars),
-        "fold_local_feature_selection": bool(
-            max_features and 0 < max_features < X.shape[1]
-        ),
-        "max_features": int(max_features) if max_features else None,
-        "folds": fold_summaries,
-        "aggregate": aggregate,
-        "decision_threshold": selected_threshold,
-        "threshold_optimization": threshold_optimization,
-        "predictions": records,
-    }
+    Callers must supply the original label endpoints after filtering rows.
+    Legacy one-bar callers can infer endpoints from their unfiltered index.
+    """
+    from predictive_model.policy_validation import evaluate_policies
+    if label_end is None:
+        if holding_period_bars != 1:
+            raise ValueError("Multi-bar evaluation requires original label_end timestamps")
+        if len(X) < 2:
+            raise ValueError("Evaluation requires at least two rows")
+        label_end = pd.Series(X.index, index=X.index).shift(-1)
+        label_end.iloc[-1] = X.index[-1] + (X.index[-1] - X.index[-2])
+    return evaluate_policies(
+        X, y, forward_returns, label_end, model_params=model_params, mode=mode,
+        training_target=training_target, movement_target=movement_target,
+        max_features=max_features, n_splits=n_splits, gap_bars=gap_bars,
+        holding_period_bars=holding_period_bars, cost_bps=cost_bps,
+    )["xgb"]
 
 
 def _metrics_from_signals(
@@ -523,6 +277,14 @@ def _metrics_from_signals(
     cost_bps: float,
     periods_per_year: int,
 ) -> dict:
+    if "label_end" in frame.columns:
+        from predictive_model.policy_validation import independent_trade_metrics
+        index = pd.DatetimeIndex(pd.to_datetime(frame["timestamp"], utc=True))
+        ends = pd.Series(pd.to_datetime(frame["label_end"], utc=True).to_numpy(), index=index)
+        return independent_trade_metrics(
+            frame["actual"], frame.get("calibration_probability", frame["probability"]),
+            frame["forward_return"], signals, index, ends, cost_bps,
+        )
     calibration_column = (
         "calibration_probability"
         if "calibration_probability" in frame.columns
@@ -594,6 +356,40 @@ def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
     if _finite(aggregate.get("max_drawdown"), -1.0) < -0.20:
         reasons.append("candidate walk-forward drawdown exceeds 20%")
 
+    # Version 7 defines a different event and execution model. Require its
+    # independent holdout; never compare it with archived version-6 outcomes.
+    if evaluation.get("target_event") != "forward_return_above_min_move":
+        reasons.append("candidate has no explicit meaningful-up target event")
+    if not evaluation.get("fold_local_feature_selection") or not evaluation.get("fold_local_regime_fit"):
+        reasons.append("candidate preprocessing was not fitted within each fold")
+    horizon = int(candidate.get("target_horizon_bars", 1))
+    if int(evaluation.get("gap_bars", 0)) < horizon:
+        reasons.append("candidate gap is shorter than its label horizon")
+    if _finite(aggregate.get("brier_skill_score"), -1.0) <= 0:
+        reasons.append("candidate probabilities do not beat the fit-only base-rate forecast")
+    holdout = candidate.get("holdout_evaluation") or {}
+    holdout_metrics = holdout.get("metrics") or {}
+    if holdout.get("target_event") != evaluation.get("target_event") or not holdout.get("predictions"):
+        reasons.append("candidate has no independent holdout for the same target event")
+    if _finite(holdout_metrics.get("net_return"), -1.0) <= 0:
+        reasons.append("candidate independent holdout net return is not positive")
+    if _finite(holdout_metrics.get("brier_skill_score"), -1.0) <= 0:
+        reasons.append("candidate holdout probabilities do not beat the fit-only base rate")
+    if not (candidate.get("split_metadata") or {}).get("label_end_purged"):
+        reasons.append("candidate does not confirm label-end purging")
+    if not (candidate.get("threshold_optimization") or {}).get("eligible"):
+        reasons.append("candidate policy-tuning window had no eligible threshold")
+    if evaluation.get("portfolio_replay_required"):
+        execution = candidate.get("execution_validation") or {}
+        if not (
+            execution.get("passed") is True
+            and execution.get("policy_version") == EVALUATION_VERSION
+            and execution.get("target_event") == evaluation.get("target_event")
+            and execution.get("artifact_trained_at") == candidate.get("trained_at")
+            and execution.get("report_path")
+        ):
+            reasons.append("candidate requires execution replay or paper validation tied to this artifact")
+
     if candidate.get("extended_hours_trained"):
         extended_oof = (candidate.get("metrics") or {}).get(
             "extended_hours_oof", {}
@@ -623,11 +419,18 @@ def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
         return result
 
     champion_eval = (champion or {}).get("walk_forward_evaluation") or {}
-    champion_records = champion_eval.get("predictions") or []
+    comparable = (
+        champion_eval.get("version") == EVALUATION_VERSION
+        and champion_eval.get("target_event") == evaluation.get("target_event")
+        and champion_eval.get("execution_scope") == evaluation.get("execution_scope")
+        and int((champion or {}).get("target_horizon_bars", 1)) == horizon
+        and (champion or {}).get("min_move") == candidate.get("min_move")
+    )
+    champion_records = (champion_eval.get("predictions") or []) if comparable else []
     candidate_records = evaluation.get("predictions") or []
     if not champion_records:
         result["accepted"] = True
-        result["reasons"] = ["champion predates walk-forward evaluation; absolute gates passed"]
+        result["reasons"] = ["champion has no comparable evaluation contract; absolute and holdout gates passed"]
         return result
 
     candidate_frame = pd.DataFrame(candidate_records).drop_duplicates("timestamp", keep="last")
@@ -657,6 +460,9 @@ def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
             "fold": overlap["fold_candidate"],
         }
     )
+    if "label_end_candidate" in overlap:
+        comparison_frame["timestamp"] = overlap["timestamp"]
+        comparison_frame["label_end"] = overlap["label_end_candidate"]
     candidate_comparison = comparison_frame.assign(
         probability=overlap["probability_candidate"],
         calibration_probability=overlap.get(

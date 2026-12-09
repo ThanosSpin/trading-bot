@@ -23,6 +23,10 @@ OUTCOME_COLUMNS = [
     "target_horizon",
     "actual_movement",
     "actual_direction",
+    "target_event",
+    "min_move",
+    "policy_version",
+    "strategy_score",
 ]
 OUTCOME_KEY = ["timestamp", "symbol", "mode", "outcome_horizon"]
 

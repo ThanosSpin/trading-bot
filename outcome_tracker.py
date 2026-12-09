@@ -329,10 +329,17 @@ def update_outcomes_for_symbol(symbol: str, lookback_hours: int = None) -> int:
                 print(f"[DEBUG] {symbol} row {idx}: ret is None, skipping")
                 continue
 
+            explicit_event = row.get("target_event") == "forward_return_above_min_move"
+            if explicit_event:
+                configured_min_move = pd.to_numeric(row.get("min_move"), errors="coerce")
+                if pd.isna(configured_min_move) or configured_min_move <= 0:
+                    continue
+                min_move = float(configured_min_move)
+
             # actual_outcome matches deployment evaluation: only a meaningful
             # upward move is positive; neutral and downward bars are negative.
-            meaningful_move = abs(ret) >= min_move
-            if ret >= min_move:
+            meaningful_move = abs(ret) > min_move if explicit_event else abs(ret) >= min_move
+            if (ret > min_move if explicit_event else ret >= min_move):
                 actual_outcome = 1
             else:
                 actual_outcome = 0

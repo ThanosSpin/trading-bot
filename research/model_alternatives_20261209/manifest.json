@@ -1,0 +1,82 @@
+{
+  "started_at": "2026-12-09T21:10:05.258329+00:00",
+  "symbols": [
+    "SPY",
+    "AAPL",
+    "NVDA",
+    "ABBV",
+    "PLTR"
+  ],
+  "mode": "daily",
+  "families": [
+    "xgb",
+    "shallow_xgb",
+    "logistic",
+    "constant",
+    "catboost",
+    "ridge_return"
+  ],
+  "cost_bps": 10.0,
+  "cost_stress_bps": [
+    10.0,
+    20.0,
+    30.0
+  ],
+  "split": "first_80_percent_purged_walk_forward_last_20_percent_exposed_historical_test",
+  "target_event": "forward_return_above_min_move",
+  "ridge_alpha": 100.0,
+  "return_margin_bps": [
+    0.0,
+    5.0,
+    10.0,
+    20.0
+  ],
+  "catboost": {
+    "iterations": 200,
+    "depth": 3,
+    "learning_rate": 0.03,
+    "l2_leaf_reg": 10,
+    "has_time": true,
+    "boosting_type": "Ordered",
+    "random_seed": 42
+  },
+  "feature_selection": "fit_only_tree_gain_cap_30; linear_models_use_all_predictor_features",
+  "python": "3.10.16",
+  "dependencies": {
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.0.2",
+    "catboost": "not_installed",
+    "numpy": "2.2.5",
+    "pandas": "2.2.3"
+  },
+  "sources": {
+    "SPY": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/SPY_3y_1d.parquet",
+      "sha256": "d7e41ae8136efd9a432f37d3fe9e10709496effaf64747877790f403d12c71f4"
+    },
+    "AAPL": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/AAPL_3y_1d.parquet",
+      "sha256": "ae402071f6646f04c3dd19f9f41a2b7f7d538bcb448e895030f1d4f8a038717b"
+    },
+    "NVDA": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/NVDA_3y_1d.parquet",
+      "sha256": "ff39b3145e1e3ec413a1e60e8826ddc4d213fc2568a4ce54cdea7128bf0ac402"
+    },
+    "ABBV": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/ABBV_3y_1d.parquet",
+      "sha256": "745cb83564df6aa0b0c4a276276563108fa2e465f03b3e5f43acea5d4c152cc5"
+    },
+    "PLTR": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/PLTR_3y_1d.parquet",
+      "sha256": "079fce51adf2ab62ba688be81d4b129e96e8a7cef3b02e1db0a292e20a4f1ea4"
+    }
+  },
+  "code_sha256": {
+    "evaluate_model_alternatives.py": "f0e49568b023f6e9010531b917ac6649fa102f83d39143b12cd5df579ba7f11f",
+    "evaluate_predictive_models.py": "021b84459f130d94090ee1bdb09052bb258beb585a425afad56a87f7a916e752",
+    "predictive_model/policy_validation.py": "2725d77abd68afe5ad98c57ca3233bf8da0286c75eb7094b0ad48bd54fa52e32",
+    "predictive_model/features.py": "2f2ae578cfbec358a8c3d1e6a2be098aae9a93458feb4c34c39cb10e5691acbc",
+    "predictive_model/model_xgb.py": "2412a2258f3c6cb916ccf2fb9f19c7f22641f896a1583e67e52f6b53174af85f"
+  },
+  "deployment_eligible": false
+}

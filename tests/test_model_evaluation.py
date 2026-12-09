@@ -14,6 +14,23 @@ from predictive_model.model_evaluation import (
 
 
 class ModelEvaluationTests(unittest.TestCase):
+    @staticmethod
+    def _current_contract(candidate):
+        candidate.update(target_horizon_bars=1, min_move=.002,
+                         split_metadata={"label_end_purged": True},
+                         threshold_optimization={"eligible": True})
+        evaluation = candidate["walk_forward_evaluation"]
+        evaluation.update(target_event="forward_return_above_min_move",
+                          execution_scope="fixed_horizon_close_to_close_research",
+                          fold_local_feature_selection=True, fold_local_regime_fit=True)
+        evaluation["aggregate"]["brier_skill_score"] = .2
+        candidate["holdout_evaluation"] = {
+            "target_event": evaluation["target_event"],
+            "metrics": {"net_return": .03, "brier_skill_score": .1},
+            "predictions": [{"actual": 1}],
+        }
+        return candidate
+
     def test_cost_aware_threshold_prefers_profitable_signal_boundary(self):
         actual = np.array([0, 0, 1, 1, 0, 1, 1, 0] * 5)
         probability = np.array([0.40, 0.45, 0.56, 0.70, 0.52, 0.62, 0.80, 0.48] * 5)
@@ -65,13 +82,14 @@ class ModelEvaluationTests(unittest.TestCase):
         self.assertEqual(metrics["bars_in_market"], 4)
 
     def test_walk_forward_evaluation_records_out_of_fold_predictions(self):
-        rows = 180
+        rows = 600
         index = pd.date_range("2025-01-01", periods=rows, freq="D")
-        signal = np.tile([0.0, 1.0], rows // 2)
+        signal = np.tile([0.0, 1.0, 1.0, 0.0, 0.0, 1.0], rows // 6)
         X = pd.DataFrame(
             {
                 "signal": signal,
                 "noise": np.sin(np.arange(rows) / 5.0),
+                "moves": np.tile([0, 1, 1], rows // 3),
             },
             index=index,
         )
@@ -81,7 +99,8 @@ class ModelEvaluationTests(unittest.TestCase):
         movement_target = pd.Series(
             np.tile([0, 1, 1], rows // 3), index=index, dtype=int
         )
-        returns = pd.Series(np.where(y == 1, 0.01, -0.01), index=index)
+        y = (y & movement_target).astype(int)
+        returns = pd.Series(np.where(movement_target, np.where(signal, .01, -.01), 0.), index=index)
         result = evaluate_walk_forward(
             X,
             y,
@@ -103,6 +122,7 @@ class ModelEvaluationTests(unittest.TestCase):
             training_target=training_target,
             movement_target=movement_target,
             holding_period_bars=4,
+            label_end=pd.Series(index + pd.Timedelta(days=4), index=index),
         )
         self.assertEqual(result["n_splits"], 3)
         self.assertGreater(len(result["predictions"]), 0)
@@ -121,7 +141,7 @@ class ModelEvaluationTests(unittest.TestCase):
         )
         self.assertEqual(
             result["threshold_optimization"]["metric"],
-            "cost_aware_fold_calibration_median",
+            "cost_aware_independent_policy_window",
         )
         self.assertTrue(
             all("threshold" in record for record in result["predictions"])
@@ -140,7 +160,7 @@ class ModelEvaluationTests(unittest.TestCase):
                 for fold in result["folds"])
         )
         for fold in result["folds"]:
-            self.assertEqual(fold["test_start"] - fold["train_end"], 1)
+            self.assertEqual(fold["test_start"] - fold["train_end"], 4)
 
     def test_legacy_champion_allows_first_candidate_after_absolute_gates(self):
         records = []
@@ -173,9 +193,14 @@ class ModelEvaluationTests(unittest.TestCase):
                 "predictions": records,
             },
         }
+        self._current_contract(candidate)
         decision = promotion_decision(candidate, {"mode": "daily"})
         self.assertTrue(decision["accepted"])
         self.assertEqual(decision["kind"], "absolute_gate")
+        candidate["walk_forward_evaluation"]["portfolio_replay_required"] = True
+        blocked = promotion_decision(candidate, None)
+        self.assertFalse(blocked["accepted"])
+        self.assertTrue(any("execution replay" in reason for reason in blocked["reasons"]))
 
     def test_challenger_must_improve_on_overlapping_observations(self):
         champion_records = []
@@ -226,6 +251,8 @@ class ModelEvaluationTests(unittest.TestCase):
                 "predictions": challenger_records,
             },
         }
+        self._current_contract(challenger)
+        self._current_contract(champion)
         decision = promotion_decision(challenger, champion)
         self.assertTrue(decision["accepted"])
         self.assertEqual(decision["kind"], "champion_challenger")

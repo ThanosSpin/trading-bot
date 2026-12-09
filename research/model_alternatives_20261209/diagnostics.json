@@ -1,0 +1,157 @@
+{
+  "results_sha256": "e5121be5671088867dcc0e30044fdb6b39bd6388c558c904047f17c016ddb4ef",
+  "method": "Post-study diagnostics from frozen predictions; no model refit, signal change, or threshold retuning.",
+  "always_enter_definition": "Enter every eligible fixed-horizon interval, one position at a time, with 10bps charged on each round trip. This is not a buy-and-hold portfolio.",
+  "symbols": {
+    "SPY": {
+      "walk_forward": {
+        "always_enter": {
+          "net_return": -0.02885880102142513,
+          "trade_count": 275,
+          "max_drawdown": -0.16642793869927397
+        },
+        "ridge": {
+          "net_return": 0.025579217643458607,
+          "trade_count": 35,
+          "max_drawdown": -0.1347702868174342,
+          "return_mse_skill_score": -0.311626680659177,
+          "return_rank_correlation": 0.027769539251608435
+        }
+      },
+      "historical_test": {
+        "always_enter": {
+          "net_return": -0.11118959790892202,
+          "trade_count": 139,
+          "max_drawdown": -0.13887191154449807
+        },
+        "ridge": {
+          "net_return": -0.022632181414134922,
+          "trade_count": 15,
+          "max_drawdown": -0.03216834177471273,
+          "return_mse_skill_score": -0.09698188003398855,
+          "return_rank_correlation": 0.0626390812815586
+        }
+      }
+    },
+    "AAPL": {
+      "walk_forward": {
+        "always_enter": {
+          "net_return": -0.06553509344827613,
+          "trade_count": 275,
+          "max_drawdown": -0.23610013912038375
+        },
+        "ridge": {
+          "net_return": 0.35443473402081516,
+          "trade_count": 78,
+          "max_drawdown": -0.09805263813335008,
+          "return_mse_skill_score": -0.11736651889991423,
+          "return_rank_correlation": 0.025426848619485878
+        }
+      },
+      "historical_test": {
+        "always_enter": {
+          "net_return": 0.10443734625382861,
+          "trade_count": 139,
+          "max_drawdown": -0.14104494369106502
+        },
+        "ridge": {
+          "net_return": 0.10202329035168023,
+          "trade_count": 8,
+          "max_drawdown": -0.01622172136961475,
+          "return_mse_skill_score": -0.3181819308710554,
+          "return_rank_correlation": 0.08271593905000221
+        }
+      }
+    },
+    "NVDA": {
+      "walk_forward": {
+        "always_enter": {
+          "net_return": 0.33328610869177555,
+          "trade_count": 275,
+          "max_drawdown": -0.2804508759173474
+        },
+        "ridge": {
+          "net_return": 0.4380579099776576,
+          "trade_count": 41,
+          "max_drawdown": -0.17692004551250107,
+          "return_mse_skill_score": -0.36769583516218485,
+          "return_rank_correlation": 0.1649600415452526
+        }
+      },
+      "historical_test": {
+        "always_enter": {
+          "net_return": -0.32229754168819114,
+          "trade_count": 139,
+          "max_drawdown": -0.4244354601202641
+        },
+        "ridge": {
+          "net_return": -0.04890888038551633,
+          "trade_count": 10,
+          "max_drawdown": -0.10300419999408117,
+          "return_mse_skill_score": -0.4203969482966514,
+          "return_rank_correlation": 0.033589525894812094
+        }
+      }
+    },
+    "ABBV": {
+      "walk_forward": {
+        "always_enter": {
+          "net_return": -0.16910609656694087,
+          "trade_count": 275,
+          "max_drawdown": -0.28280967755728526
+        },
+        "ridge": {
+          "net_return": -0.015686873097565224,
+          "trade_count": 12,
+          "max_drawdown": -0.062325676542820174,
+          "return_mse_skill_score": -0.37810264393826354,
+          "return_rank_correlation": 0.05377744438994836
+        }
+      },
+      "historical_test": {
+        "always_enter": {
+          "net_return": 0.23750078234814698,
+          "trade_count": 139,
+          "max_drawdown": -0.08350296370096733
+        },
+        "ridge": {
+          "net_return": 0.0027891832878270684,
+          "trade_count": 1,
+          "max_drawdown": 0.0,
+          "return_mse_skill_score": -0.5730812679589501,
+          "return_rank_correlation": 0.08051298091961212
+        }
+      }
+    },
+    "PLTR": {
+      "walk_forward": {
+        "always_enter": {
+          "net_return": 0.1451445177454529,
+          "trade_count": 275,
+          "max_drawdown": -0.4455016434057819
+        },
+        "ridge": {
+          "net_return": 0.4381846882639109,
+          "trade_count": 235,
+          "max_drawdown": -0.3607556430664275,
+          "return_mse_skill_score": -2.5613066254875108,
+          "return_rank_correlation": 0.08509621765096217
+        }
+      },
+      "historical_test": {
+        "always_enter": {
+          "net_return": -0.04794861715990195,
+          "trade_count": 139,
+          "max_drawdown": -0.3438096561547639
+        },
+        "ridge": {
+          "net_return": 0.11166967482239643,
+          "trade_count": 121,
+          "max_drawdown": -0.3438096561547638,
+          "return_mse_skill_score": -0.12254317001623427,
+          "return_rank_correlation": 0.03578801555029268
+        }
+      }
+    }
+  }
+}

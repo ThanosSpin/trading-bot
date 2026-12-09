@@ -1,0 +1,35 @@
+{
+  "status": "insufficient_evidence",
+  "symbol": "AAPL",
+  "mode": "intraday_mom",
+  "reason": "Insufficient calibration evidence: fit classes={0: 8, 1: 6}, calibration classes={0: 6, 1: 1}; require at least five per calibration class",
+  "provenance": {
+    "data": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/AAPL_60d_15m.parquet",
+      "sha256": "ac91e450d8f7e68edc114626ce8eb136bb267f09e49ae9101179ee744d338fe9",
+      "rows": 1560,
+      "first_bar": "2026-08-07 13:30:00+00:00",
+      "last_bar": "2026-10-30 19:45:00+00:00"
+    },
+    "benchmark": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/SPY_60d_15m.parquet",
+      "sha256": "2f3fb1b1c40dcf62f306ce87143fdd0f65922d44abccda2635790441af3afb61",
+      "rows": 1548,
+      "first_bar": "2026-09-11 13:30:00+00:00",
+      "last_bar": "2026-12-04 20:45:00+00:00"
+    },
+    "python": "3.10.16",
+    "sklearn": "1.6.1",
+    "xgboost": "3.0.2",
+    "evaluation_start": "2026-09-11 13:30:00+00:00",
+    "evaluation_end": "2026-10-30 19:45:00+00:00",
+    "evaluation_rows": 936,
+    "code_sha256": {
+      "evaluate_predictive_models.py": "021b84459f130d94090ee1bdb09052bb258beb585a425afad56a87f7a916e752",
+      "predictive_model/policy_validation.py": "cfd2812efcd5b2fb3c629b9de3f8bb90cba57a3d861effa71ed3d9223175ec10",
+      "predictive_model/features.py": "2f2ae578cfbec358a8c3d1e6a2be098aae9a93458feb4c34c39cb10e5691acbc",
+      "predictive_model/model_xgb.py": "2412a2258f3c6cb916ccf2fb9f19c7f22641f896a1583e67e52f6b53174af85f",
+      "predictive_model/model_evaluation.py": "7da9f77540e2fde095c5b56cbbaf6041fcd75043d63718043c5da72644138f7f"
+    }
+  }
+}

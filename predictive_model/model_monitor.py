@@ -55,6 +55,14 @@ def log_prediction(symbol: str, mode: str, predicted_prob: float, price: float, 
         'predicted_prob': predicted_prob,
         'price': price,
     }
+
+    # New policies expose a strategy score separately from P(meaningful up).
+    # Historical artifacts retain their existing logging contract.
+    if prediction_details and prediction_details.get("target_event") == "forward_return_above_min_move":
+        entry['strategy_score'] = predicted_prob
+        entry['predicted_prob'] = prediction_details['calibration_probability']
+        for key in ('target_event', 'min_move', 'policy_version'):
+            entry[key] = prediction_details.get(key)
     
     # ✨ NEW: Add multi-class details if available
     if prediction_details and isinstance(prediction_details, dict):

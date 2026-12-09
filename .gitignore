@@ -34,3 +34,7 @@ shap_*.png
 
 # DS_Store
 *.DS_Store
+
+# Generated research model artifacts
+/research/**/*.pkl
+/research/**/*.joblib
