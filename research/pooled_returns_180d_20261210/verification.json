@@ -1,0 +1,15 @@
+{
+  "four_way_timestamp_label_endpoint_alignment": true,
+  "purged_boundaries_verified": 20,
+  "active_artifacts_unchanged": true,
+  "active_artifact_count": 121,
+  "snapshot_hashes_unchanged": true,
+  "prediction_rows": 69232,
+  "versions": {
+    "catboost": "1.2.10",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.2.5",
+    "pandas": "2.2.3"
+  },
+  "focused_tests_passed": 51
+}

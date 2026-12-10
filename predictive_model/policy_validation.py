@@ -169,9 +169,9 @@ def _estimator(family, params, y):
     return XGBClassifier(**options)
 
 
-def _calibrate(estimator, X_fit, y_fit, X_cal, y_cal):
+def _calibrate(estimator, X_fit, y_fit, X_cal, y_cal, stage="direction"):
     if y_fit.nunique() < 2 or y_cal.nunique() < 2 or min(y_cal.value_counts()) < 5:
-        raise ValueError(f"Insufficient calibration evidence: fit classes={y_fit.value_counts().to_dict()}, "
+        raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
                          f"calibration classes={y_cal.value_counts().to_dict()}; require at least five per calibration class")
     estimator.fit(X_fit, y_fit)
     # sklearn 1.6 can still invoke its default 5-fold splitter for FrozenEstimator.
@@ -240,25 +240,80 @@ def policy_predictions(policy, X):
     return direction, move, joint, score
 
 
+def _market_dates(index):
+    if not isinstance(index, pd.DatetimeIndex):
+        raise ValueError("Session-based calibration requires datetime-indexed bars")
+    local = index.tz_convert("America/New_York") if index.tz is not None else index
+    return pd.Index(local.date)
+
+
+def policy_window_boundaries(X, mode, min_calibration_sessions=None):
+    """Choose windows using timestamps only, before inspecting any outcomes.
+
+    Optional intraday expansion uses whole New York market dates before tuning,
+    retaining at least five earlier fit dates. Class-count requirements remain
+    enforced after purging and regime routing, never by borrowing test outcomes.
+    A particular regime need not occur on every date in the reserved interval.
+    """
+    n = len(X)
+    tuning_n, calibration_n = max(20, int(.15 * n)), max(20, int(.15 * n))
+    cal_start, tune_start = n - tuning_n - calibration_n, n - tuning_n
+    if cal_start < 30:
+        raise ValueError("At least 70 development rows are required")
+    if min_calibration_sessions is not None:
+        if mode == "daily" or not isinstance(min_calibration_sessions, int) or min_calibration_sessions < 1:
+            raise ValueError("Calibration-session minimum must be a positive integer for intraday models")
+        dates = _market_dates(X.index)
+        # A tuning date is reserved in full, even if the proportional cut is midday.
+        tune_date = dates[tune_start]
+        tune_start = int(np.flatnonzero(dates == tune_date)[0])
+        earlier_dates = dates[:tune_start].unique()
+        if len(earlier_dates) < min_calibration_sessions + 5:
+            raise ValueError(f"Insufficient preceding sessions: need {min_calibration_sessions} calibration "
+                             "dates and at least five fit dates before the tuning window")
+        session_start = int(np.flatnonzero(dates == earlier_dates[-min_calibration_sessions])[0])
+        cal_start = min(tune_start - calibration_n, session_start)
+        if cal_start < 30:
+            raise ValueError("Session-based calibration leaves fewer than 30 fit rows")
+        cal_start = int(np.flatnonzero(dates == dates[cal_start])[0])
+        if len(dates[:cal_start].unique()) < 5:
+            raise ValueError("Session-based calibration leaves fewer than five fit dates")
+    if cal_start < 30:
+        raise ValueError("At least 70 development rows are required")
+    return cal_start, tune_start
+
+
 def fit_policy(X, actual, training_target, movement_target, returns, label_end, *,
-               mode, model_params, max_features=None, family="xgb", cost_bps=10.0):
+               mode, model_params, max_features=None, family="xgb", cost_bps=10.0,
+               min_calibration_sessions=None):
     """Fit the same policy for each walk-forward fold and final artifact."""
     validate_timeline(X, label_end)
     if family not in RESEARCH_FAMILIES:
         raise ValueError(f"Unknown policy family: {family}")
-    n = len(X)
-    tuning_n = max(20, int(.15 * n))
-    calibration_n = max(20, int(.15 * n))
-    cal_start, tune_start = n - tuning_n - calibration_n, n - tuning_n
-    if cal_start < 30:
-        raise ValueError("At least 70 development rows are required")
+    cal_start, tune_start = policy_window_boundaries(X, mode, min_calibration_sessions)
     fit = purge_before(X.iloc[:cal_start], label_end, X.index[cal_start])
     cal = purge_before(X.iloc[cal_start:tune_start], label_end, X.index[tune_start])
     tune = X.iloc[tune_start:]
+    calibration_window_sessions = (len(_market_dates(cal.index).unique())
+        if mode != "daily" and isinstance(cal.index, pd.DatetimeIndex) else None)
+    if min_calibration_sessions is not None and calibration_window_sessions < min_calibration_sessions:
+        raise ValueError("Too few calibration dates after label purging")
+    before_routing = {"fit": len(fit), "calibration": len(cal), "policy": len(tune)}
     regime = _fit_regime(fit, mode)
     fit = fit.loc[_regime_mask(fit, regime, mode)]
     cal = cal.loc[_regime_mask(cal, regime, mode)]
     tune = tune.loc[_regime_mask(tune, regime, mode)]
+    diagnostics = {"before_routing": before_routing,
+        "after_routing": {"fit": len(fit), "calibration": len(cal), "policy": len(tune)},
+        "direction_classes": {}, "movement_classes": {}}
+    for name, window in (("fit", fit), ("calibration", cal), ("policy", tune)):
+        target = training_target if movement_target is not None else actual
+        diagnostics["direction_classes"][name] = {
+            str(k): int(v) for k, v in target.reindex(window.index).value_counts().items()}
+        if movement_target is not None:
+            diagnostics["movement_classes"][name] = {
+                str(k): int(v) for k, v in movement_target.reindex(window.index).value_counts().items()}
+    print(f"[POLICY SAMPLES] mode={mode} family={family} {diagnostics}")
     if min(len(fit), len(cal), len(tune)) < 5:
         raise ValueError("Too few rows after purging/regime routing")
     two_stage = movement_target is not None
@@ -302,7 +357,7 @@ def fit_policy(X, actual, training_target, movement_target, returns, label_end, 
             move_y = movement_target.reindex(fit.index).astype(int)
             _, movement_model = _calibrate(_estimator(family, model_params, move_y),
                                            fit[features], move_y, cal[features],
-                                           movement_target.reindex(cal.index).astype(int))
+                                           movement_target.reindex(cal.index).astype(int), stage="movement_gate")
     policy = {"base_model": base, "model": model, "movement_model": movement_model,
               "features": features, "regime_config": regime, "movement_threshold": .5 if two_stage else 0.0,
               "family": family, "score_kind": "expected_return" if family in RETURN_FAMILIES else "direction_probability"}
@@ -331,16 +386,48 @@ def fit_policy(X, actual, training_target, movement_target, returns, label_end, 
                       "eligible": best["eligible"], "metric": ("cost_aware_expected_return_policy_window"
                           if family in RETURN_FAMILIES else "cost_aware_independent_policy_window"),
                       "selected_metrics": best["metrics"], "grid": grid},
-                  split_metadata={"train_samples": len(fit), "calibration_samples": len(cal),
+                  split_metadata={"sample_diagnostics": diagnostics, "train_samples": len(fit), "calibration_samples": len(cal),
                       "policy_samples": len(tune), "windows_overlap": False,
                       "fit_end": str(fit.index[-1]), "fit_label_end": str(label_end.reindex(fit.index).max()),
                       "calibration_start": str(cal.index[0]), "calibration_end": str(cal.index[-1]),
                       "calibration_label_end": str(label_end.reindex(cal.index).max()),
+                      "requested_calibration_sessions": min_calibration_sessions,
+                      "calibration_window_session_count": calibration_window_sessions,
+                      "calibration_session_count": (len(_market_dates(cal.index).unique())
+                          if mode != "daily" and isinstance(cal.index, pd.DatetimeIndex) else None),
+                      "direction_calibration_classes": {str(k): int(v) for k, v in cal_y.value_counts().items()},
+                      "movement_calibration_classes": ({str(k): int(v) for k, v in
+                          movement_target.reindex(cal.index).value_counts().items()} if two_stage else None),
                       "policy_start": str(tune.index[0]), "policy_end": str(tune.index[-1])})
     return policy
 
 
-def score_policy(policy, X, actual, returns, label_end, mode, cost_bps=10.0):
+def threshold_entry_signals(scores, thresholds, *, threshold_eligible=None,
+                            require_qualified_threshold=False):
+    """Apply an opt-in research guard without changing forecasts or thresholds.
+
+    Qualification is determined on the preceding tuning window. Missing or
+    malformed eligibility refuses entries when the guard is enabled.
+    """
+    scores = np.asarray(scores, dtype=float)
+    thresholds = np.asarray(thresholds, dtype=float)
+    if scores.ndim != 1 or (thresholds.ndim != 0 and thresholds.shape != scores.shape):
+        raise ValueError("Thresholds must be scalar or align with one-dimensional decision scores")
+    signal = scores >= thresholds
+    if require_qualified_threshold:
+        eligible = np.asarray(threshold_eligible, dtype=object)
+        if eligible.ndim == 0:
+            eligible = np.full(scores.shape, eligible.item(), dtype=object)
+        if eligible.shape != scores.shape:
+            raise ValueError("Threshold eligibility must align with decision scores")
+        valid = np.array([isinstance(v, (bool, np.bool_)) and bool(v)
+                          for v in eligible.flat], dtype=bool).reshape(scores.shape)
+        signal = signal & valid
+    return signal
+
+
+def score_policy(policy, X, actual, returns, label_end, mode, cost_bps=10.0, *,
+                 require_qualified_threshold=False):
     routed = X.loc[_regime_mask(X, policy["regime_config"], mode)]
     if routed.empty:
         raise ValueError("No evaluation rows for this regime")
@@ -349,15 +436,20 @@ def score_policy(policy, X, actual, returns, label_end, mode, cost_bps=10.0):
     index = routed.index
     scored = routed.loc[index]
     direction, movement, joint, score = policy_predictions(policy, scored)
+    eligible = policy.get("threshold_optimization", {}).get("eligible")
+    signal = threshold_entry_signals(score, policy["decision_threshold"],
+                                    threshold_eligible=eligible,
+                                    require_qualified_threshold=require_qualified_threshold)
     metrics = independent_trade_metrics(actual.reindex(index), joint, returns.reindex(index),
-                                         score >= policy["decision_threshold"], index, label_end, cost_bps)
+                                         signal, index, label_end, cost_bps)
     records = [{"timestamp": str(t), "label_end": str(label_end.loc[t]),
                 "actual": int(actual.loc[t]), "probability": float(s),
                 "decision_score": float(s), "score_kind": policy.get("score_kind", "direction_probability"),
                 "calibration_probability": float(p), "direction_probability": float(d),
                 "movement_probability": float(m), "movement_threshold": policy["movement_threshold"],
-                "forward_return": float(returns.loc[t]), "threshold": policy["decision_threshold"]}
-               for t, s, p, d, m in zip(index, score, joint, direction, movement)]
+                "forward_return": float(returns.loc[t]), "threshold": policy["decision_threshold"],
+                "entry_signal": bool(take), "qualification_required": require_qualified_threshold}
+               for t, s, p, d, m, take in zip(index, score, joint, direction, movement, signal)]
     if policy.get("family") in RETURN_FAMILIES:
         metrics.update(return_forecast_metrics(returns.reindex(index), score,
                                                np.full(len(index), policy["baseline_return"])))
@@ -369,7 +461,7 @@ def score_policy(policy, X, actual, returns, label_end, mode, cost_bps=10.0):
 def evaluate_policies(X, actual, returns, label_end, *, model_params, mode,
                       training_target=None, movement_target=None, max_features=None,
                       n_splits=4, gap_bars=1, holding_period_bars=1, cost_bps=10.0,
-                      families=("xgb",)):
+                      families=("xgb",), min_calibration_sessions=None, require_qualified_threshold=False):
     from predictive_model.model_evaluation import walk_forward_splits
     validate_timeline(X, label_end)
     if training_target is None:
@@ -382,13 +474,18 @@ def evaluate_policies(X, actual, returns, label_end, *, model_params, mode,
         for fold in folds:
             test = X.iloc[fold["test_start"]:fold["test_end"]]
             development = purge_before(X.iloc[:fold["train_end"]], label_end, test.index[0])
+            print(f"[POLICY FOLD] mode={mode} family={family} fold={fold['fold']} "
+                  f"development={len(development)} test={len(test)} "
+                  f"test_start={test.index[0]} test_end={test.index[-1]}")
             policy = fit_policy(development, actual, training_target, movement_target,
                                 returns, label_end.reindex(development.index), mode=mode,
                                 model_params=model_params, max_features=max_features,
-                                family=family, cost_bps=cost_bps)
+                                family=family, cost_bps=cost_bps,
+                                min_calibration_sessions=min_calibration_sessions)
             # Base-rate baseline is estimated on this fold's fit window only.
             prior = policy["baseline_probability"]
-            metrics, fold_records = score_policy(policy, test, actual, returns, label_end, mode, cost_bps)
+            metrics, fold_records = score_policy(policy, test, actual, returns, label_end, mode, cost_bps,
+                                                require_qualified_threshold=require_qualified_threshold)
             for record in fold_records:
                 record.update(fold=fold["fold"], baseline_probability=prior)
             summaries.append({**fold, **policy["split_metadata"], "metrics": metrics,
@@ -405,7 +502,7 @@ def evaluate_policies(X, actual, returns, label_end, *, model_params, mode,
         timestamps = {str(timestamp): timestamp for timestamp in X.index}
         index = pd.Index([timestamps[t] for t in frame.timestamp])
         aggregate = independent_trade_metrics(frame.actual, frame.calibration_probability,
-                                              frame.forward_return, frame.probability >= frame.threshold,
+                                              frame.forward_return, frame.entry_signal,
                                               index, label_end, cost_bps)
         baseline_brier = float(brier_score_loss(frame.actual, frame.baseline_probability))
         aggregate.update(baseline_brier_score=baseline_brier,
@@ -413,13 +510,15 @@ def evaluate_policies(X, actual, returns, label_end, *, model_params, mode,
                          brier_skill_score=1 - aggregate["brier_score"] / baseline_brier if baseline_brier else 0.0)
         if family in RETURN_FAMILIES:
             aggregate.update(return_forecast_metrics(frame.forward_return, frame.expected_return, frame.baseline_return))
-        for record, taken in zip(records, executed_entries(frame.probability >= frame.threshold, index, label_end)):
+        for record, taken in zip(records, executed_entries(frame.entry_signal.to_numpy(dtype=bool), index, label_end)):
             record["entry_executed"] = bool(taken)
         evaluations[family] = {"version": POLICY_VERSION, "mode": mode, "method": "purged_fit_calibrate_tune_walk_forward",
             "target_event": EVENT, "family": family, "score_kind": policies[-1]["score_kind"],
             "execution_scope": "fixed_horizon_close_to_close_research",
             "portfolio_replay_required": True, "n_splits": len(folds), "gap_bars": gap,
             "cost_bps": cost_bps, "holding_period_bars": holding_period_bars,
+            "require_qualified_threshold": require_qualified_threshold,
+            "min_calibration_sessions": min_calibration_sessions,
             "fold_local_feature_selection": True, "fold_local_regime_fit": True,
             "aggregate": aggregate, "folds": summaries, "predictions": records,
             "decision_threshold": policies[-1]["decision_threshold"],
@@ -480,7 +579,7 @@ def production_model_params(mode):
 
 
 def train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df=None,
-                          families=FAMILIES):
+                          families=FAMILIES, min_calibration_sessions=None):
     """Build a reviewable challenger in memory; never save/promote it here."""
     from config import (MODEL_EVAL_TRANSACTION_COST_BPS, MODEL_EVAL_WALK_FORWARD_FOLDS,
                         MODEL_EVAL_GAP_BARS)
@@ -502,7 +601,8 @@ def train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df=None,
     evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
         model_params=params, mode=mode, training_target=direction, movement_target=movement,
         max_features=min(30, len(columns)), n_splits=MODEL_EVAL_WALK_FORWARD_FOLDS,
-        gap_bars=MODEL_EVAL_GAP_BARS, holding_period_bars=horizon, cost_bps=cost, families=families)
+        gap_bars=MODEL_EVAL_GAP_BARS, holding_period_bars=horizon, cost_bps=cost, families=families,
+        min_calibration_sessions=min_calibration_sessions)
     # Evaluate all declared candidates on the untouched outer holdout. Its
     # outcomes never choose the family, features, calibration or thresholds.
     holdout_comparisons = {}
@@ -511,7 +611,8 @@ def train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df=None,
     for family in families:
         fitted = fit_policy(development, actual, direction, movement, returns,
                             ends.reindex(development.index), mode=mode, model_params=params,
-                            max_features=min(30, len(columns)), cost_bps=cost, family=family)
+                            max_features=min(30, len(columns)), cost_bps=cost, family=family,
+                            min_calibration_sessions=min_calibration_sessions)
         final_policies[family] = fitted
         scored_metrics, scored_records = score_policy(fitted, test, actual, returns, ends, mode, cost)
         truth = np.array([r["actual"] for r in scored_records])

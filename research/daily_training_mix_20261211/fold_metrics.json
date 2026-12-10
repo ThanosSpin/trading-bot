@@ -1,0 +1,566 @@
+{
+  "control_reproduction": {
+    "five": {
+      "rows": 7942,
+      "maximum_prediction_difference": 2.6469779601696886e-23,
+      "qualification_identical": true
+    },
+    "broad": {
+      "rows": 7942,
+      "maximum_prediction_difference": 2.6469779601696886e-23,
+      "qualification_identical": true
+    }
+  },
+  "folds": [
+    {
+      "candidate": "broad",
+      "window": "fold_1",
+      "primary": {
+        "net_return": 0.03816468067285639,
+        "max_drawdown": -0.0397623654895809,
+        "entries": 25,
+        "exit_cycles": 25,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": "2020-02-26"
+      },
+      "stress": {
+        "net_return": 0.025253280518296783,
+        "max_drawdown": -0.041162332151746805,
+        "entries": 25,
+        "exit_cycles": 25,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": "2020-02-26"
+      }
+    },
+    {
+      "candidate": "broad",
+      "window": "fold_2",
+      "primary": {
+        "net_return": -0.01236366048042159,
+        "max_drawdown": -0.04463683055427026,
+        "entries": 10,
+        "exit_cycles": 10,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-02-24"
+      },
+      "stress": {
+        "net_return": -0.017281545034985135,
+        "max_drawdown": -0.04699944487594454,
+        "entries": 10,
+        "exit_cycles": 10,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-02-24"
+      }
+    },
+    {
+      "candidate": "broad",
+      "window": "fold_3",
+      "primary": {
+        "net_return": 0.09007811898805551,
+        "max_drawdown": -0.08122653786239686,
+        "entries": 99,
+        "exit_cycles": 99,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      },
+      "stress": {
+        "net_return": 0.037409498325670754,
+        "max_drawdown": -0.09408346421112568,
+        "entries": 99,
+        "exit_cycles": 99,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      }
+    },
+    {
+      "candidate": "broad",
+      "window": "fold_4",
+      "primary": {
+        "net_return": 0.1743841097831682,
+        "max_drawdown": -0.06514330418942882,
+        "entries": 37,
+        "exit_cycles": 36,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      },
+      "stress": {
+        "net_return": 0.15277563163605512,
+        "max_drawdown": -0.06776771248490443,
+        "entries": 37,
+        "exit_cycles": 36,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      }
+    },
+    {
+      "candidate": "broad",
+      "window": "historical_test",
+      "primary": {
+        "net_return": 0.13802841365893959,
+        "max_drawdown": -0.26615872413533526,
+        "entries": 128,
+        "exit_cycles": 109,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-08"
+      },
+      "stress": {
+        "net_return": 0.06752789193176834,
+        "max_drawdown": -0.2948912872152938,
+        "entries": 128,
+        "exit_cycles": 109,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-08"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_2",
+      "window": "fold_1",
+      "primary": {
+        "net_return": 0.0,
+        "max_drawdown": 0.0,
+        "entries": 0,
+        "exit_cycles": 0,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": null
+      },
+      "stress": {
+        "net_return": 0.0,
+        "max_drawdown": 0.0,
+        "entries": 0,
+        "exit_cycles": 0,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": null
+      }
+    },
+    {
+      "candidate": "broad_target_weight_2",
+      "window": "fold_2",
+      "primary": {
+        "net_return": 0.04348536521208368,
+        "max_drawdown": -0.006059164293206409,
+        "entries": 9,
+        "exit_cycles": 9,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-02-26"
+      },
+      "stress": {
+        "net_return": 0.03877952905993132,
+        "max_drawdown": -0.007049338131456695,
+        "entries": 9,
+        "exit_cycles": 9,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-02-26"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_2",
+      "window": "fold_3",
+      "primary": {
+        "net_return": 0.13131865649775465,
+        "max_drawdown": -0.08996447475852787,
+        "entries": 90,
+        "exit_cycles": 90,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      },
+      "stress": {
+        "net_return": 0.0814912410514943,
+        "max_drawdown": -0.10442089950794164,
+        "entries": 90,
+        "exit_cycles": 90,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_2",
+      "window": "fold_4",
+      "primary": {
+        "net_return": 0.15684447573273852,
+        "max_drawdown": -0.038049464619353546,
+        "entries": 28,
+        "exit_cycles": 27,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      },
+      "stress": {
+        "net_return": 0.14068677962639908,
+        "max_drawdown": -0.03995221784533498,
+        "entries": 28,
+        "exit_cycles": 27,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_2",
+      "window": "historical_test",
+      "primary": {
+        "net_return": 0.059102359213178746,
+        "max_drawdown": -0.2732574548304564,
+        "entries": 114,
+        "exit_cycles": 96,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-14"
+      },
+      "stress": {
+        "net_return": 0.0005345921209065629,
+        "max_drawdown": -0.29572834191305597,
+        "entries": 114,
+        "exit_cycles": 96,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-14"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_5",
+      "window": "fold_1",
+      "primary": {
+        "net_return": 0.0,
+        "max_drawdown": 0.0,
+        "entries": 0,
+        "exit_cycles": 0,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": null
+      },
+      "stress": {
+        "net_return": 0.0,
+        "max_drawdown": 0.0,
+        "entries": 0,
+        "exit_cycles": 0,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": null
+      }
+    },
+    {
+      "candidate": "broad_target_weight_5",
+      "window": "fold_2",
+      "primary": {
+        "net_return": -0.014552841193174348,
+        "max_drawdown": -0.04067089374106514,
+        "entries": 10,
+        "exit_cycles": 10,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-02-24"
+      },
+      "stress": {
+        "net_return": -0.019458957534728816,
+        "max_drawdown": -0.04208825450612075,
+        "entries": 10,
+        "exit_cycles": 10,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-02-24"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_5",
+      "window": "fold_3",
+      "primary": {
+        "net_return": 0.06594239711631822,
+        "max_drawdown": -0.08826265525165988,
+        "entries": 89,
+        "exit_cycles": 89,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      },
+      "stress": {
+        "net_return": 0.0195340507122177,
+        "max_drawdown": -0.10075291775095341,
+        "entries": 89,
+        "exit_cycles": 89,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_5",
+      "window": "fold_4",
+      "primary": {
+        "net_return": 0.16441968361646842,
+        "max_drawdown": -0.03578740418433057,
+        "entries": 43,
+        "exit_cycles": 39,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      },
+      "stress": {
+        "net_return": 0.13958666335529624,
+        "max_drawdown": -0.039137688691818995,
+        "entries": 43,
+        "exit_cycles": 39,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      }
+    },
+    {
+      "candidate": "broad_target_weight_5",
+      "window": "historical_test",
+      "primary": {
+        "net_return": -0.033376100600584824,
+        "max_drawdown": -0.20877924820596272,
+        "entries": 87,
+        "exit_cycles": 87,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-14"
+      },
+      "stress": {
+        "net_return": -0.07448858809596715,
+        "max_drawdown": -0.22937345963020705,
+        "entries": 87,
+        "exit_cycles": 87,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-14"
+      }
+    },
+    {
+      "candidate": "five",
+      "window": "fold_1",
+      "primary": {
+        "net_return": 0.22935096541896582,
+        "max_drawdown": -0.04054164954793449,
+        "entries": 41,
+        "exit_cycles": 41,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": "2020-02-12"
+      },
+      "stress": {
+        "net_return": 0.20429193548346558,
+        "max_drawdown": -0.04291669489262506,
+        "entries": 41,
+        "exit_cycles": 41,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": "2020-02-12"
+      }
+    },
+    {
+      "candidate": "five",
+      "window": "fold_2",
+      "primary": {
+        "net_return": 0.1057720535417328,
+        "max_drawdown": -0.04067089374106492,
+        "entries": 46,
+        "exit_cycles": 43,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-01-07"
+      },
+      "stress": {
+        "net_return": 0.0805772195242831,
+        "max_drawdown": -0.04394833217030658,
+        "entries": 46,
+        "exit_cycles": 43,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-01-07"
+      }
+    },
+    {
+      "candidate": "five",
+      "window": "fold_3",
+      "primary": {
+        "net_return": 0.06132745837970566,
+        "max_drawdown": -0.0472544534118029,
+        "entries": 50,
+        "exit_cycles": 50,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-27"
+      },
+      "stress": {
+        "net_return": 0.035100178923663794,
+        "max_drawdown": -0.05953361758220688,
+        "entries": 50,
+        "exit_cycles": 50,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-27"
+      }
+    },
+    {
+      "candidate": "five",
+      "window": "fold_4",
+      "primary": {
+        "net_return": -0.019926496007317995,
+        "max_drawdown": -0.034160808623392214,
+        "entries": 19,
+        "exit_cycles": 19,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      },
+      "stress": {
+        "net_return": -0.029180868624299805,
+        "max_drawdown": -0.03607321807117014,
+        "entries": 19,
+        "exit_cycles": 19,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-01-04"
+      }
+    },
+    {
+      "candidate": "five",
+      "window": "historical_test",
+      "primary": {
+        "net_return": 0.4902895745528211,
+        "max_drawdown": -0.11803191969829752,
+        "entries": 75,
+        "exit_cycles": 66,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-08"
+      },
+      "stress": {
+        "net_return": 0.4352902336089741,
+        "max_drawdown": -0.12241348557405862,
+        "entries": 75,
+        "exit_cycles": 66,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-08"
+      }
+    },
+    {
+      "candidate": "sector",
+      "window": "fold_1",
+      "primary": {
+        "net_return": 0.17430979845303707,
+        "max_drawdown": -0.14774962991581486,
+        "entries": 137,
+        "exit_cycles": 102,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": "2020-02-10"
+      },
+      "stress": {
+        "net_return": 0.09660611496341387,
+        "max_drawdown": -0.17371674178152707,
+        "entries": 137,
+        "exit_cycles": 102,
+        "evaluation_start": "2020-01-03",
+        "last_evaluation_date": "2020-12-31",
+        "first_trade_date": "2020-02-10"
+      }
+    },
+    {
+      "candidate": "sector",
+      "window": "fold_2",
+      "primary": {
+        "net_return": 0.05159168032761352,
+        "max_drawdown": -0.04636179666803564,
+        "entries": 32,
+        "exit_cycles": 30,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-01-27"
+      },
+      "stress": {
+        "net_return": 0.03487688690801183,
+        "max_drawdown": -0.05251751434640095,
+        "entries": 32,
+        "exit_cycles": 30,
+        "evaluation_start": "2021-01-05",
+        "last_evaluation_date": "2021-12-31",
+        "first_trade_date": "2021-01-27"
+      }
+    },
+    {
+      "candidate": "sector",
+      "window": "fold_3",
+      "primary": {
+        "net_return": 0.17313448637296114,
+        "max_drawdown": -0.07742411913580327,
+        "entries": 121,
+        "exit_cycles": 121,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      },
+      "stress": {
+        "net_return": 0.10420274736073365,
+        "max_drawdown": -0.09880879477302296,
+        "entries": 121,
+        "exit_cycles": 121,
+        "evaluation_start": "2022-01-04",
+        "last_evaluation_date": "2022-12-30",
+        "first_trade_date": "2022-01-05"
+      }
+    },
+    {
+      "candidate": "sector",
+      "window": "fold_4",
+      "primary": {
+        "net_return": 0.03250012473106434,
+        "max_drawdown": -0.01948166805625362,
+        "entries": 31,
+        "exit_cycles": 31,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-02-06"
+      },
+      "stress": {
+        "net_return": 0.016607646113848018,
+        "max_drawdown": -0.021430563790895363,
+        "entries": 31,
+        "exit_cycles": 31,
+        "evaluation_start": "2023-01-04",
+        "last_evaluation_date": "2024-12-31",
+        "first_trade_date": "2023-02-06"
+      }
+    },
+    {
+      "candidate": "sector",
+      "window": "historical_test",
+      "primary": {
+        "net_return": 0.35231107692447283,
+        "max_drawdown": -0.14678606068723532,
+        "entries": 98,
+        "exit_cycles": 81,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-08"
+      },
+      "stress": {
+        "net_return": 0.28765109030478153,
+        "max_drawdown": -0.16115023453644595,
+        "entries": 98,
+        "exit_cycles": 81,
+        "evaluation_start": "2025-01-03",
+        "last_evaluation_date": "2026-12-09",
+        "first_trade_date": "2025-01-08"
+      }
+    }
+  ]
+}

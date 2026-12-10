@@ -1,0 +1,1046 @@
+{
+  "local": {
+    "NVDA": {
+      "rows": 7924,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 00:45:00+00:00",
+      "duplicate_timestamps": 0,
+      "ordered": true,
+      "missing_cells": 0,
+      "invalid_ohlc": 0,
+      "nonpositive_prices": 0,
+      "negative_volume": 0,
+      "off_grid": 0,
+      "closed_session_rows": 0,
+      "missing_expected_slots": 0,
+      "missing_by_session": {},
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 2728,
+        "after_hours": 1984
+      },
+      "zero_volume_by_session": {},
+      "flat_by_session": {},
+      "consecutive_same_session_moves_above_2pct": 15,
+      "consecutive_same_session_moves_above_5pct": 2,
+      "ranges_above_5pct": 9,
+      "sha256": "18c33316d9a9507b4bc1ab4609b063c749c6ec9abc75ccb9bcd700bff8a88e7b",
+      "matches_preparation_hash": true,
+      "cached_adjustment_comparison": {
+        "rows": 124,
+        "median_abs_bps": 22.83122487249878,
+        "max_abs_bps": 40.89181041058821,
+        "warning": "SIP last regular intraday close vs auto-adjusted Yahoo daily close; includes dividend-adjustment and closing-auction convention differences."
+      },
+      "raw_split_max_bps": 0.0,
+      "all_adjusted_daily_cached_comparison": {
+        "rows": 124,
+        "median_abs_bps": 0.09963945885482772,
+        "max_abs_bps": 0.28957856195832576
+      },
+      "raw_vs_all_max_bps": 27.36698068522614
+    },
+    "AAPL": {
+      "rows": 7924,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 00:45:00+00:00",
+      "duplicate_timestamps": 0,
+      "ordered": true,
+      "missing_cells": 0,
+      "invalid_ohlc": 0,
+      "nonpositive_prices": 0,
+      "negative_volume": 0,
+      "off_grid": 0,
+      "closed_session_rows": 0,
+      "missing_expected_slots": 0,
+      "missing_by_session": {},
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 2728,
+        "after_hours": 1984
+      },
+      "zero_volume_by_session": {},
+      "flat_by_session": {},
+      "consecutive_same_session_moves_above_2pct": 3,
+      "consecutive_same_session_moves_above_5pct": 0,
+      "ranges_above_5pct": 3,
+      "sha256": "eb93804b596b7c9ef871f582156e45745da689151e94b4c7fbfc89fca2f049ed",
+      "matches_preparation_hash": true,
+      "cached_adjustment_comparison": {
+        "rows": 124,
+        "median_abs_bps": 9.35472935036874,
+        "max_abs_bps": 71.81622572653757,
+        "warning": "SIP last regular intraday close vs auto-adjusted Yahoo daily close; includes dividend-adjustment and closing-auction convention differences."
+      },
+      "raw_split_max_bps": 0.0,
+      "all_adjusted_daily_cached_comparison": {
+        "rows": 124,
+        "median_abs_bps": 0.04755734357542174,
+        "max_abs_bps": 0.17278011767540846
+      },
+      "raw_vs_all_max_bps": 16.354715609666613
+    },
+    "SPY": {
+      "rows": 7924,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 00:45:00+00:00",
+      "duplicate_timestamps": 0,
+      "ordered": true,
+      "missing_cells": 0,
+      "invalid_ohlc": 0,
+      "nonpositive_prices": 0,
+      "negative_volume": 0,
+      "off_grid": 0,
+      "closed_session_rows": 0,
+      "missing_expected_slots": 0,
+      "missing_by_session": {},
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 2728,
+        "after_hours": 1984
+      },
+      "zero_volume_by_session": {},
+      "flat_by_session": {},
+      "consecutive_same_session_moves_above_2pct": 0,
+      "consecutive_same_session_moves_above_5pct": 0,
+      "ranges_above_5pct": 0,
+      "sha256": "f290df13e0e48dcbef6cdebdcc68a2b77bbfb963c874c13c06bbc977a01037fc",
+      "matches_preparation_hash": true,
+      "cached_adjustment_comparison": {
+        "rows": 124,
+        "median_abs_bps": 22.66166414986781,
+        "max_abs_bps": 51.20858010748685,
+        "warning": "SIP last regular intraday close vs auto-adjusted Yahoo daily close; includes dividend-adjustment and closing-auction convention differences."
+      },
+      "raw_split_max_bps": 0.0,
+      "all_adjusted_daily_cached_comparison": {
+        "rows": 124,
+        "median_abs_bps": 0.003261090226747143,
+        "max_abs_bps": 0.06980354527175159
+      },
+      "raw_vs_all_max_bps": 50.37783375315019
+    },
+    "ABBV": {
+      "rows": 4952,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 00:45:00+00:00",
+      "duplicate_timestamps": 0,
+      "ordered": true,
+      "missing_cells": 0,
+      "invalid_ohlc": 0,
+      "nonpositive_prices": 0,
+      "negative_volume": 0,
+      "off_grid": 0,
+      "closed_session_rows": 0,
+      "missing_expected_slots": 2972,
+      "missing_by_session": {
+        "premarket": 1669,
+        "after_hours": 1303
+      },
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 1059,
+        "after_hours": 681
+      },
+      "zero_volume_by_session": {},
+      "flat_by_session": {
+        "premarket": 471,
+        "after_hours": 357
+      },
+      "consecutive_same_session_moves_above_2pct": 2,
+      "consecutive_same_session_moves_above_5pct": 0,
+      "ranges_above_5pct": 2,
+      "sha256": "e2653ec49b56c4a40f265efddfc978154279b9a960dea10e1bba2530045c2b4c",
+      "matches_preparation_hash": true,
+      "cached_adjustment_comparison": {
+        "rows": 124,
+        "median_abs_bps": 60.51974551266936,
+        "max_abs_bps": 137.7617161410172,
+        "warning": "SIP last regular intraday close vs auto-adjusted Yahoo daily close; includes dividend-adjustment and closing-auction convention differences."
+      },
+      "raw_split_max_bps": 0.0,
+      "all_adjusted_daily_cached_comparison": {
+        "rows": 124,
+        "median_abs_bps": 0.07543654832020685,
+        "max_abs_bps": 0.19154153354294934
+      },
+      "raw_vs_all_max_bps": 131.45161290322505
+    },
+    "PLTR": {
+      "rows": 7916,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 00:45:00+00:00",
+      "duplicate_timestamps": 0,
+      "ordered": true,
+      "missing_cells": 0,
+      "invalid_ohlc": 0,
+      "nonpositive_prices": 0,
+      "negative_volume": 0,
+      "off_grid": 0,
+      "closed_session_rows": 0,
+      "missing_expected_slots": 8,
+      "missing_by_session": {
+        "premarket": 8
+      },
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 2720,
+        "after_hours": 1984
+      },
+      "zero_volume_by_session": {},
+      "flat_by_session": {
+        "premarket": 23,
+        "after_hours": 7
+      },
+      "consecutive_same_session_moves_above_2pct": 22,
+      "consecutive_same_session_moves_above_5pct": 0,
+      "ranges_above_5pct": 9,
+      "sha256": "e7e72500c9cd991d4c3049c589668c6e37c7f41d00d544fe703ac0130b480ee7",
+      "matches_preparation_hash": true,
+      "cached_adjustment_comparison": {
+        "rows": 124,
+        "median_abs_bps": 1.2080755677401633,
+        "max_abs_bps": 19.064141244029553,
+        "warning": "SIP last regular intraday close vs auto-adjusted Yahoo daily close; includes dividend-adjustment and closing-auction convention differences."
+      },
+      "raw_split_max_bps": 0.0,
+      "all_adjusted_daily_cached_comparison": {
+        "rows": 124,
+        "median_abs_bps": 0.00018098106957520343,
+        "max_abs_bps": 0.0005202934882930776
+      },
+      "raw_vs_all_max_bps": 0.0
+    }
+  },
+  "network": {
+    "incident_raw": {
+      "status": "ok",
+      "rows": 16,
+      "low": 123.0,
+      "high": 137.0,
+      "minute_2140": [
+        {
+          "timestamp": "2026-12-09 21:40:00+00:00",
+          "close": "128.89",
+          "high": "133.5",
+          "low": "123.0",
+          "trade_count": "86046",
+          "open": "132.9",
+          "volume": "4377506",
+          "vwap": "126.459639"
+        }
+      ]
+    },
+    "incident_split": {
+      "status": "ok",
+      "rows": 16,
+      "low": 123.0,
+      "high": 137.0,
+      "minute_2140": [
+        {
+          "timestamp": "2026-12-09 21:40:00+00:00",
+          "close": "128.89",
+          "high": "133.5",
+          "low": "123.0",
+          "trade_count": "86046",
+          "open": "132.9",
+          "volume": "4377506",
+          "vwap": "126.459639"
+        }
+      ]
+    },
+    "incident_trades": {
+      "status": "ok",
+      "rows": 17,
+      "min": 124.92,
+      "max": 125.08,
+      "matching_price_size": [
+        {
+          "timestamp": "2026-12-09 21:40:38.634557318+00:00",
+          "conditions": "['@', 'T', 'I']",
+          "id": "160143",
+          "price": "125.05",
+          "size": "5",
+          "exchange": "K",
+          "tape": "C"
+        }
+      ]
+    },
+    "quotes_NVDA_premarket": {
+      "status": "ok",
+      "rows": 9,
+      "possibly_capped": false,
+      "first": "2026-12-09 13:00:00.004213299+00:00",
+      "last": "2026-12-09 13:00:04.179190109+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 3.8021368008829604,
+      "p95_spread_bps": 5.323396326856016,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_NVDA_regular": {
+      "status": "ok",
+      "rows": 673,
+      "possibly_capped": false,
+      "first": "2026-12-09 16:00:00.012184402+00:00",
+      "last": "2026-12-09 16:00:04.995100457+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 2,
+      "median_spread_bps": 1.5038724716151763,
+      "p95_spread_bps": 1.5045512675852126,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_NVDA_after_hours": {
+      "status": "ok",
+      "rows": 50,
+      "possibly_capped": false,
+      "first": "2026-12-09 22:00:00.321101165+00:00",
+      "last": "2026-12-09 22:00:04.731056662+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 12.656814205413834,
+      "p95_spread_bps": 17.859800565561027,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_AAPL_premarket": {
+      "rows": 0,
+      "status": "empty"
+    },
+    "quotes_AAPL_regular": {
+      "status": "ok",
+      "rows": 70,
+      "possibly_capped": false,
+      "first": "2026-12-09 16:00:00.024838584+00:00",
+      "last": "2026-12-09 16:00:04.866217202+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 1.2792267836490556,
+      "p95_spread_bps": 2.843413233245834,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_AAPL_after_hours": {
+      "rows": 0,
+      "status": "empty"
+    },
+    "quotes_SPY_premarket": {
+      "status": "ok",
+      "rows": 445,
+      "possibly_capped": false,
+      "first": "2026-12-09 13:00:00.020547138+00:00",
+      "last": "2026-12-09 13:00:04.876979902+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 1,
+      "median_spread_bps": 0.831209132218485,
+      "p95_spread_bps": 1.1082020806483985,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_SPY_regular": {
+      "status": "ok",
+      "rows": 1000,
+      "possibly_capped": true,
+      "first": "2026-12-09 16:00:00.011555180+00:00",
+      "last": "2026-12-09 16:00:01.223785120+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 7,
+      "median_spread_bps": 0.27584304530696935,
+      "p95_spread_bps": 0.41380737266764667,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_SPY_after_hours": {
+      "status": "ok",
+      "rows": 2,
+      "possibly_capped": false,
+      "first": "2026-12-09 22:00:02.862723302+00:00",
+      "last": "2026-12-09 22:00:02.862988900+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 5.236395706155458,
+      "p95_spread_bps": 5.236395706155458,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_ABBV_premarket": {
+      "status": "ok",
+      "rows": 2,
+      "possibly_capped": false,
+      "first": "2026-12-09 13:00:02.178081526+00:00",
+      "last": "2026-12-09 13:00:02.178111598+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 76.29290986731016,
+      "p95_spread_bps": 85.71233168080367,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_ABBV_regular": {
+      "status": "ok",
+      "rows": 12,
+      "possibly_capped": false,
+      "first": "2026-12-09 16:00:00.270304618+00:00",
+      "last": "2026-12-09 16:00:01.953205606+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 6.055581888816587,
+      "p95_spread_bps": 10.724602584283348,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_ABBV_after_hours": {
+      "status": "ok",
+      "rows": 1,
+      "possibly_capped": false,
+      "first": "2026-12-09 22:00:04.179290858+00:00",
+      "last": "2026-12-09 22:00:04.179290858+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 15.451970126190698,
+      "p95_spread_bps": 15.451970126190698,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_PLTR_premarket": {
+      "rows": 0,
+      "status": "empty"
+    },
+    "quotes_PLTR_regular": {
+      "status": "ok",
+      "rows": 61,
+      "possibly_capped": false,
+      "first": "2026-12-09 16:00:00.030684970+00:00",
+      "last": "2026-12-09 16:00:04.476770572+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 3.731840597095647,
+      "p95_spread_bps": 5.329922183135823,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "quotes_PLTR_after_hours": {
+      "rows": 0,
+      "status": "empty"
+    },
+    "older_quotes_2016-06-15": {
+      "status": "ok",
+      "rows": 105,
+      "possibly_capped": false,
+      "first": "2016-06-15 15:00:00+00:00",
+      "last": "2016-06-15 15:00:04.995400+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 2.1179709837971004,
+      "p95_spread_bps": 2.1179709837971004,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "older_quotes_2021-06-15": {
+      "status": "ok",
+      "rows": 52,
+      "possibly_capped": false,
+      "first": "2021-06-15 15:00:00.124000+00:00",
+      "last": "2021-06-15 15:00:04.992000+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 3.491985892376995,
+      "p95_spread_bps": 3.6316906916972695,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "older_quotes_2024-06-14": {
+      "status": "ok",
+      "rows": 164,
+      "possibly_capped": false,
+      "first": "2024-06-14 15:00:00.141708851+00:00",
+      "last": "2024-06-14 15:00:04.917293683+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 0.7577192650116238,
+      "p95_spread_bps": 1.5156107911496086,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ]
+    },
+    "older_bars_NVDA": {
+      "status": "ok",
+      "rows": 53,
+      "start": "2021-06-15 08:00:00+00:00",
+      "end": "2021-06-15 23:45:00+00:00",
+      "fields": [
+        "timestamp",
+        "close",
+        "high",
+        "low",
+        "trade_count",
+        "open",
+        "volume",
+        "vwap"
+      ]
+    },
+    "older_bars_AAPL": {
+      "status": "ok",
+      "rows": 63,
+      "start": "2021-06-15 08:00:00+00:00",
+      "end": "2021-06-15 23:45:00+00:00",
+      "fields": [
+        "timestamp",
+        "close",
+        "high",
+        "low",
+        "trade_count",
+        "open",
+        "volume",
+        "vwap"
+      ]
+    },
+    "older_bars_SPY": {
+      "status": "ok",
+      "rows": 64,
+      "start": "2021-06-15 08:00:00+00:00",
+      "end": "2021-06-15 23:45:00+00:00",
+      "fields": [
+        "timestamp",
+        "close",
+        "high",
+        "low",
+        "trade_count",
+        "open",
+        "volume",
+        "vwap"
+      ]
+    },
+    "older_bars_ABBV": {
+      "status": "ok",
+      "rows": 35,
+      "start": "2021-06-15 11:45:00+00:00",
+      "end": "2021-06-15 20:30:00+00:00",
+      "fields": [
+        "timestamp",
+        "close",
+        "high",
+        "low",
+        "trade_count",
+        "open",
+        "volume",
+        "vwap"
+      ]
+    },
+    "older_bars_PLTR": {
+      "status": "ok",
+      "rows": 64,
+      "start": "2021-06-15 08:00:00+00:00",
+      "end": "2021-06-15 23:45:00+00:00",
+      "fields": [
+        "timestamp",
+        "close",
+        "high",
+        "low",
+        "trade_count",
+        "open",
+        "volume",
+        "vwap"
+      ]
+    },
+    "daily_NVDA_raw": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_NVDA_split": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_NVDA_all": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_AAPL_raw": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_AAPL_split": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_AAPL_all": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_SPY_raw": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_SPY_split": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_SPY_all": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_ABBV_raw": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_ABBV_split": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_ABBV_all": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_PLTR_raw": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_PLTR_split": {
+      "status": "ok",
+      "rows": 124
+    },
+    "daily_PLTR_all": {
+      "status": "ok",
+      "rows": 124
+    },
+    "sector_XLK": {
+      "status": "ok",
+      "rows": 7035,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 04:45:00+00:00",
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 2230,
+        "after_hours": 1545,
+        "closed": 48
+      },
+      "coverage": {
+        "AAPL": {
+          "premarket": {
+            "asset_rows": 2728,
+            "matching_benchmark_rows": 2230
+          },
+          "regular": {
+            "asset_rows": 3212,
+            "matching_benchmark_rows": 3212
+          },
+          "after_hours": {
+            "asset_rows": 1984,
+            "matching_benchmark_rows": 1545
+          }
+        },
+        "PLTR": {
+          "premarket": {
+            "asset_rows": 2720,
+            "matching_benchmark_rows": 2225
+          },
+          "regular": {
+            "asset_rows": 3212,
+            "matching_benchmark_rows": 3212
+          },
+          "after_hours": {
+            "asset_rows": 1984,
+            "matching_benchmark_rows": 1545
+          }
+        }
+      }
+    },
+    "sector_XLV": {
+      "status": "ok",
+      "rows": 5951,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 02:30:00+00:00",
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 1578,
+        "after_hours": 1145,
+        "closed": 16
+      },
+      "coverage": {
+        "ABBV": {
+          "premarket": {
+            "asset_rows": 1059,
+            "matching_benchmark_rows": 825
+          },
+          "regular": {
+            "asset_rows": 3212,
+            "matching_benchmark_rows": 3212
+          },
+          "after_hours": {
+            "asset_rows": 681,
+            "matching_benchmark_rows": 499
+          }
+        }
+      }
+    },
+    "sector_SMH": {
+      "status": "ok",
+      "rows": 7954,
+      "start": "2026-06-15 08:00:00+00:00",
+      "end": "2026-12-10 04:45:00+00:00",
+      "session_rows": {
+        "regular": 3212,
+        "premarket": 2703,
+        "after_hours": 1945,
+        "closed": 94
+      },
+      "coverage": {
+        "NVDA": {
+          "premarket": {
+            "asset_rows": 2728,
+            "matching_benchmark_rows": 2703
+          },
+          "regular": {
+            "asset_rows": 3212,
+            "matching_benchmark_rows": 3212
+          },
+          "after_hours": {
+            "asset_rows": 1984,
+            "matching_benchmark_rows": 1945
+          }
+        }
+      }
+    },
+    "latest_sip_access": {
+      "status": "failed",
+      "type": "APIError",
+      "message": "subscription does not permit querying recent SIP data"
+    },
+    "quotes_AAPL_premarket_expanded5m": {
+      "status": "ok",
+      "rows": 42,
+      "possibly_capped": false,
+      "first": "2026-12-09 12:55:45.628652146+00:00",
+      "last": "2026-12-09 12:59:32.673653099+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 8.499787505312689,
+      "p95_spread_bps": 11.89835406102201,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ],
+      "asof_age_seconds": 27.326346
+    },
+    "quotes_AAPL_after_hours_expanded5m": {
+      "status": "ok",
+      "rows": 15,
+      "possibly_capped": false,
+      "first": "2026-12-09 21:55:18.124375744+00:00",
+      "last": "2026-12-09 21:59:59.279965114+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 8.827759030655171,
+      "p95_spread_bps": 11.962063171086438,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ],
+      "asof_age_seconds": 0.720034
+    },
+    "quotes_PLTR_premarket_expanded5m": {
+      "status": "ok",
+      "rows": 158,
+      "possibly_capped": false,
+      "first": "2026-12-09 12:55:02.859993714+00:00",
+      "last": "2026-12-09 12:59:50.726161808+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 27.47252747252747,
+      "p95_spread_bps": 32.49128743528643,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ],
+      "asof_age_seconds": 9.273838
+    },
+    "quotes_PLTR_after_hours_expanded5m": {
+      "status": "ok",
+      "rows": 88,
+      "possibly_capped": false,
+      "first": "2026-12-09 21:55:01.373669496+00:00",
+      "last": "2026-12-09 21:59:43.720633882+00:00",
+      "invalid_or_crossed": 0,
+      "locked": 0,
+      "median_spread_bps": 19.911751907222303,
+      "p95_spread_bps": 26.54632333421821,
+      "fields": [
+        "ask_price",
+        "ask_size",
+        "ask_exchange",
+        "bid_price",
+        "bid_size",
+        "bid_exchange",
+        "conditions",
+        "tape"
+      ],
+      "asof_age_seconds": 16.279366
+    },
+    "older_trades_NVDA": {
+      "status": "ok",
+      "rows": 37,
+      "possibly_capped": false,
+      "fields": [
+        "conditions",
+        "id",
+        "price",
+        "size",
+        "exchange",
+        "tape"
+      ]
+    },
+    "older_trades_AAPL": {
+      "status": "ok",
+      "rows": 276,
+      "possibly_capped": false,
+      "fields": [
+        "conditions",
+        "id",
+        "price",
+        "size",
+        "exchange",
+        "tape"
+      ]
+    },
+    "older_trades_SPY": {
+      "status": "ok",
+      "rows": 540,
+      "possibly_capped": false,
+      "fields": [
+        "conditions",
+        "id",
+        "price",
+        "size",
+        "exchange",
+        "tape"
+      ]
+    },
+    "older_trades_ABBV": {
+      "status": "ok",
+      "rows": 18,
+      "possibly_capped": false,
+      "fields": [
+        "conditions",
+        "id",
+        "price",
+        "size",
+        "exchange",
+        "tape"
+      ]
+    },
+    "older_trades_PLTR": {
+      "status": "ok",
+      "rows": 98,
+      "possibly_capped": false,
+      "fields": [
+        "conditions",
+        "id",
+        "price",
+        "size",
+        "exchange",
+        "tape"
+      ]
+    },
+    "latest_iex_access": {
+      "status": "ok",
+      "timestamp": "2026-12-10 15:24:39.863997362-05:00",
+      "age_seconds_at_probe": 0.01785,
+      "note": "Read-only entitlement/freshness check; not used for trading."
+    }
+  },
+  "limitations": [
+    "Missing OHLCV bars can mean no qualifying trades, not necessarily a feed outage.",
+    "Quotes are bounded pilot samples, not representative full-session transaction-cost estimates.",
+    "Sector proxies are research choices, not point-in-time historical sector membership.",
+    "Historical access success does not establish a paid subscription or full continuous coverage."
+  ],
+  "trading_host": "api.alpaca.markets",
+  "completed": true,
+  "sources": {
+    "alpaca_plans": "https://docs.alpaca.markets/us/docs/about-market-data-api",
+    "historical_quotes": "https://docs.alpaca.markets/us/reference/stockquotesingle-1",
+    "thanksgiving_hours": "https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-69",
+    "nyse_hours": "https://www.nyse.com/trade/hours-calendars",
+    "sector_definitions": "https://www.ssga.com/us/en/intermediary/capabilities/equities/sector-investing/select-sector-etfs",
+    "semiconductor_proxy": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh"
+  },
+  "missing_abbv_slot_checks": [
+    {
+      "slot": "2026-06-15 08:15:00+00:00",
+      "status": "ok",
+      "returned_bars": 0,
+      "sample_trades": 26,
+      "possibly_capped": false,
+      "conditions": [
+        "[' ', 'F', 'T', 'I']",
+        "[' ', 'T', 'I']"
+      ],
+      "note": "Trade conditions affect OHLC bar eligibility; no automatic filling."
+    },
+    {
+      "slot": "2026-08-12 22:15:00+00:00",
+      "status": "ok",
+      "returned_bars": 0,
+      "sample_trades": 4,
+      "possibly_capped": false,
+      "conditions": [
+        "[' ', 'F', 'T', 'I']",
+        "[' ', 'T', 'I']"
+      ],
+      "note": "Trade conditions affect OHLC bar eligibility; no automatic filling."
+    },
+    {
+      "slot": "2026-10-01 12:15:00+00:00",
+      "status": "ok",
+      "returned_bars": 0,
+      "sample_trades": 11,
+      "possibly_capped": false,
+      "conditions": [
+        "[' ', 'T', 'I']"
+      ],
+      "note": "Trade conditions affect OHLC bar eligibility; no automatic filling."
+    },
+    {
+      "slot": "2026-12-10 00:30:00+00:00",
+      "status": "ok",
+      "returned_bars": 0,
+      "sample_trades": 10,
+      "possibly_capped": false,
+      "conditions": [
+        "[' ', 'T', 'I']"
+      ],
+      "note": "Trade conditions affect OHLC bar eligibility; no automatic filling."
+    }
+  ]
+}

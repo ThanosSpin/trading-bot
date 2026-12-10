@@ -1,0 +1,2643 @@
+[
+  {
+    "window": "fold_1",
+    "candidate": "five",
+    "fit_label_end": "2018-12-28 21:00:00+00:00",
+    "tuning_label_end": "2019-12-31 21:00:00+00:00",
+    "test_start": "2020-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 2756,
+        "by_symbol": {
+          "AAPL": 689,
+          "ABBV": 689,
+          "NVDA": 689,
+          "SPY": 689
+        },
+        "target_weight_share": 1.0
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 6,
+          "net_return": -0.006928498943680306,
+          "max_drawdown": -0.027218476890392695,
+          "average_trade_bps": -10.766275278406567
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 7,
+          "net_return": -0.013194122970936473,
+          "max_drawdown": -0.019739971263859513,
+          "average_trade_bps": -18.66880294678836
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 12,
+          "net_return": 0.03530903642905292,
+          "max_drawdown": -0.05215300519852195,
+          "average_trade_bps": 31.604504434377493
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 1,
+          "net_return": -0.0019918259858406895,
+          "max_drawdown": -0.0019918259858406895,
+          "average_trade_bps": -19.918259858406888
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_1",
+    "candidate": "broad",
+    "fit_label_end": "2018-12-28 21:00:00+00:00",
+    "tuning_label_end": "2019-12-31 21:00:00+00:00",
+    "test_start": "2020-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 26871,
+        "by_symbol": {
+          "AAPL": 689,
+          "ORCL": 689,
+          "MA": 689,
+          "META": 689,
+          "MRK": 689,
+          "MS": 689,
+          "MSFT": 689,
+          "MU": 689,
+          "NVDA": 689,
+          "PFE": 689,
+          "KO": 689,
+          "PG": 689,
+          "QCOM": 689,
+          "SPY": 689,
+          "TXN": 689,
+          "UNH": 689,
+          "V": 689,
+          "WMT": 689,
+          "LLY": 689,
+          "JPM": 689,
+          "ABBV": 689,
+          "COST": 689,
+          "ADBE": 689,
+          "AMAT": 689,
+          "AMD": 689,
+          "AMZN": 689,
+          "AVGO": 689,
+          "BAC": 689,
+          "CAT": 689,
+          "CRM": 689,
+          "JNJ": 689,
+          "CSCO": 689,
+          "CVX": 689,
+          "DE": 689,
+          "GOOGL": 689,
+          "GS": 689,
+          "HON": 689,
+          "INTC": 689,
+          "XOM": 689
+        },
+        "target_weight_share": 0.10256410256410256
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 9,
+          "net_return": -0.009517730517876077,
+          "max_drawdown": -0.017771499158437565,
+          "average_trade_bps": -10.487921783034473
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 9,
+          "net_return": -0.037392676693478566,
+          "max_drawdown": -0.05063546644650729,
+          "average_trade_bps": -41.605058260367876
+        }
+      },
+      "NVDA": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 16,
+          "net_return": -0.045877549502597925,
+          "max_drawdown": -0.09696942492070537,
+          "average_trade_bps": -26.896154950068613
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 10,
+          "net_return": 0.026854147209497414,
+          "max_drawdown": -0.008965901741671445,
+          "average_trade_bps": 26.731275525736507
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_1",
+    "candidate": "broad_target_weight_2",
+    "fit_label_end": "2018-12-28 21:00:00+00:00",
+    "tuning_label_end": "2019-12-31 21:00:00+00:00",
+    "test_start": "2020-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 26871,
+        "by_symbol": {
+          "AAPL": 689,
+          "ORCL": 689,
+          "MA": 689,
+          "META": 689,
+          "MRK": 689,
+          "MS": 689,
+          "MSFT": 689,
+          "MU": 689,
+          "NVDA": 689,
+          "PFE": 689,
+          "KO": 689,
+          "PG": 689,
+          "QCOM": 689,
+          "SPY": 689,
+          "TXN": 689,
+          "UNH": 689,
+          "V": 689,
+          "WMT": 689,
+          "LLY": 689,
+          "JPM": 689,
+          "ABBV": 689,
+          "COST": 689,
+          "ADBE": 689,
+          "AMAT": 689,
+          "AMD": 689,
+          "AMZN": 689,
+          "AVGO": 689,
+          "BAC": 689,
+          "CAT": 689,
+          "CRM": 689,
+          "JNJ": 689,
+          "CSCO": 689,
+          "CVX": 689,
+          "DE": 689,
+          "GOOGL": 689,
+          "GS": 689,
+          "HON": 689,
+          "INTC": 689,
+          "XOM": 689
+        },
+        "target_weight_share": 0.18604651162790697
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 4,
+          "net_return": -0.00884142536857302,
+          "max_drawdown": -0.013716382197554333,
+          "average_trade_bps": -22.036104524567047
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 5,
+          "net_return": -0.017330512815063703,
+          "max_drawdown": -0.030849301941668794,
+          "average_trade_bps": -34.08087881694577
+        }
+      },
+      "NVDA": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 7,
+          "net_return": 0.0779910698418862,
+          "max_drawdown": -0.03431350386674614,
+          "average_trade_bps": 110.59386288884158
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 3,
+          "net_return": 0.03244312617901812,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 107.14749046034386
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_1",
+    "candidate": "broad_target_weight_5",
+    "fit_label_end": "2018-12-28 21:00:00+00:00",
+    "tuning_label_end": "2019-12-31 21:00:00+00:00",
+    "test_start": "2020-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 26871,
+        "by_symbol": {
+          "AAPL": 689,
+          "ORCL": 689,
+          "MA": 689,
+          "META": 689,
+          "MRK": 689,
+          "MS": 689,
+          "MSFT": 689,
+          "MU": 689,
+          "NVDA": 689,
+          "PFE": 689,
+          "KO": 689,
+          "PG": 689,
+          "QCOM": 689,
+          "SPY": 689,
+          "TXN": 689,
+          "UNH": 689,
+          "V": 689,
+          "WMT": 689,
+          "LLY": 689,
+          "JPM": 689,
+          "ABBV": 689,
+          "COST": 689,
+          "ADBE": 689,
+          "AMAT": 689,
+          "AMD": 689,
+          "AMZN": 689,
+          "AVGO": 689,
+          "BAC": 689,
+          "CAT": 689,
+          "CRM": 689,
+          "JNJ": 689,
+          "CSCO": 689,
+          "CVX": 689,
+          "DE": 689,
+          "GOOGL": 689,
+          "GS": 689,
+          "HON": 689,
+          "INTC": 689,
+          "XOM": 689
+        },
+        "target_weight_share": 0.3636363636363637
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 2,
+          "net_return": -0.013716382197554333,
+          "max_drawdown": -0.013716382197554333,
+          "average_trade_bps": -68.81572018749503
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 1,
+          "net_return": 0.010331444759206665,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 103.31444759206776
+        }
+      },
+      "NVDA": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 4,
+          "net_return": 0.03656033238468681,
+          "max_drawdown": -0.03431350386674603,
+          "average_trade_bps": 93.70186843732864
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 1,
+          "net_return": 0.005342025900301639,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 53.42025900301529
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_1",
+    "candidate": "sector",
+    "fit_label_end": "2018-12-28 21:00:00+00:00",
+    "tuning_label_end": "2019-12-31 21:00:00+00:00",
+    "test_start": "2020-01-03 05:20:00+00:00",
+    "fit": {
+      "AAPL": {
+        "rows": 9646,
+        "by_symbol": {
+          "AAPL": 689,
+          "ADBE": 689,
+          "AMAT": 689,
+          "AMD": 689,
+          "AVGO": 689,
+          "CRM": 689,
+          "CSCO": 689,
+          "INTC": 689,
+          "MSFT": 689,
+          "MU": 689,
+          "NVDA": 689,
+          "ORCL": 689,
+          "QCOM": 689,
+          "TXN": 689
+        },
+        "target_weight_share": 0.14285714285714285
+      },
+      "ABBV": {
+        "rows": 4134,
+        "by_symbol": {
+          "ABBV": 689,
+          "JNJ": 689,
+          "LLY": 689,
+          "MRK": 689,
+          "PFE": 689,
+          "UNH": 689
+        },
+        "target_weight_share": 0.16666666666666666
+      },
+      "NVDA": {
+        "rows": 9646,
+        "by_symbol": {
+          "AAPL": 689,
+          "ADBE": 689,
+          "AMAT": 689,
+          "AMD": 689,
+          "AVGO": 689,
+          "CRM": 689,
+          "CSCO": 689,
+          "INTC": 689,
+          "MSFT": 689,
+          "MU": 689,
+          "NVDA": 689,
+          "ORCL": 689,
+          "QCOM": 689,
+          "TXN": 689
+        },
+        "target_weight_share": 0.14285714285714285
+      },
+      "SPY": {
+        "rows": 26871,
+        "by_symbol": {
+          "AAPL": 689,
+          "ORCL": 689,
+          "MA": 689,
+          "META": 689,
+          "MRK": 689,
+          "MS": 689,
+          "MSFT": 689,
+          "MU": 689,
+          "NVDA": 689,
+          "PFE": 689,
+          "KO": 689,
+          "PG": 689,
+          "QCOM": 689,
+          "SPY": 689,
+          "TXN": 689,
+          "UNH": 689,
+          "V": 689,
+          "WMT": 689,
+          "LLY": 689,
+          "JPM": 689,
+          "ABBV": 689,
+          "COST": 689,
+          "ADBE": 689,
+          "AMAT": 689,
+          "AMD": 689,
+          "AMZN": 689,
+          "AVGO": 689,
+          "BAC": 689,
+          "CAT": 689,
+          "CRM": 689,
+          "JNJ": 689,
+          "CSCO": 689,
+          "CVX": 689,
+          "DE": 689,
+          "GOOGL": 689,
+          "GS": 689,
+          "HON": 689,
+          "INTC": 689,
+          "XOM": 689
+        },
+        "target_weight_share": 0.10256410256410256
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 19,
+          "net_return": 0.02309882934016194,
+          "max_drawdown": -0.037437555918231946,
+          "average_trade_bps": 12.419441151798493
+        }
+      },
+      "ABBV": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 18,
+          "net_return": 0.00570026233344656,
+          "max_drawdown": -0.07167540296673292,
+          "average_trade_bps": 4.370793935836972
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 30,
+          "net_return": 0.042479105994989386,
+          "max_drawdown": -0.10856546308569448,
+          "average_trade_bps": 15.382480433513424
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 10,
+          "net_return": 0.026854147209497414,
+          "max_drawdown": -0.008965901741671445,
+          "average_trade_bps": 26.731275525736507
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_2",
+    "candidate": "five",
+    "fit_label_end": "2019-12-31 21:00:00+00:00",
+    "tuning_label_end": "2020-12-31 21:00:00+00:00",
+    "test_start": "2021-01-05 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 3768,
+        "by_symbol": {
+          "AAPL": 942,
+          "ABBV": 942,
+          "NVDA": 942,
+          "SPY": 942
+        },
+        "target_weight_share": 1.0
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 55,
+          "net_return": 0.23581127923780487,
+          "max_drawdown": -0.09005050240972723,
+          "average_trade_bps": 40.809459962972554
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 43,
+          "net_return": -0.1553794445852783,
+          "max_drawdown": -0.2096773527681456,
+          "average_trade_bps": -37.131150796037794
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 57,
+          "net_return": 0.5334599418695329,
+          "max_drawdown": -0.08763298472336534,
+          "average_trade_bps": 80.76792990869959
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 30,
+          "net_return": -0.004256844557663619,
+          "max_drawdown": -0.09550153242105064,
+          "average_trade_bps": -0.20507847732357537
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_2",
+    "candidate": "broad",
+    "fit_label_end": "2019-12-31 21:00:00+00:00",
+    "tuning_label_end": "2020-12-31 21:00:00+00:00",
+    "test_start": "2021-01-05 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 36738,
+        "by_symbol": {
+          "AAPL": 942,
+          "ORCL": 942,
+          "MA": 942,
+          "META": 942,
+          "MRK": 942,
+          "MS": 942,
+          "MSFT": 942,
+          "MU": 942,
+          "NVDA": 942,
+          "PFE": 942,
+          "KO": 942,
+          "PG": 942,
+          "QCOM": 942,
+          "SPY": 942,
+          "TXN": 942,
+          "UNH": 942,
+          "V": 942,
+          "WMT": 942,
+          "LLY": 942,
+          "JPM": 942,
+          "ABBV": 942,
+          "COST": 942,
+          "ADBE": 942,
+          "AMAT": 942,
+          "AMD": 942,
+          "AMZN": 942,
+          "AVGO": 942,
+          "BAC": 942,
+          "CAT": 942,
+          "CRM": 942,
+          "JNJ": 942,
+          "CSCO": 942,
+          "CVX": 942,
+          "DE": 942,
+          "GOOGL": 942,
+          "GS": 942,
+          "HON": 942,
+          "INTC": 942,
+          "XOM": 942
+        },
+        "target_weight_share": 0.10256410256410256
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 31,
+          "net_return": 0.046635584376676587,
+          "max_drawdown": -0.14190379998713787,
+          "average_trade_bps": 19.975521693159603
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 26,
+          "net_return": -0.02649679041759745,
+          "max_drawdown": -0.16400826808639357,
+          "average_trade_bps": -5.8474215269175795
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 40,
+          "net_return": 0.16752317546477213,
+          "max_drawdown": -0.10915090556822882,
+          "average_trade_bps": 48.04430642638013
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 26,
+          "net_return": 0.07891949549785982,
+          "max_drawdown": -0.0789091499907465,
+          "average_trade_bps": 32.197549985248244
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_2",
+    "candidate": "broad_target_weight_2",
+    "fit_label_end": "2019-12-31 21:00:00+00:00",
+    "tuning_label_end": "2020-12-31 21:00:00+00:00",
+    "test_start": "2021-01-05 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 36738,
+        "by_symbol": {
+          "AAPL": 942,
+          "ORCL": 942,
+          "MA": 942,
+          "META": 942,
+          "MRK": 942,
+          "MS": 942,
+          "MSFT": 942,
+          "MU": 942,
+          "NVDA": 942,
+          "PFE": 942,
+          "KO": 942,
+          "PG": 942,
+          "QCOM": 942,
+          "SPY": 942,
+          "TXN": 942,
+          "UNH": 942,
+          "V": 942,
+          "WMT": 942,
+          "LLY": 942,
+          "JPM": 942,
+          "ABBV": 942,
+          "COST": 942,
+          "ADBE": 942,
+          "AMAT": 942,
+          "AMD": 942,
+          "AMZN": 942,
+          "AVGO": 942,
+          "BAC": 942,
+          "CAT": 942,
+          "CRM": 942,
+          "JNJ": 942,
+          "CSCO": 942,
+          "CVX": 942,
+          "DE": 942,
+          "GOOGL": 942,
+          "GS": 942,
+          "HON": 942,
+          "INTC": 942,
+          "XOM": 942
+        },
+        "target_weight_share": 0.18604651162790695
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 31,
+          "net_return": 0.07707654420085697,
+          "max_drawdown": -0.13437463626621582,
+          "average_trade_bps": 29.276040117709776
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 28,
+          "net_return": -0.03508481113004891,
+          "max_drawdown": -0.16400826808639357,
+          "average_trade_bps": -8.586322525721993
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 40,
+          "net_return": 0.23010996619361235,
+          "max_drawdown": -0.10915090556822893,
+          "average_trade_bps": 61.424997449776285
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 26,
+          "net_return": 0.07891949549785982,
+          "max_drawdown": -0.0789091499907465,
+          "average_trade_bps": 32.197549985248244
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_2",
+    "candidate": "broad_target_weight_5",
+    "fit_label_end": "2019-12-31 21:00:00+00:00",
+    "tuning_label_end": "2020-12-31 21:00:00+00:00",
+    "test_start": "2021-01-05 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 36738,
+        "by_symbol": {
+          "AAPL": 942,
+          "ORCL": 942,
+          "MA": 942,
+          "META": 942,
+          "MRK": 942,
+          "MS": 942,
+          "MSFT": 942,
+          "MU": 942,
+          "NVDA": 942,
+          "PFE": 942,
+          "KO": 942,
+          "PG": 942,
+          "QCOM": 942,
+          "SPY": 942,
+          "TXN": 942,
+          "UNH": 942,
+          "V": 942,
+          "WMT": 942,
+          "LLY": 942,
+          "JPM": 942,
+          "ABBV": 942,
+          "COST": 942,
+          "ADBE": 942,
+          "AMAT": 942,
+          "AMD": 942,
+          "AMZN": 942,
+          "AVGO": 942,
+          "BAC": 942,
+          "CAT": 942,
+          "CRM": 942,
+          "JNJ": 942,
+          "CSCO": 942,
+          "CVX": 942,
+          "DE": 942,
+          "GOOGL": 942,
+          "GS": 942,
+          "HON": 942,
+          "INTC": 942,
+          "XOM": 942
+        },
+        "target_weight_share": 0.36363636363636376
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 33,
+          "net_return": 0.15901643192260617,
+          "max_drawdown": -0.09982609888412242,
+          "average_trade_bps": 49.592931743322616
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 34,
+          "net_return": -0.011694885913748121,
+          "max_drawdown": -0.16400826808639357,
+          "average_trade_bps": 0.13966136372742408
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 43,
+          "net_return": 0.3934379986501024,
+          "max_drawdown": -0.10915090556822893,
+          "average_trade_bps": 85.86850849715043
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 30,
+          "net_return": 0.05371992499620304,
+          "max_drawdown": -0.0789091499907465,
+          "average_trade_bps": 20.09770148532386
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_2",
+    "candidate": "sector",
+    "fit_label_end": "2019-12-31 21:00:00+00:00",
+    "tuning_label_end": "2020-12-31 21:00:00+00:00",
+    "test_start": "2021-01-05 05:20:00+00:00",
+    "fit": {
+      "AAPL": {
+        "rows": 13188,
+        "by_symbol": {
+          "AAPL": 942,
+          "ADBE": 942,
+          "AMAT": 942,
+          "AMD": 942,
+          "AVGO": 942,
+          "CRM": 942,
+          "CSCO": 942,
+          "INTC": 942,
+          "MSFT": 942,
+          "MU": 942,
+          "NVDA": 942,
+          "ORCL": 942,
+          "QCOM": 942,
+          "TXN": 942
+        },
+        "target_weight_share": 0.14285714285714285
+      },
+      "ABBV": {
+        "rows": 5652,
+        "by_symbol": {
+          "ABBV": 942,
+          "JNJ": 942,
+          "LLY": 942,
+          "MRK": 942,
+          "PFE": 942,
+          "UNH": 942
+        },
+        "target_weight_share": 0.16666666666666666
+      },
+      "NVDA": {
+        "rows": 13188,
+        "by_symbol": {
+          "AAPL": 942,
+          "ADBE": 942,
+          "AMAT": 942,
+          "AMD": 942,
+          "AVGO": 942,
+          "CRM": 942,
+          "CSCO": 942,
+          "INTC": 942,
+          "MSFT": 942,
+          "MU": 942,
+          "NVDA": 942,
+          "ORCL": 942,
+          "QCOM": 942,
+          "TXN": 942
+        },
+        "target_weight_share": 0.14285714285714285
+      },
+      "SPY": {
+        "rows": 36738,
+        "by_symbol": {
+          "AAPL": 942,
+          "ORCL": 942,
+          "MA": 942,
+          "META": 942,
+          "MRK": 942,
+          "MS": 942,
+          "MSFT": 942,
+          "MU": 942,
+          "NVDA": 942,
+          "PFE": 942,
+          "KO": 942,
+          "PG": 942,
+          "QCOM": 942,
+          "SPY": 942,
+          "TXN": 942,
+          "UNH": 942,
+          "V": 942,
+          "WMT": 942,
+          "LLY": 942,
+          "JPM": 942,
+          "ABBV": 942,
+          "COST": 942,
+          "ADBE": 942,
+          "AMAT": 942,
+          "AMD": 942,
+          "AMZN": 942,
+          "AVGO": 942,
+          "BAC": 942,
+          "CAT": 942,
+          "CRM": 942,
+          "JNJ": 942,
+          "CSCO": 942,
+          "CVX": 942,
+          "DE": 942,
+          "GOOGL": 942,
+          "GS": 942,
+          "HON": 942,
+          "INTC": 942,
+          "XOM": 942
+        },
+        "target_weight_share": 0.10256410256410256
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 40,
+          "net_return": 0.029505283885797873,
+          "max_drawdown": -0.17549159898484334,
+          "average_trade_bps": 11.65034478682106
+        }
+      },
+      "ABBV": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 36,
+          "net_return": 0.02392632035676079,
+          "max_drawdown": -0.16400826808639324,
+          "average_trade_bps": 10.092210462809033
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 55,
+          "net_return": 0.316846270275972,
+          "max_drawdown": -0.11894887761243833,
+          "average_trade_bps": 57.46576631170407
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 26,
+          "net_return": 0.07891949549785982,
+          "max_drawdown": -0.0789091499907465,
+          "average_trade_bps": 32.197549985248244
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_3",
+    "candidate": "five",
+    "fit_label_end": "2020-12-30 21:00:00+00:00",
+    "tuning_label_end": "2021-12-31 21:00:00+00:00",
+    "test_start": "2022-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 4776,
+        "by_symbol": {
+          "AAPL": 1194,
+          "ABBV": 1194,
+          "NVDA": 1194,
+          "SPY": 1194
+        },
+        "target_weight_share": 1.0
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 10,
+          "net_return": 0.0005872345412518687,
+          "max_drawdown": -0.04310403181142686,
+          "average_trade_bps": 1.4365765401696002
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 6,
+          "net_return": -0.0025855928050336763,
+          "max_drawdown": -0.020557011028858097,
+          "average_trade_bps": -3.859205528477516
+        }
+      },
+      "NVDA": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 45,
+          "net_return": -0.05941653034553751,
+          "max_drawdown": -0.18143563639161542,
+          "average_trade_bps": -8.633120853569906
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 5,
+          "net_return": 0.007597489648692113,
+          "max_drawdown": -0.012292769256699976,
+          "average_trade_bps": 15.61339337214718
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_3",
+    "candidate": "broad",
+    "fit_label_end": "2020-12-30 21:00:00+00:00",
+    "tuning_label_end": "2021-12-31 21:00:00+00:00",
+    "test_start": "2022-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 46566,
+        "by_symbol": {
+          "AAPL": 1194,
+          "ORCL": 1194,
+          "MA": 1194,
+          "META": 1194,
+          "MRK": 1194,
+          "MS": 1194,
+          "MSFT": 1194,
+          "MU": 1194,
+          "NVDA": 1194,
+          "PFE": 1194,
+          "KO": 1194,
+          "PG": 1194,
+          "QCOM": 1194,
+          "SPY": 1194,
+          "TXN": 1194,
+          "UNH": 1194,
+          "V": 1194,
+          "WMT": 1194,
+          "LLY": 1194,
+          "JPM": 1194,
+          "ABBV": 1194,
+          "COST": 1194,
+          "ADBE": 1194,
+          "AMAT": 1194,
+          "AMD": 1194,
+          "AMZN": 1194,
+          "AVGO": 1194,
+          "BAC": 1194,
+          "CAT": 1194,
+          "CRM": 1194,
+          "JNJ": 1194,
+          "CSCO": 1194,
+          "CVX": 1194,
+          "DE": 1194,
+          "GOOGL": 1194,
+          "GS": 1194,
+          "HON": 1194,
+          "INTC": 1194,
+          "XOM": 1194
+        },
+        "target_weight_share": 0.10256410256410256
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 2,
+          "net_return": 0.008423904971778917,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 42.049348406345565
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 3,
+          "net_return": -0.0048753142857463905,
+          "max_drawdown": -0.01472825520202814,
+          "average_trade_bps": -15.770358151594444
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 22,
+          "net_return": 0.274721489149766,
+          "max_drawdown": -0.031674846625766806,
+          "average_trade_bps": 113.06755817588413
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_3",
+    "candidate": "broad_target_weight_2",
+    "fit_label_end": "2020-12-30 21:00:00+00:00",
+    "tuning_label_end": "2021-12-31 21:00:00+00:00",
+    "test_start": "2022-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 46566,
+        "by_symbol": {
+          "AAPL": 1194,
+          "ORCL": 1194,
+          "MA": 1194,
+          "META": 1194,
+          "MRK": 1194,
+          "MS": 1194,
+          "MSFT": 1194,
+          "MU": 1194,
+          "NVDA": 1194,
+          "PFE": 1194,
+          "KO": 1194,
+          "PG": 1194,
+          "QCOM": 1194,
+          "SPY": 1194,
+          "TXN": 1194,
+          "UNH": 1194,
+          "V": 1194,
+          "WMT": 1194,
+          "LLY": 1194,
+          "JPM": 1194,
+          "ABBV": 1194,
+          "COST": 1194,
+          "ADBE": 1194,
+          "AMAT": 1194,
+          "AMD": 1194,
+          "AMZN": 1194,
+          "AVGO": 1194,
+          "BAC": 1194,
+          "CAT": 1194,
+          "CRM": 1194,
+          "JNJ": 1194,
+          "CSCO": 1194,
+          "CVX": 1194,
+          "DE": 1194,
+          "GOOGL": 1194,
+          "GS": 1194,
+          "HON": 1194,
+          "INTC": 1194,
+          "XOM": 1194
+        },
+        "target_weight_share": 0.18604651162790695
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 2,
+          "net_return": 0.008423904971778917,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 42.049348406345565
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 1,
+          "net_return": -0.014519267617628229,
+          "max_drawdown": -0.014519267617628229,
+          "average_trade_bps": -145.19267617628228
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 21,
+          "net_return": 0.09499107584119248,
+          "max_drawdown": -0.07205676057698351,
+          "average_trade_bps": 46.76753454401227
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_3",
+    "candidate": "broad_target_weight_5",
+    "fit_label_end": "2020-12-30 21:00:00+00:00",
+    "tuning_label_end": "2021-12-31 21:00:00+00:00",
+    "test_start": "2022-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 46566,
+        "by_symbol": {
+          "AAPL": 1194,
+          "ORCL": 1194,
+          "MA": 1194,
+          "META": 1194,
+          "MRK": 1194,
+          "MS": 1194,
+          "MSFT": 1194,
+          "MU": 1194,
+          "NVDA": 1194,
+          "PFE": 1194,
+          "KO": 1194,
+          "PG": 1194,
+          "QCOM": 1194,
+          "SPY": 1194,
+          "TXN": 1194,
+          "UNH": 1194,
+          "V": 1194,
+          "WMT": 1194,
+          "LLY": 1194,
+          "JPM": 1194,
+          "ABBV": 1194,
+          "COST": 1194,
+          "ADBE": 1194,
+          "AMAT": 1194,
+          "AMD": 1194,
+          "AMZN": 1194,
+          "AVGO": 1194,
+          "BAC": 1194,
+          "CAT": 1194,
+          "CRM": 1194,
+          "JNJ": 1194,
+          "CSCO": 1194,
+          "CVX": 1194,
+          "DE": 1194,
+          "GOOGL": 1194,
+          "GS": 1194,
+          "HON": 1194,
+          "INTC": 1194,
+          "XOM": 1194
+        },
+        "target_weight_share": 0.3636363636363636
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 8,
+          "net_return": -0.01904137395178629,
+          "max_drawdown": -0.04310403181142686,
+          "average_trade_bps": -23.12993760395954
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 2,
+          "net_return": -0.01351174663094068,
+          "max_drawdown": -0.014519267617628229,
+          "average_trade_bps": -67.48451320115534
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 23,
+          "net_return": 0.04772850339131218,
+          "max_drawdown": -0.0720567605769834,
+          "average_trade_bps": 23.124330813347072
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_3",
+    "candidate": "sector",
+    "fit_label_end": "2020-12-30 21:00:00+00:00",
+    "tuning_label_end": "2021-12-31 21:00:00+00:00",
+    "test_start": "2022-01-04 05:20:00+00:00",
+    "fit": {
+      "AAPL": {
+        "rows": 16716,
+        "by_symbol": {
+          "AAPL": 1194,
+          "ADBE": 1194,
+          "AMAT": 1194,
+          "AMD": 1194,
+          "AVGO": 1194,
+          "CRM": 1194,
+          "CSCO": 1194,
+          "INTC": 1194,
+          "MSFT": 1194,
+          "MU": 1194,
+          "NVDA": 1194,
+          "ORCL": 1194,
+          "QCOM": 1194,
+          "TXN": 1194
+        },
+        "target_weight_share": 0.14285714285714285
+      },
+      "ABBV": {
+        "rows": 7164,
+        "by_symbol": {
+          "ABBV": 1194,
+          "JNJ": 1194,
+          "LLY": 1194,
+          "MRK": 1194,
+          "PFE": 1194,
+          "UNH": 1194
+        },
+        "target_weight_share": 0.16666666666666666
+      },
+      "NVDA": {
+        "rows": 16716,
+        "by_symbol": {
+          "AAPL": 1194,
+          "ADBE": 1194,
+          "AMAT": 1194,
+          "AMD": 1194,
+          "AVGO": 1194,
+          "CRM": 1194,
+          "CSCO": 1194,
+          "INTC": 1194,
+          "MSFT": 1194,
+          "MU": 1194,
+          "NVDA": 1194,
+          "ORCL": 1194,
+          "QCOM": 1194,
+          "TXN": 1194
+        },
+        "target_weight_share": 0.14285714285714285
+      },
+      "SPY": {
+        "rows": 46566,
+        "by_symbol": {
+          "AAPL": 1194,
+          "ORCL": 1194,
+          "MA": 1194,
+          "META": 1194,
+          "MRK": 1194,
+          "MS": 1194,
+          "MSFT": 1194,
+          "MU": 1194,
+          "NVDA": 1194,
+          "PFE": 1194,
+          "KO": 1194,
+          "PG": 1194,
+          "QCOM": 1194,
+          "SPY": 1194,
+          "TXN": 1194,
+          "UNH": 1194,
+          "V": 1194,
+          "WMT": 1194,
+          "LLY": 1194,
+          "JPM": 1194,
+          "ABBV": 1194,
+          "COST": 1194,
+          "ADBE": 1194,
+          "AMAT": 1194,
+          "AMD": 1194,
+          "AMZN": 1194,
+          "AVGO": 1194,
+          "BAC": 1194,
+          "CAT": 1194,
+          "CRM": 1194,
+          "JNJ": 1194,
+          "CSCO": 1194,
+          "CVX": 1194,
+          "DE": 1194,
+          "GOOGL": 1194,
+          "GS": 1194,
+          "HON": 1194,
+          "INTC": 1194,
+          "XOM": 1194
+        },
+        "target_weight_share": 0.10256410256410256
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 10,
+          "net_return": -0.014768864722741859,
+          "max_drawdown": -0.038936326113388375,
+          "average_trade_bps": -13.95707011868208
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 30,
+          "net_return": 0.16846498673557342,
+          "max_drawdown": -0.031674846625766806,
+          "average_trade_bps": 53.782793085999614
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_4",
+    "candidate": "five",
+    "fit_label_end": "2021-12-29 21:00:00+00:00",
+    "tuning_label_end": "2022-12-30 21:00:00+00:00",
+    "test_start": "2023-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 6031,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ABBV": 1445,
+          "NVDA": 1445,
+          "SPY": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 1.0
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 47,
+          "net_return": 0.18894045092181289,
+          "max_drawdown": -0.07002522611247697,
+          "average_trade_bps": 38.7089530312857
+        }
+      },
+      "ABBV": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 27,
+          "net_return": 0.1539230604937869,
+          "max_drawdown": -0.04789087178602158,
+          "average_trade_bps": 54.14528964601241
+        }
+      },
+      "NVDA": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 108,
+          "net_return": 0.3483924333263728,
+          "max_drawdown": -0.24521135864118027,
+          "average_trade_bps": 33.707398459326846
+        }
+      },
+      "PLTR": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 120,
+          "net_return": -0.3702615116753576,
+          "max_drawdown": -0.4109246762589255,
+          "average_trade_bps": -29.7726959229155
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 36,
+          "net_return": -0.04026747863933644,
+          "max_drawdown": -0.05791541157258695,
+          "average_trade_bps": -10.439704428549893
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_4",
+    "candidate": "broad",
+    "fit_label_end": "2021-12-29 21:00:00+00:00",
+    "tuning_label_end": "2022-12-30 21:00:00+00:00",
+    "test_start": "2023-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 56606,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ABBV": 1445,
+          "MA": 1445,
+          "META": 1445,
+          "MRK": 1445,
+          "MS": 1445,
+          "MSFT": 1445,
+          "MU": 1445,
+          "NVDA": 1445,
+          "ORCL": 1445,
+          "PFE": 1445,
+          "PG": 1445,
+          "QCOM": 1445,
+          "SPY": 1445,
+          "TXN": 1445,
+          "UNH": 1445,
+          "V": 1445,
+          "WMT": 1445,
+          "XOM": 1445,
+          "LLY": 1445,
+          "KO": 1445,
+          "JPM": 1445,
+          "COST": 1445,
+          "ADBE": 1445,
+          "AMAT": 1445,
+          "AMD": 1445,
+          "AMZN": 1445,
+          "AVGO": 1445,
+          "BAC": 1445,
+          "CAT": 1445,
+          "CRM": 1445,
+          "JNJ": 1445,
+          "CSCO": 1445,
+          "CVX": 1445,
+          "DE": 1445,
+          "GOOGL": 1445,
+          "GS": 1445,
+          "HON": 1445,
+          "INTC": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 0.10654347595661237
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 27,
+          "net_return": 0.12293160404544001,
+          "max_drawdown": -0.06852956828236101,
+          "average_trade_bps": 45.10838055418208
+        }
+      },
+      "ABBV": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 32,
+          "net_return": 0.01759302148637998,
+          "max_drawdown": -0.1020959286078732,
+          "average_trade_bps": 6.897787720340463
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 87,
+          "net_return": 0.08596822984605246,
+          "max_drawdown": -0.1637255936595764,
+          "average_trade_bps": 15.86377490527458
+        }
+      },
+      "PLTR": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 108,
+          "net_return": -0.22352913973917798,
+          "max_drawdown": -0.33645061801961507,
+          "average_trade_bps": -14.346076176338332
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 29,
+          "net_return": 0.0028025874191135447,
+          "max_drawdown": -0.054787964930641975,
+          "average_trade_bps": 1.933897514788291
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_4",
+    "candidate": "broad_target_weight_2",
+    "fit_label_end": "2021-12-29 21:00:00+00:00",
+    "tuning_label_end": "2022-12-30 21:00:00+00:00",
+    "test_start": "2023-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 56606,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ABBV": 1445,
+          "MA": 1445,
+          "META": 1445,
+          "MRK": 1445,
+          "MS": 1445,
+          "MSFT": 1445,
+          "MU": 1445,
+          "NVDA": 1445,
+          "ORCL": 1445,
+          "PFE": 1445,
+          "PG": 1445,
+          "QCOM": 1445,
+          "SPY": 1445,
+          "TXN": 1445,
+          "UNH": 1445,
+          "V": 1445,
+          "WMT": 1445,
+          "XOM": 1445,
+          "LLY": 1445,
+          "KO": 1445,
+          "JPM": 1445,
+          "COST": 1445,
+          "ADBE": 1445,
+          "AMAT": 1445,
+          "AMD": 1445,
+          "AMZN": 1445,
+          "AVGO": 1445,
+          "BAC": 1445,
+          "CAT": 1445,
+          "CRM": 1445,
+          "JNJ": 1445,
+          "CSCO": 1445,
+          "CVX": 1445,
+          "DE": 1445,
+          "GOOGL": 1445,
+          "GS": 1445,
+          "HON": 1445,
+          "INTC": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 0.19256988680811665
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 26,
+          "net_return": 0.1275560020999864,
+          "max_drawdown": -0.06852956828236101,
+          "average_trade_bps": 48.48157883579738
+        }
+      },
+      "ABBV": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 33,
+          "net_return": 0.03605549059824975,
+          "max_drawdown": -0.08580500892439813,
+          "average_trade_bps": 12.186725698748726
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 72,
+          "net_return": 0.5496313030255529,
+          "max_drawdown": -0.11905507783417402,
+          "average_trade_bps": 67.37801535181303
+        }
+      },
+      "PLTR": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 82,
+          "net_return": -0.2825048380883205,
+          "max_drawdown": -0.41030944017350357,
+          "average_trade_bps": -30.400428787080024
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 29,
+          "net_return": 0.0028025874191135447,
+          "max_drawdown": -0.054787964930641975,
+          "average_trade_bps": 1.933897514788291
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_4",
+    "candidate": "broad_target_weight_5",
+    "fit_label_end": "2021-12-29 21:00:00+00:00",
+    "tuning_label_end": "2022-12-30 21:00:00+00:00",
+    "test_start": "2023-01-04 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 56606,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ABBV": 1445,
+          "MA": 1445,
+          "META": 1445,
+          "MRK": 1445,
+          "MS": 1445,
+          "MSFT": 1445,
+          "MU": 1445,
+          "NVDA": 1445,
+          "ORCL": 1445,
+          "PFE": 1445,
+          "PG": 1445,
+          "QCOM": 1445,
+          "SPY": 1445,
+          "TXN": 1445,
+          "UNH": 1445,
+          "V": 1445,
+          "WMT": 1445,
+          "XOM": 1445,
+          "LLY": 1445,
+          "KO": 1445,
+          "JPM": 1445,
+          "COST": 1445,
+          "ADBE": 1445,
+          "AMAT": 1445,
+          "AMD": 1445,
+          "AMZN": 1445,
+          "AVGO": 1445,
+          "BAC": 1445,
+          "CAT": 1445,
+          "CRM": 1445,
+          "JNJ": 1445,
+          "CSCO": 1445,
+          "CVX": 1445,
+          "DE": 1445,
+          "GOOGL": 1445,
+          "GS": 1445,
+          "HON": 1445,
+          "INTC": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 0.37352904744209087
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 36,
+          "net_return": 0.08394425777790593,
+          "max_drawdown": -0.0685295682823609,
+          "average_trade_bps": 24.256213368573242
+        }
+      },
+      "ABBV": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 44,
+          "net_return": 0.04062119420201116,
+          "max_drawdown": -0.09738168398763569,
+          "average_trade_bps": 10.260806718817525
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 81,
+          "net_return": 0.2326773001841611,
+          "max_drawdown": -0.1673016611706144,
+          "average_trade_bps": 31.967976495335762
+        }
+      },
+      "PLTR": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 89,
+          "net_return": -0.09143840010644777,
+          "max_drawdown": -0.29792808142978966,
+          "average_trade_bps": -1.1883447938479366
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 34,
+          "net_return": -0.02549777087228311,
+          "max_drawdown": -0.07602275515284429,
+          "average_trade_bps": -6.697136359973527
+        }
+      }
+    }
+  },
+  {
+    "window": "fold_4",
+    "candidate": "sector",
+    "fit_label_end": "2021-12-29 21:00:00+00:00",
+    "tuning_label_end": "2022-12-30 21:00:00+00:00",
+    "test_start": "2023-01-04 05:20:00+00:00",
+    "fit": {
+      "AAPL": {
+        "rows": 20481,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ADBE": 1445,
+          "AMAT": 1445,
+          "AMD": 1445,
+          "AVGO": 1445,
+          "CRM": 1445,
+          "CSCO": 1445,
+          "INTC": 1445,
+          "MSFT": 1445,
+          "MU": 1445,
+          "NVDA": 1445,
+          "ORCL": 1445,
+          "QCOM": 1445,
+          "TXN": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 0.15336165226307308
+      },
+      "ABBV": {
+        "rows": 8670,
+        "by_symbol": {
+          "ABBV": 1445,
+          "JNJ": 1445,
+          "LLY": 1445,
+          "MRK": 1445,
+          "PFE": 1445,
+          "UNH": 1445
+        },
+        "target_weight_share": 0.16666666666666666
+      },
+      "NVDA": {
+        "rows": 20481,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ADBE": 1445,
+          "AMAT": 1445,
+          "AMD": 1445,
+          "AVGO": 1445,
+          "CRM": 1445,
+          "CSCO": 1445,
+          "INTC": 1445,
+          "MSFT": 1445,
+          "MU": 1445,
+          "NVDA": 1445,
+          "ORCL": 1445,
+          "QCOM": 1445,
+          "TXN": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 0.15336165226307308
+      },
+      "PLTR": {
+        "rows": 20481,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ADBE": 1445,
+          "AMAT": 1445,
+          "AMD": 1445,
+          "AVGO": 1445,
+          "CRM": 1445,
+          "CSCO": 1445,
+          "INTC": 1445,
+          "MSFT": 1445,
+          "MU": 1445,
+          "NVDA": 1445,
+          "ORCL": 1445,
+          "QCOM": 1445,
+          "TXN": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 0.15336165226307308
+      },
+      "SPY": {
+        "rows": 56606,
+        "by_symbol": {
+          "AAPL": 1445,
+          "ABBV": 1445,
+          "MA": 1445,
+          "META": 1445,
+          "MRK": 1445,
+          "MS": 1445,
+          "MSFT": 1445,
+          "MU": 1445,
+          "NVDA": 1445,
+          "ORCL": 1445,
+          "PFE": 1445,
+          "PG": 1445,
+          "QCOM": 1445,
+          "SPY": 1445,
+          "TXN": 1445,
+          "UNH": 1445,
+          "V": 1445,
+          "WMT": 1445,
+          "XOM": 1445,
+          "LLY": 1445,
+          "KO": 1445,
+          "JPM": 1445,
+          "COST": 1445,
+          "ADBE": 1445,
+          "AMAT": 1445,
+          "AMD": 1445,
+          "AMZN": 1445,
+          "AVGO": 1445,
+          "BAC": 1445,
+          "CAT": 1445,
+          "CRM": 1445,
+          "JNJ": 1445,
+          "CSCO": 1445,
+          "CVX": 1445,
+          "DE": 1445,
+          "GOOGL": 1445,
+          "GS": 1445,
+          "HON": 1445,
+          "INTC": 1445,
+          "PLTR": 251
+        },
+        "target_weight_share": 0.10654347595661237
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 47,
+          "net_return": -0.02615044417166923,
+          "max_drawdown": -0.11279286690019141,
+          "average_trade_bps": -4.239661412437083
+        }
+      },
+      "ABBV": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 20,
+          "net_return": 0.026309325897328595,
+          "max_drawdown": -0.03667882042635773,
+          "average_trade_bps": 13.673241799208705
+        }
+      },
+      "NVDA": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 105,
+          "net_return": -0.10069441421510084,
+          "max_drawdown": -0.26583493987056894,
+          "average_trade_bps": -4.257029443511881
+        }
+      },
+      "PLTR": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 122,
+          "net_return": -0.3398250703504191,
+          "max_drawdown": -0.40116310092151386,
+          "average_trade_bps": -25.226755500517807
+        }
+      },
+      "SPY": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 29,
+          "net_return": 0.0028025874191135447,
+          "max_drawdown": -0.054787964930641975,
+          "average_trade_bps": 1.933897514788291
+        }
+      }
+    }
+  },
+  {
+    "window": "historical_test",
+    "candidate": "five",
+    "fit_label_end": "2023-12-28 21:00:00+00:00",
+    "tuning_label_end": "2024-12-31 21:00:00+00:00",
+    "test_start": "2025-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 8541,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ABBV": 1947,
+          "NVDA": 1947,
+          "SPY": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 1.0
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 9,
+          "net_return": 0.023659515298599665,
+          "max_drawdown": -0.004929105786762644,
+          "average_trade_bps": 26.43566461709231
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 12,
+          "net_return": -0.017750168995456006,
+          "max_drawdown": -0.059450116576327816,
+          "average_trade_bps": -13.89565228076206
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 15,
+          "net_return": 0.14373644093128868,
+          "max_drawdown": -0.03478345443470687,
+          "average_trade_bps": 91.47130376712116
+        }
+      },
+      "PLTR": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 14,
+          "net_return": 0.3753954178342849,
+          "max_drawdown": -0.05624874157370274,
+          "average_trade_bps": 237.43125439682123
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 4,
+          "net_return": 0.01197591952676591,
+          "max_drawdown": -0.009892887420197671,
+          "average_trade_bps": 30.123381591205256
+        }
+      }
+    }
+  },
+  {
+    "window": "historical_test",
+    "candidate": "broad",
+    "fit_label_end": "2023-12-28 21:00:00+00:00",
+    "tuning_label_end": "2024-12-31 21:00:00+00:00",
+    "test_start": "2025-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 76686,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ABBV": 1947,
+          "MA": 1947,
+          "META": 1947,
+          "MRK": 1947,
+          "MS": 1947,
+          "MSFT": 1947,
+          "MU": 1947,
+          "NVDA": 1947,
+          "ORCL": 1947,
+          "PFE": 1947,
+          "PG": 1947,
+          "QCOM": 1947,
+          "SPY": 1947,
+          "TXN": 1947,
+          "UNH": 1947,
+          "V": 1947,
+          "WMT": 1947,
+          "XOM": 1947,
+          "LLY": 1947,
+          "KO": 1947,
+          "JPM": 1947,
+          "COST": 1947,
+          "ADBE": 1947,
+          "AMAT": 1947,
+          "AMD": 1947,
+          "AMZN": 1947,
+          "AVGO": 1947,
+          "BAC": 1947,
+          "CAT": 1947,
+          "CRM": 1947,
+          "JNJ": 1947,
+          "CSCO": 1947,
+          "CVX": 1947,
+          "DE": 1947,
+          "GOOGL": 1947,
+          "GS": 1947,
+          "HON": 1947,
+          "INTC": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 0.11137626163836946
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 1,
+          "net_return": 0.00839914374292583,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 83.9914374292594
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 15,
+          "net_return": 0.22693443541131608,
+          "max_drawdown": -0.030579980414581653,
+          "average_trade_bps": 140.64124841666
+        }
+      },
+      "PLTR": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 24,
+          "net_return": 0.17883729186577013,
+          "max_drawdown": -0.06996317843125854,
+          "average_trade_bps": 72.67030712874036
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      }
+    }
+  },
+  {
+    "window": "historical_test",
+    "candidate": "broad_target_weight_2",
+    "fit_label_end": "2023-12-28 21:00:00+00:00",
+    "tuning_label_end": "2024-12-31 21:00:00+00:00",
+    "test_start": "2025-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 76686,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ABBV": 1947,
+          "MA": 1947,
+          "META": 1947,
+          "MRK": 1947,
+          "MS": 1947,
+          "MSFT": 1947,
+          "MU": 1947,
+          "NVDA": 1947,
+          "ORCL": 1947,
+          "PFE": 1947,
+          "PG": 1947,
+          "QCOM": 1947,
+          "SPY": 1947,
+          "TXN": 1947,
+          "UNH": 1947,
+          "V": 1947,
+          "WMT": 1947,
+          "XOM": 1947,
+          "LLY": 1947,
+          "KO": 1947,
+          "JPM": 1947,
+          "COST": 1947,
+          "ADBE": 1947,
+          "AMAT": 1947,
+          "AMD": 1947,
+          "AMZN": 1947,
+          "AVGO": 1947,
+          "BAC": 1947,
+          "CAT": 1947,
+          "CRM": 1947,
+          "JNJ": 1947,
+          "CSCO": 1947,
+          "CVX": 1947,
+          "DE": 1947,
+          "GOOGL": 1947,
+          "GS": 1947,
+          "HON": 1947,
+          "INTC": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 0.20042944137421245
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 1,
+          "net_return": 0.00839914374292583,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 83.9914374292594
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 2,
+          "net_return": -0.02549170720092797,
+          "max_drawdown": -0.02839726027397249,
+          "average_trade_bps": -127.03392961212256
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 13,
+          "net_return": 0.07278184948468613,
+          "max_drawdown": -0.09273073624007333,
+          "average_trade_bps": 61.07880845681923
+        }
+      },
+      "PLTR": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 13,
+          "net_return": 0.38190561461025396,
+          "max_drawdown": -0.018005545286506552,
+          "average_trade_bps": 255.6720765288858
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      }
+    }
+  },
+  {
+    "window": "historical_test",
+    "candidate": "broad_target_weight_5",
+    "fit_label_end": "2023-12-28 21:00:00+00:00",
+    "tuning_label_end": "2024-12-31 21:00:00+00:00",
+    "test_start": "2025-01-03 05:20:00+00:00",
+    "fit": {
+      "pooled": {
+        "rows": 76686,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ABBV": 1947,
+          "MA": 1947,
+          "META": 1947,
+          "MRK": 1947,
+          "MS": 1947,
+          "MSFT": 1947,
+          "MU": 1947,
+          "NVDA": 1947,
+          "ORCL": 1947,
+          "PFE": 1947,
+          "PG": 1947,
+          "QCOM": 1947,
+          "SPY": 1947,
+          "TXN": 1947,
+          "UNH": 1947,
+          "V": 1947,
+          "WMT": 1947,
+          "XOM": 1947,
+          "LLY": 1947,
+          "KO": 1947,
+          "JPM": 1947,
+          "COST": 1947,
+          "ADBE": 1947,
+          "AMAT": 1947,
+          "AMD": 1947,
+          "AMZN": 1947,
+          "AVGO": 1947,
+          "BAC": 1947,
+          "CAT": 1947,
+          "CRM": 1947,
+          "JNJ": 1947,
+          "CSCO": 1947,
+          "CVX": 1947,
+          "DE": 1947,
+          "GOOGL": 1947,
+          "GS": 1947,
+          "HON": 1947,
+          "INTC": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 0.3852503382949933
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 6,
+          "net_return": 0.028783591350190152,
+          "max_drawdown": -0.0048174715909092836,
+          "average_trade_bps": 47.95799538736378
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 6,
+          "net_return": -0.04672531320548712,
+          "max_drawdown": -0.04956755704901128,
+          "average_trade_bps": -78.944295999935
+        }
+      },
+      "NVDA": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 6,
+          "net_return": 0.008140726700790246,
+          "max_drawdown": -0.07440192272075707,
+          "average_trade_bps": 18.27588645073967
+        }
+      },
+      "PLTR": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 69,
+          "net_return": 0.15583473710536255,
+          "max_drawdown": -0.13188354944645397,
+          "average_trade_bps": 24.46950699981114
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 1,
+          "net_return": 0.004652955942521908,
+          "max_drawdown": 0.0,
+          "average_trade_bps": 46.529559425217975
+        }
+      }
+    }
+  },
+  {
+    "window": "historical_test",
+    "candidate": "sector",
+    "fit_label_end": "2023-12-28 21:00:00+00:00",
+    "tuning_label_end": "2024-12-31 21:00:00+00:00",
+    "test_start": "2025-01-03 05:20:00+00:00",
+    "fit": {
+      "AAPL": {
+        "rows": 28011,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ADBE": 1947,
+          "AMAT": 1947,
+          "AMD": 1947,
+          "AVGO": 1947,
+          "CRM": 1947,
+          "CSCO": 1947,
+          "INTC": 1947,
+          "MSFT": 1947,
+          "MU": 1947,
+          "NVDA": 1947,
+          "ORCL": 1947,
+          "QCOM": 1947,
+          "TXN": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 0.16589911106351077
+      },
+      "ABBV": {
+        "rows": 11682,
+        "by_symbol": {
+          "ABBV": 1947,
+          "JNJ": 1947,
+          "LLY": 1947,
+          "MRK": 1947,
+          "PFE": 1947,
+          "UNH": 1947
+        },
+        "target_weight_share": 0.16666666666666666
+      },
+      "NVDA": {
+        "rows": 28011,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ADBE": 1947,
+          "AMAT": 1947,
+          "AMD": 1947,
+          "AVGO": 1947,
+          "CRM": 1947,
+          "CSCO": 1947,
+          "INTC": 1947,
+          "MSFT": 1947,
+          "MU": 1947,
+          "NVDA": 1947,
+          "ORCL": 1947,
+          "QCOM": 1947,
+          "TXN": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 0.16589911106351077
+      },
+      "PLTR": {
+        "rows": 28011,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ADBE": 1947,
+          "AMAT": 1947,
+          "AMD": 1947,
+          "AVGO": 1947,
+          "CRM": 1947,
+          "CSCO": 1947,
+          "INTC": 1947,
+          "MSFT": 1947,
+          "MU": 1947,
+          "NVDA": 1947,
+          "ORCL": 1947,
+          "QCOM": 1947,
+          "TXN": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 0.16589911106351077
+      },
+      "SPY": {
+        "rows": 76686,
+        "by_symbol": {
+          "AAPL": 1947,
+          "ABBV": 1947,
+          "MA": 1947,
+          "META": 1947,
+          "MRK": 1947,
+          "MS": 1947,
+          "MSFT": 1947,
+          "MU": 1947,
+          "NVDA": 1947,
+          "ORCL": 1947,
+          "PFE": 1947,
+          "PG": 1947,
+          "QCOM": 1947,
+          "SPY": 1947,
+          "TXN": 1947,
+          "UNH": 1947,
+          "V": 1947,
+          "WMT": 1947,
+          "XOM": 1947,
+          "LLY": 1947,
+          "KO": 1947,
+          "JPM": 1947,
+          "COST": 1947,
+          "ADBE": 1947,
+          "AMAT": 1947,
+          "AMD": 1947,
+          "AMZN": 1947,
+          "AVGO": 1947,
+          "BAC": 1947,
+          "CAT": 1947,
+          "CRM": 1947,
+          "JNJ": 1947,
+          "CSCO": 1947,
+          "CVX": 1947,
+          "DE": 1947,
+          "GOOGL": 1947,
+          "GS": 1947,
+          "HON": 1947,
+          "INTC": 1947,
+          "PLTR": 753
+        },
+        "target_weight_share": 0.11137626163836946
+      }
+    },
+    "qualification": {
+      "AAPL": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 4,
+          "net_return": 0.002884521808955265,
+          "max_drawdown": -0.007072540448904041,
+          "average_trade_bps": 7.369939092672091
+        }
+      },
+      "ABBV": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 7,
+          "net_return": 0.033410304067091,
+          "max_drawdown": -0.008699472213598236,
+          "average_trade_bps": 47.241730964294106
+        }
+      },
+      "NVDA": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 12,
+          "net_return": 0.13963943145526048,
+          "max_drawdown": -0.027884508990318246,
+          "average_trade_bps": 113.49241148193967
+        }
+      },
+      "PLTR": {
+        "eligible": true,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 20,
+          "net_return": 0.40826159805820206,
+          "max_drawdown": -0.03591838572314787,
+          "average_trade_bps": 177.49675706348756
+        }
+      },
+      "SPY": {
+        "eligible": false,
+        "tuning_rows": 252,
+        "metrics": {
+          "trades": 0,
+          "net_return": 0.0,
+          "max_drawdown": 0.0,
+          "average_trade_bps": null
+        }
+      }
+    }
+  }
+]

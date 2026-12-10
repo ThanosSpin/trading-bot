@@ -9,6 +9,7 @@ challengers that pass their promotion gates.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -22,6 +23,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
 import joblib
+import pandas as pd
 
 import config
 from predictive_model.data_loader import fetch_historical_data, fetch_intraday_history
@@ -162,6 +164,10 @@ def _artifact_summary(artifact: dict) -> dict:
         "feature_count": len(artifact.get("features") or []),
         "train_samples": split.get("train_samples"),
         "calibration_samples": split.get("calibration_samples"),
+        "policy_split": split,
+        "shadow_training_options": artifact.get("shadow_training_options"),
+        "training_data_source": artifact.get("training_data_source"),
+        "benchmark_data_source": artifact.get("benchmark_data_source"),
         "test_samples": split.get("test_samples"),
         "decision_threshold": artifact.get("decision_threshold"),
         "threshold_metric": threshold_optimization.get("metric"),
@@ -172,6 +178,10 @@ def _artifact_summary(artifact: dict) -> dict:
         "momentum_threshold": regime.get("momentum_threshold"),
         "volatility_threshold": regime.get("volatility_threshold"),
         "regime_fit_end": regime.get("fit_end"),
+        "walk_forward_sample_counts": [
+            {"fold": fold.get("fold"), "sample_diagnostics": fold.get("sample_diagnostics"),
+             "test_rows": fold.get("test_rows_all_market_bars")}
+            for fold in walk_forward.get("folds", [])],
         "walk_forward_folds": walk_forward.get("n_splits"),
         "walk_forward_gap_bars": walk_forward.get("gap_bars"),
         "walk_forward_cost_bps": walk_forward.get("cost_bps"),
@@ -184,7 +194,21 @@ def _artifact_summary(artifact: dict) -> dict:
     }
 
 
-def _fetch_training_data(symbol: str, mode: str):
+def _fetch_training_data(symbol: str, mode: str, offline_data_dir: Optional[Path] = None,
+                         intraday_history_days: int = 60):
+    if offline_data_dir is not None:
+        manifest_path = offline_data_dir.parent / "manifest.json"
+        if manifest_path.exists() and json.loads(manifest_path.read_text()).get("status") != "complete":
+            raise ValueError(f"Snapshot preparation is incomplete: {manifest_path}")
+        suffix = "3y_1d" if mode == "daily" else f"{intraday_history_days}d_15m"
+        path = (offline_data_dir / f"{symbol}_{suffix}.parquet").resolve()
+        data = pd.read_parquet(path)
+        if not isinstance(data.index, pd.DatetimeIndex) or not data.index.is_monotonic_increasing or not data.index.is_unique:
+            raise ValueError(f"Snapshot must have a sorted, unique datetime index: {path}")
+        data.attrs["training_snapshot"] = {"path": str(path),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "rows": len(data), "first_bar": str(data.index.min()), "last_bar": str(data.index.max())}
+        return data
     if mode == "daily":
         return fetch_historical_data(symbol, period=DAILY_PERIOD, interval=DAILY_INTERVAL)
     return fetch_intraday_history(
@@ -199,10 +223,19 @@ def _train_to_stage(
     symbols: List[str],
     stage_dir: Path,
     enforce_promotion_gate: bool = True,
+    daily_single_stage: bool = False,
+    intraday_calibration_sessions: Optional[int] = None,
+    offline_data_dir: Optional[Path] = None,
+    intraday_history_days: int = 60,
 ) -> Tuple[dict, List[str], List[str]]:
     summaries: Dict[str, dict] = {}
     rejections: List[str] = []
     failures: List[str] = []
+
+    def get_data(symbol, mode):
+        if offline_data_dir is None:
+            return _fetch_training_data(symbol, mode)
+        return _fetch_training_data(symbol, mode, offline_data_dir, intraday_history_days)
 
     for symbol in symbols:
         intraday_data = None
@@ -212,30 +245,56 @@ def _train_to_stage(
             print(f"\n{'=' * 72}\nMONTHLY TRAINING: {label}\n{'=' * 72}")
             try:
                 if mode == "daily":
-                    data = _fetch_training_data(symbol, mode)
+                    data = get_data(symbol, mode)
+                    benchmark_data = ((data if symbol == str(config.SPY_SYMBOL).upper()
+                                       else get_data(str(config.SPY_SYMBOL).upper(), mode))
+                                      if offline_data_dir is not None else None)
                 else:
                     if intraday_data is None:
-                        intraday_data = _fetch_training_data(symbol, mode)
+                        intraday_data = get_data(symbol, mode)
                     if intraday_benchmark is None:
                         intraday_benchmark = (
                             intraday_data
                             if symbol == str(config.SPY_SYMBOL).upper()
-                            else _fetch_training_data(str(config.SPY_SYMBOL).upper(), mode)
+                            else get_data(str(config.SPY_SYMBOL).upper(), mode)
                         )
                     data = intraday_data
+                    benchmark_data = intraday_benchmark
 
                 if data is None or data.empty:
                     raise ValueError("no training data returned")
+                if offline_data_dir is not None:
+                    # Preserve the common observed history; do not silently
+                    # substitute neutral benchmark features before coverage.
+                    if benchmark_data is None or benchmark_data.empty or data.index.tz != benchmark_data.index.tz:
+                        raise ValueError("Offline asset and benchmark snapshots need matching timezone/coverage")
+                    start = max(data.index.min(), benchmark_data.index.min())
+                    end = min(data.index.max(), benchmark_data.index.max())
+                    data = data.loc[(data.index >= start) & (data.index <= end)].copy()
+                    benchmark_data = benchmark_data.loc[benchmark_data.index <= end].copy()
                 print(f"[DATA] {label}: {len(data)} rows")
+
+                calibration_options = {}
+                if mode != "daily" and intraday_calibration_sessions is not None:
+                    calibration_options["min_calibration_sessions"] = intraday_calibration_sessions
 
                 artifact = train_model(
                     data,
                     symbol=symbol,
                     mode=mode,
                     use_multiclass=USE_MULTICLASS,
-                    use_two_stage=USE_TWO_STAGE,
-                    benchmark_df=(intraday_benchmark if mode != "daily" else None),
+                    use_two_stage=(False if mode == "daily" and daily_single_stage else USE_TWO_STAGE),
+                    benchmark_df=benchmark_data,
+                    **calibration_options,
                 )
+                artifact["shadow_training_options"] = {"daily_single_stage": daily_single_stage,
+                    "intraday_calibration_sessions": intraday_calibration_sessions,
+                    "intraday_history_days": intraday_history_days}
+                if offline_data_dir is not None:
+                    artifact["training_data_source"] = {**data.attrs["training_snapshot"],
+                        "used_rows": len(data), "used_first_bar": str(data.index.min()),
+                        "used_last_bar": str(data.index.max())}
+                    artifact["benchmark_data_source"] = benchmark_data.attrs["training_snapshot"]
                 validate_artifact(artifact, symbol, mode)
 
                 active_path = MODEL_DIR / f"{symbol}_{mode}_xgb.pkl"
@@ -471,7 +530,28 @@ def main() -> int:
         ),
     )
     parser.add_argument("--no-email", action="store_true")
+    parser.add_argument("--daily-single-stage", action="store_true",
+                        help="Shadow-only experiment: daily meaningful-up classifier without a movement gate")
+    parser.add_argument("--intraday-calibration-sessions", type=int,
+                        help="Shadow-only minimum complete New York dates reserved for intraday calibration")
+    parser.add_argument("--offline-data-dir", type=Path,
+                        help="Shadow-only directory of explicit SYMBOL_3y_1d / SYMBOL_Nd_15m parquet snapshots")
+    parser.add_argument("--intraday-history-days", type=int, default=60,
+                        help="Shadow offline snapshot duration (default 60); filenames use SYMBOL_Nd_15m.parquet")
     args = parser.parse_args()
+    if args.intraday_history_days < 60:
+        parser.error("--intraday-history-days must be at least 60")
+    if args.intraday_history_days != 60 and (not args.shadow or args.offline_data_dir is None):
+        parser.error("Longer intraday history requires --shadow and --offline-data-dir")
+
+    experiment_requested = (args.daily_single_stage or args.intraday_calibration_sessions is not None
+                            or args.offline_data_dir is not None)
+    if experiment_requested and not args.shadow:
+        parser.error("Training experiments and offline snapshots require --shadow; active artifacts cannot be replaced")
+    if args.intraday_calibration_sessions is not None and args.intraday_calibration_sessions < 1:
+        parser.error("--intraday-calibration-sessions must be positive")
+    if USE_MULTICLASS and (args.daily_single_stage or args.intraday_calibration_sessions is not None):
+        parser.error("Shadow target/calibration experiments require binary models")
     if args.validate_only and (args.shadow or args.paper_experiment):
         parser.error("--validate-only cannot be combined with --shadow or --paper-experiment")
     if args.shadow and args.paper_experiment:
@@ -504,20 +584,31 @@ def main() -> int:
             "successfully trained artifacts in models_paper only."
         )
     print(
-        f"[MONTHLY] Intraday history: {INTRADAY_PERIOD} @ {INTRADAY_INTERVAL} "
+        f"[MONTHLY] Intraday history: {args.intraday_history_days}d @ {INTRADAY_INTERVAL} "
         "(extended hours enabled)"
     )
     print(f"[MONTHLY] Multiclass: {USE_MULTICLASS}")
     print(f"[MONTHLY] Two-stage targets: {USE_TWO_STAGE}")
+    if experiment_requested:
+        print(f"[SHADOW SETTINGS] daily_single_stage={args.daily_single_stage}; "
+              f"intraday_calibration_sessions={args.intraday_calibration_sessions}; "
+              f"offline_data_dir={args.offline_data_dir}")
 
     if args.validate_only:
         summaries, failures = _validate_existing(symbols)
         rejections = []
     else:
+        training_options = {}
+        if experiment_requested:
+            training_options = {"daily_single_stage": args.daily_single_stage,
+                "intraday_calibration_sessions": args.intraday_calibration_sessions,
+                "offline_data_dir": args.offline_data_dir,
+                "intraday_history_days": args.intraday_history_days}
         summaries, rejections, failures = _train_to_stage(
             symbols,
             stage_dir,
             enforce_promotion_gate=not (args.shadow or args.paper_experiment),
+            **training_options,
         )
 
     accepted_count = sum(
@@ -545,6 +636,10 @@ def main() -> int:
         "validate_only": args.validate_only,
         "shadow": args.shadow,
         "paper_experiment": args.paper_experiment,
+        "shadow_training_options": {"daily_single_stage": args.daily_single_stage,
+            "intraday_calibration_sessions": args.intraday_calibration_sessions,
+            "offline_data_dir": str(args.offline_data_dir.resolve()) if args.offline_data_dir is not None else None,
+            "intraday_history_days": args.intraday_history_days},
         "symbols": symbols,
         "modes": list(MODES),
         "expected_models": expected_models,
@@ -606,7 +701,7 @@ def main() -> int:
                 "paper candidates may be active; failed candidates were left unchanged."
             )
         else:
-            print(
+            print("[MONTHLY] SHADOW RUN INCOMPLETE - no active artifacts were replaced." if args.shadow else
                 "[MONTHLY] FAILED - failed artifact promotions were rolled back; "
                 "successful independent promotions remain active."
             )

@@ -1,0 +1,21 @@
+{
+  "tests_passed": 71,
+  "active_models_unchanged": true,
+  "active_model_count": 121,
+  "daily_source_hashes_verified": 40,
+  "daily_rows": 63184,
+  "candidates_share_test_entries_targets_and_endpoints": true,
+  "purged_boundaries_verified": 40,
+  "feature_availability_before_next_open": true,
+  "simulated_tradable_universe": [
+    "NVDA",
+    "AAPL",
+    "SPY",
+    "ABBV",
+    "PLTR"
+  ],
+  "cash_fully_funded": true,
+  "maximum_positions": 2,
+  "frozen_candidates_reproduce_historical_predictions_each": 2425,
+  "future_results_claimed": false
+}

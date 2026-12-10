@@ -1,0 +1,162 @@
+{
+  "accepted_count": 0,
+  "artifacts": {
+    "SPY/daily": {
+      "accuracy": 0.5179856115107914,
+      "benchmark_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "569778fece19c8e6af57d1d666e32b611b1a6dff344cfdbfd718d6877d2e3e5f"
+      },
+      "brier_score": 0.24616483326420147,
+      "calibrated": true,
+      "calibration_samples": 81,
+      "decision_threshold": 0.64,
+      "feature_count": 30,
+      "logloss": 0.6853920005815101,
+      "momentum_threshold": null,
+      "movement_threshold": 0.5,
+      "policy_split": {
+        "calibration_end": "2026-01-20 00:00:00",
+        "calibration_label_end": "2026-01-21 00:00:00",
+        "calibration_samples": 81,
+        "calibration_session_count": null,
+        "calibration_start": "2025-09-24 00:00:00",
+        "development_label_end": "2026-05-20 00:00:00",
+        "direction_calibration_classes": {
+          "0": 23,
+          "1": 37
+        },
+        "fit_end": "2025-09-22 00:00:00",
+        "fit_label_end": "2025-09-23 00:00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": {
+          "0": 21,
+          "1": 60
+        },
+        "policy_end": "2026-05-19 00:00:00",
+        "policy_samples": 82,
+        "policy_start": "2026-01-22 00:00:00",
+        "requested_calibration_sessions": null,
+        "test_samples": 139,
+        "test_start": "2026-05-21 00:00:00",
+        "train_samples": 386,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.48727272727272725,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": 0.00017471567481184555,
+          "bars_in_market": 168,
+          "baseline_brier_score": 0.24923516671820245,
+          "brier_score": 0.2679852118340042,
+          "brier_skill_score": -0.07523033511960797,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.7330295743790097,
+          "max_drawdown": -0.1160280426987762,
+          "net_return": 0.023936751492083408,
+          "profit_factor": 1.0607374973021266,
+          "roc_auc": 0.4877101510959778,
+          "samples": 275,
+          "sharpe": null,
+          "trade_count": 168,
+          "win_rate": 0.49404761904761907
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": null,
+      "shadow_training_options": {
+        "daily_single_stage": false,
+        "intraday_calibration_sessions": null
+      },
+      "status": "rejected",
+      "target_horizon": "next_trading_session",
+      "target_horizon_bars": 1,
+      "target_type": "two_stage",
+      "test_samples": 139,
+      "threshold_eligible": true,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 386,
+      "trained_at": "2026-12-09T22:02:25.822908+00:00",
+      "training_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "569778fece19c8e6af57d1d666e32b611b1a6dff344cfdbfd718d6877d2e3e5f",
+        "used_first_bar": "2023-12-11 00:00:00",
+        "used_last_bar": "2026-12-09 00:00:00",
+        "used_rows": 752
+      },
+      "volatility_threshold": null,
+      "walk_forward_brier": 0.2679852118340042,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 1,
+      "walk_forward_max_drawdown": -0.1160280426987762,
+      "walk_forward_net_return": 0.023936751492083408,
+      "walk_forward_profit_factor": 1.0607374973021266,
+      "walk_forward_trades": 168
+    }
+  },
+  "evaluated_count": 1,
+  "expected_models": 15,
+  "failures": [
+    "NVDA/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 180, 0: 12}, calibration classes={1: 38, 0: 2}; require at least five per calibration class",
+    "NVDA/intraday_mr: ValueError: Too few rows after purging/regime routing",
+    "NVDA/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 10, 1: 9}, calibration classes={0: 12, 1: 1}; require at least five per calibration class",
+    "AAPL/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 36, 0: 4}; require at least five per calibration class",
+    "AAPL/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 13, 0: 8}, calibration classes={0: 7}; require at least five per calibration class",
+    "AAPL/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 8, 1: 6}, calibration classes={0: 6, 1: 1}; require at least five per calibration class",
+    "SPY/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 36, 0: 21}, calibration classes={1: 6, 0: 4}; require at least five per calibration class",
+    "SPY/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={1: 3, 0: 3}, calibration classes={1: 1}; require at least five per calibration class",
+    "ABBV/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 37, 0: 3}; require at least five per calibration class",
+    "ABBV/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 19, 0: 6}, calibration classes={0: 1}; require at least five per calibration class",
+    "ABBV/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 13, 1: 8}, calibration classes={0: 2, 1: 2}; require at least five per calibration class",
+    "PLTR/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 176, 0: 16}, calibration classes={1: 38, 0: 2}; require at least five per calibration class",
+    "PLTR/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 21, 0: 13}, calibration classes={0: 4, 1: 3}; require at least five per calibration class",
+    "PLTR/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 16, 1: 14}, calibration classes={0: 3, 1: 1}; require at least five per calibration class"
+  ],
+  "modes": [
+    "daily",
+    "intraday_mr",
+    "intraday_mom"
+  ],
+  "paper_experiment": false,
+  "promoted": false,
+  "promoted_artifacts": [],
+  "promoted_count": 0,
+  "rejected_count": 1,
+  "rejections": [
+    "SPY/daily: candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate requires execution replay or paper validation tied to this artifact"
+  ],
+  "run_id": "20261210T000218",
+  "shadow": true,
+  "shadow_training_options": {
+    "daily_single_stage": false,
+    "intraday_calibration_sessions": null,
+    "offline_data_dir": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/predictive_model/data_cache"
+  },
+  "status": "failed",
+  "symbols": [
+    "NVDA",
+    "AAPL",
+    "SPY",
+    "ABBV",
+    "PLTR"
+  ],
+  "validate_only": false
+}

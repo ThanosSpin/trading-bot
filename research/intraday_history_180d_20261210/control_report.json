@@ -1,0 +1,3361 @@
+{
+  "accepted_count": 0,
+  "artifacts": {
+    "AAPL/daily": {
+      "accuracy": 0.4748201438848921,
+      "benchmark_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68"
+      },
+      "brier_score": 0.2670065081988278,
+      "calibrated": true,
+      "calibration_samples": 81,
+      "decision_threshold": 0.54,
+      "feature_count": 30,
+      "logloss": 0.7292778031456648,
+      "momentum_threshold": null,
+      "movement_threshold": 0.0,
+      "policy_split": {
+        "calibration_end": "2026-01-20 00:00:00",
+        "calibration_label_end": "2026-01-21 00:00:00",
+        "calibration_samples": 81,
+        "calibration_session_count": null,
+        "calibration_start": "2025-09-24 00:00:00",
+        "calibration_window_session_count": null,
+        "development_label_end": "2026-05-20 00:00:00",
+        "direction_calibration_classes": {
+          "0": 48,
+          "1": 33
+        },
+        "fit_end": "2025-09-22 00:00:00",
+        "fit_label_end": "2025-09-23 00:00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": null,
+        "policy_end": "2026-05-19 00:00:00",
+        "policy_samples": 82,
+        "policy_start": "2026-01-22 00:00:00",
+        "requested_calibration_sessions": null,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "before_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "direction_classes": {
+            "calibration": {
+              "0": 48,
+              "1": 33
+            },
+            "fit": {
+              "0": 193,
+              "1": 193
+            },
+            "policy": {
+              "0": 42,
+              "1": 40
+            }
+          },
+          "movement_classes": {}
+        },
+        "test_samples": 139,
+        "test_start": "2026-05-21 00:00:00",
+        "train_samples": 386,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.4618181818181818,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": 0.0005057408685943109,
+          "bars_in_market": 115,
+          "baseline_brier_score": 0.25057617533755927,
+          "brier_score": 0.2560014069424609,
+          "brier_skill_score": -0.021651027267828304,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.7058692478442591,
+          "max_drawdown": -0.14567805666641087,
+          "net_return": 0.047462571107581786,
+          "profit_factor": 1.1029549018940905,
+          "roc_auc": 0.47313369438249975,
+          "samples": 275,
+          "sharpe": null,
+          "trade_count": 115,
+          "win_rate": 0.4608695652173913
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": null,
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "next_trading_session",
+      "target_horizon_bars": 1,
+      "target_type": "binary",
+      "test_samples": 139,
+      "threshold_eligible": true,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 386,
+      "trained_at": "2026-12-10T18:52:18.917998+00:00",
+      "training_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/AAPL_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "baece5d69bc4109801816d4f70172bca92c34456631e658ae4b7e27e508e8654",
+        "used_first_bar": "2023-12-11 00:00:00",
+        "used_last_bar": "2026-12-09 00:00:00",
+        "used_rows": 752
+      },
+      "volatility_threshold": null,
+      "walk_forward_brier": 0.2560014069424609,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 1,
+      "walk_forward_max_drawdown": -0.14567805666641087,
+      "walk_forward_net_return": 0.047462571107581786,
+      "walk_forward_profit_factor": 1.1029549018940905,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "before_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 21,
+                "1": 19
+              },
+              "fit": {
+                "0": 93,
+                "1": 99
+              },
+              "policy": {
+                "0": 23,
+                "1": 18
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "before_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 26,
+                "1": 24
+              },
+              "fit": {
+                "0": 117,
+                "1": 123
+              },
+              "policy": {
+                "0": 25,
+                "1": 26
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "before_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 33,
+                "1": 27
+              },
+              "fit": {
+                "0": 141,
+                "1": 147
+              },
+              "policy": {
+                "0": 29,
+                "1": 32
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "before_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 37,
+                "1": 33
+              },
+              "fit": {
+                "0": 167,
+                "1": 169
+              },
+              "policy": {
+                "0": 42,
+                "1": 29
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 71
+        }
+      ],
+      "walk_forward_trades": 115
+    },
+    "AAPL/intraday_mom": {
+      "accuracy": 0.6704545454545454,
+      "benchmark_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0"
+      },
+      "brier_score": 0.1890560212375993,
+      "calibrated": true,
+      "calibration_samples": 62,
+      "decision_threshold": 0.64,
+      "feature_count": 30,
+      "logloss": 0.5845555119886008,
+      "momentum_threshold": 0.002589141522899407,
+      "movement_threshold": 0.35,
+      "policy_split": {
+        "calibration_end": "2026-11-18 23:45:00+00:00",
+        "calibration_label_end": "2026-11-19 00:45:00+00:00",
+        "calibration_samples": 62,
+        "calibration_session_count": 5,
+        "calibration_start": "2026-11-12 11:15:00+00:00",
+        "calibration_window_session_count": 5,
+        "development_label_end": "2026-11-27 17:45:00+00:00",
+        "direction_calibration_classes": {
+          "0": 10,
+          "1": 12
+        },
+        "fit_end": "2026-11-11 23:15:00+00:00",
+        "fit_label_end": "2026-11-12 00:15:00+00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": {
+          "0": 40,
+          "1": 22
+        },
+        "policy_end": "2026-11-27 13:15:00+00:00",
+        "policy_samples": 107,
+        "policy_start": "2026-11-19 11:15:00+00:00",
+        "requested_calibration_sessions": 5,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 62,
+            "fit": 321,
+            "policy": 107
+          },
+          "before_routing": {
+            "calibration": 260,
+            "fit": 1155,
+            "policy": 288
+          },
+          "direction_classes": {
+            "calibration": {
+              "0.0": 10,
+              "1.0": 12
+            },
+            "fit": {
+              "0.0": 62,
+              "1.0": 86
+            },
+            "policy": {
+              "0.0": 25,
+              "1.0": 20
+            }
+          },
+          "movement_classes": {
+            "calibration": {
+              "0": 40,
+              "1": 22
+            },
+            "fit": {
+              "0": 173,
+              "1": 148
+            },
+            "policy": {
+              "0": 62,
+              "1": 45
+            }
+          }
+        },
+        "test_samples": 88,
+        "test_start": "2026-11-27 18:15:00+00:00",
+        "train_samples": 321,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.6827586206896552,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": -0.001106251907698918,
+          "bars_in_market": 20,
+          "baseline_brier_score": 0.1918827809436331,
+          "brier_score": 0.21223416254293517,
+          "brier_skill_score": -0.10606153141631003,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.634024974943373,
+          "max_drawdown": -0.021933641135728266,
+          "net_return": -0.021933641135728266,
+          "profit_factor": 0.26526409578099036,
+          "roc_auc": 0.44756625891946994,
+          "samples": 290,
+          "sharpe": null,
+          "trade_count": 20,
+          "win_rate": 0.3
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": "2026-11-11 23:45:00+00:00",
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "60min",
+      "target_horizon_bars": 4,
+      "target_type": "two_stage",
+      "test_samples": 88,
+      "threshold_eligible": true,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 321,
+      "trained_at": "2026-12-10T18:52:30.205264+00:00",
+      "training_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/AAPL_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "d8831dd341ed328deaf8021820a4978dff343f82f15df112c3e09ebe86712d81",
+        "used_first_bar": "2026-10-12 08:00:00+00:00",
+        "used_last_bar": "2026-12-10 00:45:00+00:00",
+        "used_rows": 2676
+      },
+      "volatility_threshold": 0.002031619689881762,
+      "walk_forward_brier": 0.21223416254293517,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 4,
+      "walk_forward_max_drawdown": -0.021933641135728266,
+      "walk_forward_net_return": -0.021933641135728266,
+      "walk_forward_profit_factor": 0.26526409578099036,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 64,
+              "fit": 116,
+              "policy": 76
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 427,
+              "policy": 164
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 6,
+                "1.0": 9
+              },
+              "fit": {
+                "0.0": 25,
+                "1.0": 21
+              },
+              "policy": {
+                "0.0": 18,
+                "1.0": 21
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 49,
+                "1": 15
+              },
+              "fit": {
+                "0": 70,
+                "1": 46
+              },
+              "policy": {
+                "0": 37,
+                "1": 39
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 104,
+              "fit": 168,
+              "policy": 66
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 635,
+              "policy": 168
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 24,
+                "1.0": 33
+              },
+              "fit": {
+                "0.0": 29,
+                "1.0": 27
+              },
+              "policy": {
+                "0.0": 11,
+                "1.0": 28
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 47,
+                "1": 57
+              },
+              "fit": {
+                "0": 112,
+                "1": 56
+              },
+              "policy": {
+                "0": 27,
+                "1": 39
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 102,
+              "fit": 216,
+              "policy": 51
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 791,
+              "policy": 224
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 21,
+                "1.0": 39
+              },
+              "fit": {
+                "0.0": 41,
+                "1.0": 40
+              },
+              "policy": {
+                "0.0": 5,
+                "1.0": 17
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 42,
+                "1": 60
+              },
+              "fit": {
+                "0": 135,
+                "1": 81
+              },
+              "policy": {
+                "0": 29,
+                "1": 22
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 44,
+              "fit": 276,
+              "policy": 68
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 999,
+              "policy": 228
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 5,
+                "1.0": 15
+              },
+              "fit": {
+                "0.0": 57,
+                "1.0": 68
+              },
+              "policy": {
+                "0.0": 11,
+                "1.0": 10
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 24,
+                "1": 20
+              },
+              "fit": {
+                "0": 151,
+                "1": 125
+              },
+              "policy": {
+                "0": 47,
+                "1": 21
+              }
+            }
+          },
+          "test_rows": 212
+        }
+      ],
+      "walk_forward_trades": 20
+    },
+    "AAPL/intraday_mr": {
+      "accuracy": 0.8977272727272727,
+      "benchmark_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0"
+      },
+      "brier_score": 0.09959354261842111,
+      "calibrated": true,
+      "calibration_samples": 98,
+      "decision_threshold": 0.65,
+      "feature_count": 30,
+      "logloss": 0.35894224362806065,
+      "momentum_threshold": 0.002589141522899407,
+      "movement_threshold": 0.65,
+      "policy_split": {
+        "calibration_end": "2026-11-18 22:45:00+00:00",
+        "calibration_label_end": "2026-11-18 23:45:00+00:00",
+        "calibration_samples": 98,
+        "calibration_session_count": 5,
+        "calibration_start": "2026-11-12 10:00:00+00:00",
+        "calibration_window_session_count": 5,
+        "development_label_end": "2026-11-27 17:45:00+00:00",
+        "direction_calibration_classes": {
+          "0": 13,
+          "1": 16
+        },
+        "fit_end": "2026-11-11 23:45:00+00:00",
+        "fit_label_end": "2026-11-12 00:45:00+00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": {
+          "0": 69,
+          "1": 29
+        },
+        "policy_end": "2026-11-27 10:45:00+00:00",
+        "policy_samples": 67,
+        "policy_start": "2026-11-19 10:00:00+00:00",
+        "requested_calibration_sessions": 5,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 98,
+            "fit": 390,
+            "policy": 67
+          },
+          "before_routing": {
+            "calibration": 260,
+            "fit": 1155,
+            "policy": 288
+          },
+          "direction_classes": {
+            "calibration": {
+              "0.0": 13,
+              "1.0": 16
+            },
+            "fit": {
+              "0.0": 51,
+              "1.0": 66
+            },
+            "policy": {
+              "0.0": 17,
+              "1.0": 7
+            }
+          },
+          "movement_classes": {
+            "calibration": {
+              "0": 69,
+              "1": 29
+            },
+            "fit": {
+              "0": 273,
+              "1": 117
+            },
+            "policy": {
+              "0": 43,
+              "1": 24
+            }
+          }
+        },
+        "test_samples": 176,
+        "test_start": "2026-11-27 18:15:00+00:00",
+        "train_samples": 390,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.7807017543859649,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": -0.0005274101898907256,
+          "bars_in_market": 18,
+          "baseline_brier_score": 0.1428022125016734,
+          "brier_score": 0.14163047484654334,
+          "brier_skill_score": 0.008205318633395353,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.45876295248378707,
+          "max_drawdown": -0.021585687743793658,
+          "net_return": -0.009536531778012058,
+          "profit_factor": 0.6501799708581943,
+          "roc_auc": 0.5442952109618777,
+          "samples": 228,
+          "sharpe": null,
+          "trade_count": 18,
+          "win_rate": 0.3333333333333333
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": "2026-11-11 23:45:00+00:00",
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "60min",
+      "target_horizon_bars": 4,
+      "target_type": "two_stage",
+      "test_samples": 176,
+      "threshold_eligible": false,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 390,
+      "trained_at": "2026-12-10T18:52:24.572221+00:00",
+      "training_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/AAPL_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "d8831dd341ed328deaf8021820a4978dff343f82f15df112c3e09ebe86712d81",
+        "used_first_bar": "2026-10-12 08:00:00+00:00",
+        "used_last_bar": "2026-12-10 00:45:00+00:00",
+        "used_rows": 2676
+      },
+      "volatility_threshold": 0.002031619689881762,
+      "walk_forward_brier": 0.14163047484654334,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 4,
+      "walk_forward_max_drawdown": -0.021585687743793658,
+      "walk_forward_net_return": -0.009536531778012058,
+      "walk_forward_profit_factor": 0.6501799708581943,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 96,
+              "fit": 147,
+              "policy": 24
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 427,
+              "policy": 164
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 9,
+                "1.0": 16
+              },
+              "fit": {
+                "0.0": 24,
+                "1.0": 21
+              },
+              "policy": {
+                "0.0": 5,
+                "1.0": 4
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 71,
+                "1": 25
+              },
+              "fit": {
+                "0": 102,
+                "1": 45
+              },
+              "policy": {
+                "0": 15,
+                "1": 9
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 56,
+              "fit": 223,
+              "policy": 38
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 635,
+              "policy": 168
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 6,
+                "1.0": 10
+              },
+              "fit": {
+                "0.0": 34,
+                "1.0": 35
+              },
+              "policy": {
+                "0.0": 6,
+                "1.0": 7
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 40,
+                "1": 16
+              },
+              "fit": {
+                "0": 154,
+                "1": 69
+              },
+              "policy": {
+                "0": 25,
+                "1": 13
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 58,
+              "fit": 271,
+              "policy": 89
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 791,
+              "policy": 224
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 10,
+                "1.0": 11
+              },
+              "fit": {
+                "0.0": 38,
+                "1.0": 43
+              },
+              "policy": {
+                "0.0": 6,
+                "1.0": 13
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 37,
+                "1": 21
+              },
+              "fit": {
+                "0": 190,
+                "1": 81
+              },
+              "policy": {
+                "0": 70,
+                "1": 19
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 116,
+              "fit": 339,
+              "policy": 74
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 999,
+              "policy": 228
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 10,
+                "1.0": 21
+              },
+              "fit": {
+                "0.0": 48,
+                "1.0": 59
+              },
+              "policy": {
+                "0.0": 12,
+                "1.0": 10
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 85,
+                "1": 31
+              },
+              "fit": {
+                "0": 232,
+                "1": 107
+              },
+              "policy": {
+                "0": 52,
+                "1": 22
+              }
+            }
+          },
+          "test_rows": 212
+        }
+      ],
+      "walk_forward_trades": 18
+    },
+    "ABBV/daily": {
+      "accuracy": 0.5035971223021583,
+      "benchmark_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68"
+      },
+      "brier_score": 0.2604661203833943,
+      "calibrated": true,
+      "calibration_samples": 81,
+      "decision_threshold": 0.65,
+      "feature_count": 30,
+      "logloss": 0.7153745559826806,
+      "momentum_threshold": null,
+      "movement_threshold": 0.0,
+      "policy_split": {
+        "calibration_end": "2026-01-20 00:00:00",
+        "calibration_label_end": "2026-01-21 00:00:00",
+        "calibration_samples": 81,
+        "calibration_session_count": null,
+        "calibration_start": "2025-09-24 00:00:00",
+        "calibration_window_session_count": null,
+        "development_label_end": "2026-05-20 00:00:00",
+        "direction_calibration_classes": {
+          "0": 49,
+          "1": 32
+        },
+        "fit_end": "2025-09-22 00:00:00",
+        "fit_label_end": "2025-09-23 00:00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": null,
+        "policy_end": "2026-05-19 00:00:00",
+        "policy_samples": 82,
+        "policy_start": "2026-01-22 00:00:00",
+        "requested_calibration_sessions": null,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "before_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "direction_classes": {
+            "calibration": {
+              "0": 49,
+              "1": 32
+            },
+            "fit": {
+              "0": 203,
+              "1": 183
+            },
+            "policy": {
+              "0": 46,
+              "1": 36
+            }
+          },
+          "movement_classes": {}
+        },
+        "test_samples": 139,
+        "test_start": "2026-05-21 00:00:00",
+        "train_samples": 386,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.5127272727272727,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": 0.0008446423254054448,
+          "bars_in_market": 103,
+          "baseline_brier_score": 0.24857186777067727,
+          "brier_score": 0.250042766199359,
+          "brier_skill_score": -0.005917397016297565,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.6933991674305028,
+          "max_drawdown": -0.14536830482291385,
+          "net_return": 0.07748236385996066,
+          "profit_factor": 1.1648323112405503,
+          "roc_auc": 0.5169066666666667,
+          "samples": 275,
+          "sharpe": null,
+          "trade_count": 103,
+          "win_rate": 0.46601941747572817
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": null,
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "next_trading_session",
+      "target_horizon_bars": 1,
+      "target_type": "binary",
+      "test_samples": 139,
+      "threshold_eligible": false,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 386,
+      "trained_at": "2026-12-10T18:52:52.501506+00:00",
+      "training_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/ABBV_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "7b34e09c7e2e842b4e845d3a15f916772b3e735c7b29fb7bac385395b45eece0",
+        "used_first_bar": "2023-12-11 00:00:00",
+        "used_last_bar": "2026-12-09 00:00:00",
+        "used_rows": 752
+      },
+      "volatility_threshold": null,
+      "walk_forward_brier": 0.250042766199359,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 1,
+      "walk_forward_max_drawdown": -0.14536830482291385,
+      "walk_forward_net_return": 0.07748236385996066,
+      "walk_forward_profit_factor": 1.1648323112405503,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "before_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 20,
+                "1": 20
+              },
+              "fit": {
+                "0": 104,
+                "1": 88
+              },
+              "policy": {
+                "0": 23,
+                "1": 18
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "before_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 27,
+                "1": 23
+              },
+              "fit": {
+                "0": 126,
+                "1": 114
+              },
+              "policy": {
+                "0": 26,
+                "1": 25
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "before_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 33,
+                "1": 27
+              },
+              "fit": {
+                "0": 152,
+                "1": 136
+              },
+              "policy": {
+                "0": 34,
+                "1": 27
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "before_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 37,
+                "1": 33
+              },
+              "fit": {
+                "0": 178,
+                "1": 158
+              },
+              "policy": {
+                "0": 39,
+                "1": 32
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 71
+        }
+      ],
+      "walk_forward_trades": 103
+    },
+    "NVDA/daily": {
+      "accuracy": 0.4892086330935252,
+      "benchmark_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68"
+      },
+      "brier_score": 0.24804974489611314,
+      "calibrated": true,
+      "calibration_samples": 81,
+      "decision_threshold": 0.48,
+      "feature_count": 30,
+      "logloss": 0.6892442008291978,
+      "momentum_threshold": null,
+      "movement_threshold": 0.0,
+      "policy_split": {
+        "calibration_end": "2026-01-20 00:00:00",
+        "calibration_label_end": "2026-01-21 00:00:00",
+        "calibration_samples": 81,
+        "calibration_session_count": null,
+        "calibration_start": "2025-09-24 00:00:00",
+        "calibration_window_session_count": null,
+        "development_label_end": "2026-05-20 00:00:00",
+        "direction_calibration_classes": {
+          "0": 42,
+          "1": 39
+        },
+        "fit_end": "2025-09-22 00:00:00",
+        "fit_label_end": "2025-09-23 00:00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": null,
+        "policy_end": "2026-05-19 00:00:00",
+        "policy_samples": 82,
+        "policy_start": "2026-01-22 00:00:00",
+        "requested_calibration_sessions": null,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "before_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "direction_classes": {
+            "calibration": {
+              "0": 42,
+              "1": 39
+            },
+            "fit": {
+              "0": 185,
+              "1": 201
+            },
+            "policy": {
+              "0": 39,
+              "1": 43
+            }
+          },
+          "movement_classes": {}
+        },
+        "test_samples": 139,
+        "test_start": "2026-05-21 00:00:00",
+        "train_samples": 386,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.44727272727272727,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": 0.0011401467703950224,
+          "bars_in_market": 160,
+          "baseline_brier_score": 0.24902261518243662,
+          "brier_score": 0.25953169050570907,
+          "brier_skill_score": -0.04220128888925756,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.712737322622338,
+          "max_drawdown": -0.19483714449153866,
+          "net_return": 0.1525208360588981,
+          "profit_factor": 1.1419053283250655,
+          "roc_auc": 0.4698897370653096,
+          "samples": 275,
+          "sharpe": null,
+          "trade_count": 160,
+          "win_rate": 0.475
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": null,
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "next_trading_session",
+      "target_horizon_bars": 1,
+      "target_type": "binary",
+      "test_samples": 139,
+      "threshold_eligible": true,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 386,
+      "trained_at": "2026-12-10T18:52:05.514201+00:00",
+      "training_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/NVDA_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "b69ed1b31ff37cbac8f63098e7410d0e31c69e00d5374f5280a6184da6bd0ba2",
+        "used_first_bar": "2023-12-11 00:00:00",
+        "used_last_bar": "2026-12-09 00:00:00",
+        "used_rows": 752
+      },
+      "volatility_threshold": null,
+      "walk_forward_brier": 0.25953169050570907,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 1,
+      "walk_forward_max_drawdown": -0.19483714449153866,
+      "walk_forward_net_return": 0.1525208360588981,
+      "walk_forward_profit_factor": 1.1419053283250655,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "before_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 21,
+                "1": 19
+              },
+              "fit": {
+                "0": 92,
+                "1": 100
+              },
+              "policy": {
+                "0": 22,
+                "1": 19
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "before_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 25,
+                "1": 25
+              },
+              "fit": {
+                "0": 117,
+                "1": 123
+              },
+              "policy": {
+                "0": 20,
+                "1": 31
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "before_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 24,
+                "1": 36
+              },
+              "fit": {
+                "0": 141,
+                "1": 147
+              },
+              "policy": {
+                "0": 28,
+                "1": 33
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "before_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 35,
+                "1": 35
+              },
+              "fit": {
+                "0": 160,
+                "1": 176
+              },
+              "policy": {
+                "0": 39,
+                "1": 32
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 71
+        }
+      ],
+      "walk_forward_trades": 160
+    },
+    "NVDA/intraday_mom": {
+      "accuracy": 0.37037037037037035,
+      "benchmark_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0"
+      },
+      "brier_score": 0.21478728833883437,
+      "calibrated": true,
+      "calibration_samples": 142,
+      "decision_threshold": 0.4,
+      "feature_count": 30,
+      "logloss": 0.6215546913246657,
+      "momentum_threshold": 0.004671979094716748,
+      "movement_threshold": 0.65,
+      "policy_split": {
+        "calibration_end": "2026-11-18 23:45:00+00:00",
+        "calibration_label_end": "2026-11-19 00:45:00+00:00",
+        "calibration_samples": 142,
+        "calibration_session_count": 5,
+        "calibration_start": "2026-11-12 10:00:00+00:00",
+        "calibration_window_session_count": 5,
+        "development_label_end": "2026-11-27 17:45:00+00:00",
+        "direction_calibration_classes": {
+          "0": 61,
+          "1": 45
+        },
+        "fit_end": "2026-11-11 23:45:00+00:00",
+        "fit_label_end": "2026-11-12 00:45:00+00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": {
+          "0": 36,
+          "1": 106
+        },
+        "policy_end": "2026-11-27 13:15:00+00:00",
+        "policy_samples": 164,
+        "policy_start": "2026-11-19 10:00:00+00:00",
+        "requested_calibration_sessions": 5,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 142,
+            "fit": 325,
+            "policy": 164
+          },
+          "before_routing": {
+            "calibration": 260,
+            "fit": 1155,
+            "policy": 288
+          },
+          "direction_classes": {
+            "calibration": {
+              "0.0": 61,
+              "1.0": 45
+            },
+            "fit": {
+              "0.0": 141,
+              "1.0": 89
+            },
+            "policy": {
+              "0.0": 74,
+              "1.0": 52
+            }
+          },
+          "movement_classes": {
+            "calibration": {
+              "0": 36,
+              "1": 106
+            },
+            "fit": {
+              "0": 95,
+              "1": 230
+            },
+            "policy": {
+              "0": 38,
+              "1": 126
+            }
+          }
+        },
+        "test_samples": 216,
+        "test_start": "2026-11-27 18:15:00+00:00",
+        "train_samples": 325,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.6795918367346939,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": 0.0030425575774830635,
+          "bars_in_market": 2,
+          "baseline_brier_score": 0.23112865460436444,
+          "brier_score": 0.23204336037814152,
+          "brier_skill_score": -0.0039575611052764526,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.6703055798837737,
+          "max_drawdown": 0.0,
+          "net_return": 0.006092696183504831,
+          "profit_factor": 10.0,
+          "roc_auc": 0.4816926029375439,
+          "samples": 490,
+          "sharpe": null,
+          "trade_count": 2,
+          "win_rate": 1.0
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact",
+          "extended-hours after_hours OOF Brier score exceeds 0.27"
+        ]
+      },
+      "regime_fit_end": "2026-11-11 23:45:00+00:00",
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "60min",
+      "target_horizon_bars": 4,
+      "target_type": "two_stage",
+      "test_samples": 216,
+      "threshold_eligible": true,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 325,
+      "trained_at": "2026-12-10T18:52:13.601493+00:00",
+      "training_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/NVDA_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "1e1424a039c8bf2698711206cc80e32b9a1fa828df09e78db37bf750741262f1",
+        "used_first_bar": "2026-10-12 08:00:00+00:00",
+        "used_last_bar": "2026-12-10 00:45:00+00:00",
+        "used_rows": 2676
+      },
+      "volatility_threshold": 0.0033738156937889708,
+      "walk_forward_brier": 0.23204336037814152,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 4,
+      "walk_forward_max_drawdown": 0.0,
+      "walk_forward_net_return": 0.006092696183504831,
+      "walk_forward_profit_factor": 10.0,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 46,
+              "fit": 124,
+              "policy": 51
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 427,
+              "policy": 164
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 8,
+                "1.0": 12
+              },
+              "fit": {
+                "0.0": 48,
+                "1.0": 23
+              },
+              "policy": {
+                "0.0": 25,
+                "1.0": 11
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 26,
+                "1": 20
+              },
+              "fit": {
+                "0": 53,
+                "1": 71
+              },
+              "policy": {
+                "0": 15,
+                "1": 36
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 78,
+              "fit": 185,
+              "policy": 98
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 635,
+              "policy": 168
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 39,
+                "1.0": 13
+              },
+              "fit": {
+                "0.0": 60,
+                "1.0": 39
+              },
+              "policy": {
+                "0.0": 44,
+                "1.0": 38
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 26,
+                "1": 52
+              },
+              "fit": {
+                "0": 86,
+                "1": 99
+              },
+              "policy": {
+                "0": 16,
+                "1": 82
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 131,
+              "fit": 231,
+              "policy": 136
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 791,
+              "policy": 224
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 60,
+                "1.0": 42
+              },
+              "fit": {
+                "0.0": 82,
+                "1.0": 48
+              },
+              "policy": {
+                "0.0": 73,
+                "1.0": 43
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 29,
+                "1": 102
+              },
+              "fit": {
+                "0": 101,
+                "1": 130
+              },
+              "policy": {
+                "0": 20,
+                "1": 116
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 156,
+              "fit": 279,
+              "policy": 132
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 999,
+              "policy": 228
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 81,
+                "1.0": 52
+              },
+              "fit": {
+                "0.0": 108,
+                "1.0": 69
+              },
+              "policy": {
+                "0.0": 63,
+                "1.0": 33
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 23,
+                "1": 133
+              },
+              "fit": {
+                "0": 102,
+                "1": 177
+              },
+              "policy": {
+                "0": 36,
+                "1": 96
+              }
+            }
+          },
+          "test_rows": 212
+        }
+      ],
+      "walk_forward_trades": 2
+    },
+    "PLTR/daily": {
+      "accuracy": 0.5179856115107914,
+      "benchmark_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68"
+      },
+      "brier_score": 0.24816779830968824,
+      "calibrated": true,
+      "calibration_samples": 81,
+      "decision_threshold": 0.49,
+      "feature_count": 30,
+      "logloss": 0.6894790192534687,
+      "momentum_threshold": null,
+      "movement_threshold": 0.0,
+      "policy_split": {
+        "calibration_end": "2026-01-20 00:00:00",
+        "calibration_label_end": "2026-01-21 00:00:00",
+        "calibration_samples": 81,
+        "calibration_session_count": null,
+        "calibration_start": "2025-09-24 00:00:00",
+        "calibration_window_session_count": null,
+        "development_label_end": "2026-05-20 00:00:00",
+        "direction_calibration_classes": {
+          "0": 42,
+          "1": 39
+        },
+        "fit_end": "2025-09-22 00:00:00",
+        "fit_label_end": "2025-09-23 00:00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": null,
+        "policy_end": "2026-05-19 00:00:00",
+        "policy_samples": 82,
+        "policy_start": "2026-01-22 00:00:00",
+        "requested_calibration_sessions": null,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "before_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "direction_classes": {
+            "calibration": {
+              "0": 42,
+              "1": 39
+            },
+            "fit": {
+              "0": 187,
+              "1": 199
+            },
+            "policy": {
+              "0": 42,
+              "1": 40
+            }
+          },
+          "movement_classes": {}
+        },
+        "test_samples": 139,
+        "test_start": "2026-05-21 00:00:00",
+        "train_samples": 386,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.43272727272727274,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": -0.005172160542489047,
+          "bars_in_market": 94,
+          "baseline_brier_score": 0.25043666315221375,
+          "brier_score": 0.25072144163606347,
+          "brier_skill_score": -0.0011371277682159509,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.6945980570770661,
+          "max_drawdown": -0.48537829122505527,
+          "net_return": -0.41986681078828636,
+          "profit_factor": 0.6695350197812023,
+          "roc_auc": 0.5013756613756615,
+          "samples": 275,
+          "sharpe": null,
+          "trade_count": 94,
+          "win_rate": 0.43617021276595747
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate walk-forward drawdown exceeds 20%",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": null,
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "next_trading_session",
+      "target_horizon_bars": 1,
+      "target_type": "binary",
+      "test_samples": 139,
+      "threshold_eligible": true,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 386,
+      "trained_at": "2026-12-10T18:52:58.957146+00:00",
+      "training_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/PLTR_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "c50bbe47dd99a0b2e939801a46d00c90194a59fba1603465ae8851c46743029f",
+        "used_first_bar": "2023-12-11 00:00:00",
+        "used_last_bar": "2026-12-09 00:00:00",
+        "used_rows": 752
+      },
+      "volatility_threshold": null,
+      "walk_forward_brier": 0.25072144163606347,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 1,
+      "walk_forward_max_drawdown": -0.48537829122505527,
+      "walk_forward_net_return": -0.41986681078828636,
+      "walk_forward_profit_factor": 0.6695350197812023,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "before_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 20,
+                "1": 20
+              },
+              "fit": {
+                "0": 95,
+                "1": 97
+              },
+              "policy": {
+                "0": 22,
+                "1": 19
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "before_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 22,
+                "1": 28
+              },
+              "fit": {
+                "0": 119,
+                "1": 121
+              },
+              "policy": {
+                "0": 22,
+                "1": 29
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "before_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 27,
+                "1": 33
+              },
+              "fit": {
+                "0": 140,
+                "1": 148
+              },
+              "policy": {
+                "0": 28,
+                "1": 33
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "before_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 36,
+                "1": 34
+              },
+              "fit": {
+                "0": 160,
+                "1": 176
+              },
+              "policy": {
+                "0": 40,
+                "1": 31
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 71
+        }
+      ],
+      "walk_forward_trades": 94
+    },
+    "PLTR/intraday_mom": {
+      "accuracy": 0.5166666666666667,
+      "benchmark_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0"
+      },
+      "brier_score": 0.24065254314905837,
+      "calibrated": true,
+      "calibration_samples": 84,
+      "decision_threshold": 0.65,
+      "feature_count": 30,
+      "logloss": 0.6743477663178294,
+      "momentum_threshold": 0.005037951032213106,
+      "movement_threshold": 0.65,
+      "policy_split": {
+        "calibration_end": "2026-11-18 23:45:00+00:00",
+        "calibration_label_end": "2026-11-19 00:45:00+00:00",
+        "calibration_samples": 84,
+        "calibration_session_count": 5,
+        "calibration_start": "2026-11-12 10:00:00+00:00",
+        "calibration_window_session_count": 5,
+        "development_label_end": "2026-11-27 14:15:00+00:00",
+        "direction_calibration_classes": {
+          "0": 18,
+          "1": 39
+        },
+        "fit_end": "2026-11-11 23:45:00+00:00",
+        "fit_label_end": "2026-11-12 00:45:00+00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": {
+          "0": 27,
+          "1": 57
+        },
+        "policy_end": "2026-11-27 13:15:00+00:00",
+        "policy_samples": 129,
+        "policy_start": "2026-11-19 10:15:00+00:00",
+        "requested_calibration_sessions": 5,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 84,
+            "fit": 321,
+            "policy": 129
+          },
+          "before_routing": {
+            "calibration": 257,
+            "fit": 1150,
+            "policy": 278
+          },
+          "direction_classes": {
+            "calibration": {
+              "0.0": 18,
+              "1.0": 39
+            },
+            "fit": {
+              "0.0": 119,
+              "1.0": 87
+            },
+            "policy": {
+              "0.0": 56,
+              "1.0": 42
+            }
+          },
+          "movement_classes": {
+            "calibration": {
+              "0": 27,
+              "1": 57
+            },
+            "fit": {
+              "0": 115,
+              "1": 206
+            },
+            "policy": {
+              "0": 31,
+              "1": 98
+            }
+          }
+        },
+        "test_samples": 120,
+        "test_start": "2026-11-27 15:15:00+00:00",
+        "train_samples": 321,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.5822784810126582,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": -0.003109800714010453,
+          "bars_in_market": 26,
+          "baseline_brier_score": 0.2237208353071076,
+          "brier_score": 0.22467866446653562,
+          "brier_skill_score": -0.004281358766219379,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.6449148642762805,
+          "max_drawdown": -0.08105470073988397,
+          "net_return": -0.07804958012218621,
+          "profit_factor": 0.196348429074172,
+          "roc_auc": 0.4854546527408981,
+          "samples": 395,
+          "sharpe": null,
+          "trade_count": 26,
+          "win_rate": 0.15384615384615385
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact",
+          "extended-hours after_hours OOF Brier score exceeds 0.27"
+        ]
+      },
+      "regime_fit_end": "2026-11-11 23:45:00+00:00",
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "60min",
+      "target_horizon_bars": 4,
+      "target_type": "two_stage",
+      "test_samples": 120,
+      "threshold_eligible": false,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 321,
+      "trained_at": "2026-12-10T18:53:07.618385+00:00",
+      "training_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/PLTR_60d_15m.parquet",
+        "rows": 2671,
+        "sha256": "65766dcea66c07f3830f94ee999c6a4f650aa044f277fb664fae10546014ab61",
+        "used_first_bar": "2026-10-12 08:00:00+00:00",
+        "used_last_bar": "2026-12-10 00:45:00+00:00",
+        "used_rows": 2671
+      },
+      "volatility_threshold": 0.004121634317538853,
+      "walk_forward_brier": 0.22467866446653562,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 4,
+      "walk_forward_max_drawdown": -0.08105470073988397,
+      "walk_forward_net_return": -0.07804958012218621,
+      "walk_forward_profit_factor": 0.196348429074172,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 71,
+              "fit": 125,
+              "policy": 67
+            },
+            "before_routing": {
+              "calibration": 255,
+              "fit": 427,
+              "policy": 160
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 18,
+                "1.0": 19
+              },
+              "fit": {
+                "0.0": 53,
+                "1.0": 25
+              },
+              "policy": {
+                "0.0": 25,
+                "1.0": 23
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 34,
+                "1": 37
+              },
+              "fit": {
+                "0": 47,
+                "1": 78
+              },
+              "policy": {
+                "0": 19,
+                "1": 48
+              }
+            }
+          },
+          "test_rows": 209
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 120,
+              "fit": 181,
+              "policy": 76
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 630,
+              "policy": 161
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 47,
+                "1.0": 40
+              },
+              "fit": {
+                "0.0": 66,
+                "1.0": 35
+              },
+              "policy": {
+                "0.0": 31,
+                "1.0": 17
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 33,
+                "1": 87
+              },
+              "fit": {
+                "0": 80,
+                "1": 101
+              },
+              "policy": {
+                "0": 28,
+                "1": 48
+              }
+            }
+          },
+          "test_rows": 209
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 131,
+              "fit": 227,
+              "policy": 73
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 786,
+              "policy": 214
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 54,
+                "1.0": 36
+              },
+              "fit": {
+                "0.0": 81,
+                "1.0": 55
+              },
+              "policy": {
+                "0.0": 13,
+                "1.0": 22
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 41,
+                "1": 90
+              },
+              "fit": {
+                "0": 91,
+                "1": 136
+              },
+              "policy": {
+                "0": 38,
+                "1": 35
+              }
+            }
+          },
+          "test_rows": 209
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 74,
+              "fit": 264,
+              "policy": 113
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 942,
+              "policy": 267
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 20,
+                "1.0": 24
+              },
+              "fit": {
+                "0.0": 105,
+                "1.0": 67
+              },
+              "policy": {
+                "0.0": 43,
+                "1.0": 40
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 30,
+                "1": 44
+              },
+              "fit": {
+                "0": 92,
+                "1": 172
+              },
+              "policy": {
+                "0": 30,
+                "1": 83
+              }
+            }
+          },
+          "test_rows": 212
+        }
+      ],
+      "walk_forward_trades": 26
+    },
+    "SPY/daily": {
+      "accuracy": 0.5827338129496403,
+      "benchmark_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68"
+      },
+      "brier_score": 0.24507721566424373,
+      "calibrated": true,
+      "calibration_samples": 81,
+      "decision_threshold": 0.65,
+      "feature_count": 30,
+      "logloss": 0.6832845449870483,
+      "momentum_threshold": null,
+      "movement_threshold": 0.0,
+      "policy_split": {
+        "calibration_end": "2026-01-20 00:00:00",
+        "calibration_label_end": "2026-01-21 00:00:00",
+        "calibration_samples": 81,
+        "calibration_session_count": null,
+        "calibration_start": "2025-09-24 00:00:00",
+        "calibration_window_session_count": null,
+        "development_label_end": "2026-05-20 00:00:00",
+        "direction_calibration_classes": {
+          "0": 44,
+          "1": 37
+        },
+        "fit_end": "2025-09-22 00:00:00",
+        "fit_label_end": "2025-09-23 00:00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": null,
+        "policy_end": "2026-05-19 00:00:00",
+        "policy_samples": 82,
+        "policy_start": "2026-01-22 00:00:00",
+        "requested_calibration_sessions": null,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "before_routing": {
+            "calibration": 81,
+            "fit": 386,
+            "policy": 82
+          },
+          "direction_classes": {
+            "calibration": {
+              "0": 44,
+              "1": 37
+            },
+            "fit": {
+              "0": 214,
+              "1": 172
+            },
+            "policy": {
+              "0": 46,
+              "1": 36
+            }
+          },
+          "movement_classes": {}
+        },
+        "test_samples": 139,
+        "test_start": "2026-05-21 00:00:00",
+        "train_samples": 386,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.509090909090909,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": -0.00020229637733170473,
+          "bars_in_market": 124,
+          "baseline_brier_score": 0.24923516671820245,
+          "brier_score": 0.26740936389643377,
+          "brier_skill_score": -0.07291987490184315,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.7346423058646308,
+          "max_drawdown": -0.06651264986997418,
+          "net_return": -0.027976370691182417,
+          "profit_factor": 0.928541745359617,
+          "roc_auc": 0.5051606724835072,
+          "samples": 275,
+          "sharpe": null,
+          "trade_count": 124,
+          "win_rate": 0.5080645161290323
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": null,
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "next_trading_session",
+      "target_horizon_bars": 1,
+      "target_type": "binary",
+      "test_samples": 139,
+      "threshold_eligible": false,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 386,
+      "trained_at": "2026-12-10T18:52:35.369489+00:00",
+      "training_data_source": {
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_3y_1d.parquet",
+        "rows": 752,
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68",
+        "used_first_bar": "2023-12-11 00:00:00",
+        "used_last_bar": "2026-12-09 00:00:00",
+        "used_rows": 752
+      },
+      "volatility_threshold": null,
+      "walk_forward_brier": 0.26740936389643377,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 1,
+      "walk_forward_max_drawdown": -0.06651264986997418,
+      "walk_forward_net_return": -0.027976370691182417,
+      "walk_forward_profit_factor": 0.928541745359617,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "before_routing": {
+              "calibration": 40,
+              "fit": 192,
+              "policy": 41
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 23,
+                "1": 17
+              },
+              "fit": {
+                "0": 108,
+                "1": 84
+              },
+              "policy": {
+                "0": 24,
+                "1": 17
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "before_routing": {
+              "calibration": 50,
+              "fit": 240,
+              "policy": 51
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 27,
+                "1": 23
+              },
+              "fit": {
+                "0": 136,
+                "1": 104
+              },
+              "policy": {
+                "0": 27,
+                "1": 24
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "before_routing": {
+              "calibration": 60,
+              "fit": 288,
+              "policy": 61
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 33,
+                "1": 27
+              },
+              "fit": {
+                "0": 162,
+                "1": 126
+              },
+              "policy": {
+                "0": 28,
+                "1": 33
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 68
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "before_routing": {
+              "calibration": 70,
+              "fit": 336,
+              "policy": 71
+            },
+            "direction_classes": {
+              "calibration": {
+                "0": 37,
+                "1": 33
+              },
+              "fit": {
+                "0": 187,
+                "1": 149
+              },
+              "policy": {
+                "0": 41,
+                "1": 30
+              }
+            },
+            "movement_classes": {}
+          },
+          "test_rows": 71
+        }
+      ],
+      "walk_forward_trades": 124
+    },
+    "SPY/intraday_mom": {
+      "accuracy": 0.8971428571428571,
+      "benchmark_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0"
+      },
+      "brier_score": 0.09360917840997864,
+      "calibrated": true,
+      "calibration_samples": 118,
+      "decision_threshold": 0.65,
+      "feature_count": 30,
+      "logloss": 0.3373627957185813,
+      "momentum_threshold": 0.001844870156042111,
+      "movement_threshold": 0.65,
+      "policy_split": {
+        "calibration_end": "2026-11-18 23:45:00+00:00",
+        "calibration_label_end": "2026-11-19 00:45:00+00:00",
+        "calibration_samples": 118,
+        "calibration_session_count": 5,
+        "calibration_start": "2026-11-12 12:00:00+00:00",
+        "calibration_window_session_count": 5,
+        "development_label_end": "2026-11-27 17:45:00+00:00",
+        "direction_calibration_classes": {
+          "0": 23,
+          "1": 14
+        },
+        "fit_end": "2026-11-11 23:45:00+00:00",
+        "fit_label_end": "2026-11-12 00:45:00+00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": {
+          "0": 81,
+          "1": 37
+        },
+        "policy_end": "2026-11-27 13:15:00+00:00",
+        "policy_samples": 148,
+        "policy_start": "2026-11-19 10:00:00+00:00",
+        "requested_calibration_sessions": 5,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 118,
+            "fit": 324,
+            "policy": 148
+          },
+          "before_routing": {
+            "calibration": 260,
+            "fit": 1155,
+            "policy": 288
+          },
+          "direction_classes": {
+            "calibration": {
+              "0.0": 23,
+              "1.0": 14
+            },
+            "fit": {
+              "0.0": 34,
+              "1.0": 29
+            },
+            "policy": {
+              "0.0": 46,
+              "1.0": 21
+            }
+          },
+          "movement_classes": {
+            "calibration": {
+              "0": 81,
+              "1": 37
+            },
+            "fit": {
+              "0": 261,
+              "1": 63
+            },
+            "policy": {
+              "0": 81,
+              "1": 67
+            }
+          }
+        },
+        "test_samples": 175,
+        "test_start": "2026-11-27 18:15:00+00:00",
+        "train_samples": 324,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.8762135922330098,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": 0.0,
+          "bars_in_market": 0,
+          "baseline_brier_score": 0.11330588062378077,
+          "brier_score": 0.11265287008453112,
+          "brier_skill_score": 0.005763253731003615,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.3918640298663536,
+          "max_drawdown": 0.0,
+          "net_return": 0.0,
+          "profit_factor": 0.0,
+          "roc_auc": 0.4793873227961544,
+          "samples": 412,
+          "sharpe": null,
+          "trade_count": 0,
+          "win_rate": 0.0
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": "2026-11-11 23:45:00+00:00",
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "60min",
+      "target_horizon_bars": 4,
+      "target_type": "two_stage",
+      "test_samples": 175,
+      "threshold_eligible": false,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 324,
+      "trained_at": "2026-12-10T18:52:47.313102+00:00",
+      "training_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0",
+        "used_first_bar": "2026-10-12 08:00:00+00:00",
+        "used_last_bar": "2026-12-10 00:45:00+00:00",
+        "used_rows": 2676
+      },
+      "volatility_threshold": 0.0011932057674657968,
+      "walk_forward_brier": 0.11265287008453112,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 4,
+      "walk_forward_max_drawdown": 0.0,
+      "walk_forward_net_return": 0.0,
+      "walk_forward_profit_factor": 0.0,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 74,
+              "fit": 117,
+              "policy": 63
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 427,
+              "policy": 164
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 5,
+                "1.0": 5
+              },
+              "fit": {
+                "0.0": 8,
+                "1.0": 2
+              },
+              "policy": {
+                "0.0": 16,
+                "1.0": 7
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 64,
+                "1": 10
+              },
+              "fit": {
+                "0": 107,
+                "1": 10
+              },
+              "policy": {
+                "0": 40,
+                "1": 23
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 98,
+              "fit": 170,
+              "policy": 73
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 635,
+              "policy": 168
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 22,
+                "1.0": 10
+              },
+              "fit": {
+                "0.0": 11,
+                "1.0": 8
+              },
+              "policy": {
+                "0.0": 6,
+                "1.0": 9
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 66,
+                "1": 32
+              },
+              "fit": {
+                "0": 151,
+                "1": 19
+              },
+              "policy": {
+                "0": 58,
+                "1": 15
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 107,
+              "fit": 214,
+              "policy": 92
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 791,
+              "policy": 224
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 14,
+                "1.0": 16
+              },
+              "fit": {
+                "0.0": 20,
+                "1.0": 11
+              },
+              "policy": {
+                "0.0": 16,
+                "1.0": 7
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 77,
+                "1": 30
+              },
+              "fit": {
+                "0": 183,
+                "1": 31
+              },
+              "policy": {
+                "0": 69,
+                "1": 23
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 84,
+              "fit": 276,
+              "policy": 116
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 999,
+              "policy": 228
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 13,
+                "1.0": 8
+              },
+              "fit": {
+                "0.0": 30,
+                "1.0": 24
+              },
+              "policy": {
+                "0.0": 27,
+                "1.0": 13
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 63,
+                "1": 21
+              },
+              "fit": {
+                "0": 222,
+                "1": 54
+              },
+              "policy": {
+                "0": 76,
+                "1": 40
+              }
+            }
+          },
+          "test_rows": 212
+        }
+      ],
+      "walk_forward_trades": 0
+    },
+    "SPY/intraday_mr": {
+      "accuracy": 0.5168539325842697,
+      "benchmark_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0"
+      },
+      "brier_score": 0.24977580186774564,
+      "calibrated": true,
+      "calibration_samples": 42,
+      "decision_threshold": 0.64,
+      "feature_count": 30,
+      "logloss": 0.6926372745531914,
+      "momentum_threshold": 0.001844870156042111,
+      "movement_threshold": 0.65,
+      "policy_split": {
+        "calibration_end": "2026-11-18 22:45:00+00:00",
+        "calibration_label_end": "2026-11-18 23:45:00+00:00",
+        "calibration_samples": 42,
+        "calibration_session_count": 5,
+        "calibration_start": "2026-11-12 10:00:00+00:00",
+        "calibration_window_session_count": 5,
+        "development_label_end": "2026-11-27 17:45:00+00:00",
+        "direction_calibration_classes": {
+          "0": 12,
+          "1": 17
+        },
+        "fit_end": "2026-11-11 19:00:00+00:00",
+        "fit_label_end": "2026-11-11 20:00:00+00:00",
+        "label_end_purged": true,
+        "movement_calibration_classes": {
+          "0": 13,
+          "1": 29
+        },
+        "policy_end": "2026-11-27 12:30:00+00:00",
+        "policy_samples": 26,
+        "policy_start": "2026-11-19 11:45:00+00:00",
+        "requested_calibration_sessions": 5,
+        "sample_diagnostics": {
+          "after_routing": {
+            "calibration": 42,
+            "fit": 387,
+            "policy": 26
+          },
+          "before_routing": {
+            "calibration": 260,
+            "fit": 1155,
+            "policy": 288
+          },
+          "direction_classes": {
+            "calibration": {
+              "0.0": 12,
+              "1.0": 17
+            },
+            "fit": {
+              "0.0": 142,
+              "1.0": 100
+            },
+            "policy": {
+              "0.0": 16,
+              "1.0": 6
+            }
+          },
+          "movement_classes": {
+            "calibration": {
+              "0": 13,
+              "1": 29
+            },
+            "fit": {
+              "0": 145,
+              "1": 242
+            },
+            "policy": {
+              "0": 4,
+              "1": 22
+            }
+          }
+        },
+        "test_samples": 89,
+        "test_start": "2026-11-27 18:15:00+00:00",
+        "train_samples": 387,
+        "windows_overlap": false
+      },
+      "promotion": {
+        "accepted": false,
+        "candidate": {
+          "accuracy": 0.6415094339622641,
+          "annualization": "not_estimated_for_irregular_trades",
+          "average_net_trade_return": -0.0025320044605476313,
+          "bars_in_market": 2,
+          "baseline_brier_score": 0.2242666522382589,
+          "brier_score": 0.2211380263399022,
+          "brier_skill_score": 0.01395047309589692,
+          "cost_bps": 10.0,
+          "half_probability_brier_score": 0.25,
+          "logloss": 0.6343340752000748,
+          "max_drawdown": -0.005058296792860517,
+          "net_return": -0.005058296792860517,
+          "profit_factor": 0.0,
+          "roc_auc": 0.6064757160647571,
+          "samples": 106,
+          "sharpe": null,
+          "trade_count": 2,
+          "win_rate": 0.0
+        },
+        "champion": null,
+        "kind": "absolute_gate",
+        "overlap_samples": 0,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate independent holdout net return is not positive",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ]
+      },
+      "regime_fit_end": "2026-11-11 23:45:00+00:00",
+      "shadow_training_options": {
+        "daily_single_stage": true,
+        "intraday_calibration_sessions": 5,
+        "intraday_history_days": 60
+      },
+      "status": "rejected",
+      "target_horizon": "60min",
+      "target_horizon_bars": 4,
+      "target_type": "two_stage",
+      "test_samples": 89,
+      "threshold_eligible": false,
+      "threshold_metric": "cost_aware_independent_policy_window",
+      "train_samples": 387,
+      "trained_at": "2026-12-10T18:52:41.940093+00:00",
+      "training_data_source": {
+        "first_bar": "2026-10-12 08:00:00+00:00",
+        "last_bar": "2026-12-10 00:45:00+00:00",
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+        "rows": 2676,
+        "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0",
+        "used_first_bar": "2026-10-12 08:00:00+00:00",
+        "used_last_bar": "2026-12-10 00:45:00+00:00",
+        "used_rows": 2676
+      },
+      "volatility_threshold": 0.0011932057674657968,
+      "walk_forward_brier": 0.2211380263399022,
+      "walk_forward_cost_bps": 10.0,
+      "walk_forward_folds": 4,
+      "walk_forward_gap_bars": 4,
+      "walk_forward_max_drawdown": -0.005058296792860517,
+      "walk_forward_net_return": -0.005058296792860517,
+      "walk_forward_profit_factor": 0.0,
+      "walk_forward_sample_counts": [
+        {
+          "fold": 1,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 86,
+              "fit": 146,
+              "policy": 37
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 427,
+              "policy": 164
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 26,
+                "1.0": 17
+              },
+              "fit": {
+                "0.0": 54,
+                "1.0": 37
+              },
+              "policy": {
+                "0.0": 18,
+                "1.0": 12
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 43,
+                "1": 43
+              },
+              "fit": {
+                "0": 55,
+                "1": 91
+              },
+              "policy": {
+                "0": 7,
+                "1": 30
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 2,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 62,
+              "fit": 221,
+              "policy": 31
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 635,
+              "policy": 168
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 31,
+                "1.0": 17
+              },
+              "fit": {
+                "0.0": 75,
+                "1.0": 49
+              },
+              "policy": {
+                "0.0": 10,
+                "1.0": 6
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 14,
+                "1": 48
+              },
+              "fit": {
+                "0": 97,
+                "1": 124
+              },
+              "policy": {
+                "0": 15,
+                "1": 16
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 3,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 53,
+              "fit": 273,
+              "policy": 48
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 791,
+              "policy": 224
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 25,
+                "1.0": 11
+              },
+              "fit": {
+                "0.0": 99,
+                "1.0": 63
+              },
+              "policy": {
+                "0.0": 11,
+                "1.0": 21
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 17,
+                "1": 36
+              },
+              "fit": {
+                "0": 111,
+                "1": 162
+              },
+              "policy": {
+                "0": 16,
+                "1": 32
+              }
+            }
+          },
+          "test_rows": 212
+        },
+        {
+          "fold": 4,
+          "sample_diagnostics": {
+            "after_routing": {
+              "calibration": 76,
+              "fit": 339,
+              "policy": 26
+            },
+            "before_routing": {
+              "calibration": 260,
+              "fit": 999,
+              "policy": 228
+            },
+            "direction_classes": {
+              "calibration": {
+                "0.0": 16,
+                "1.0": 34
+              },
+              "fit": {
+                "0.0": 131,
+                "1.0": 78
+              },
+              "policy": {
+                "0.0": 13,
+                "1.0": 7
+              }
+            },
+            "movement_classes": {
+              "calibration": {
+                "0": 26,
+                "1": 50
+              },
+              "fit": {
+                "0": 130,
+                "1": 209
+              },
+              "policy": {
+                "0": 6,
+                "1": 20
+              }
+            }
+          },
+          "test_rows": 212
+        }
+      ],
+      "walk_forward_trades": 2
+    }
+  },
+  "evaluated_count": 11,
+  "expected_models": 15,
+  "failures": [
+    "NVDA/intraday_mr: ValueError: Too few rows after purging/regime routing",
+    "ABBV/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={0: 12, 1: 11}, calibration classes={0: 6, 1: 3}; require at least five per calibration class",
+    "ABBV/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 29, 1: 14}, calibration classes={0: 16, 1: 4}; require at least five per calibration class",
+    "PLTR/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={0: 68, 1: 49}, calibration classes={0: 9, 1: 4}; require at least five per calibration class"
+  ],
+  "modes": [
+    "daily",
+    "intraday_mr",
+    "intraday_mom"
+  ],
+  "paper_experiment": false,
+  "promoted": false,
+  "promoted_artifacts": [],
+  "promoted_count": 0,
+  "rejected_count": 11,
+  "rejections": [
+    "NVDA/daily: candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate requires execution replay or paper validation tied to this artifact",
+    "NVDA/intraday_mom: candidate has fewer than 10 evaluated trades; candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate requires execution replay or paper validation tied to this artifact; extended-hours after_hours OOF Brier score exceeds 0.27",
+    "AAPL/daily: candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate requires execution replay or paper validation tied to this artifact",
+    "AAPL/intraday_mr: candidate cost-aware net return is not positive; candidate cost-aware profit factor is below 1.0; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate policy-tuning window had no eligible threshold; candidate requires execution replay or paper validation tied to this artifact",
+    "AAPL/intraday_mom: candidate cost-aware net return is not positive; candidate cost-aware profit factor is below 1.0; candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate requires execution replay or paper validation tied to this artifact",
+    "SPY/daily: candidate cost-aware net return is not positive; candidate cost-aware profit factor is below 1.0; candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate policy-tuning window had no eligible threshold; candidate requires execution replay or paper validation tied to this artifact",
+    "SPY/intraday_mr: candidate has fewer than 10 evaluated trades; candidate cost-aware net return is not positive; candidate cost-aware profit factor is below 1.0; candidate independent holdout net return is not positive; candidate policy-tuning window had no eligible threshold; candidate requires execution replay or paper validation tied to this artifact",
+    "SPY/intraday_mom: candidate has fewer than 10 evaluated trades; candidate cost-aware net return is not positive; candidate cost-aware profit factor is below 1.0; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate policy-tuning window had no eligible threshold; candidate requires execution replay or paper validation tied to this artifact",
+    "ABBV/daily: candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate policy-tuning window had no eligible threshold; candidate requires execution replay or paper validation tied to this artifact",
+    "PLTR/daily: candidate cost-aware net return is not positive; candidate cost-aware profit factor is below 1.0; candidate walk-forward drawdown exceeds 20%; candidate probabilities do not beat the fit-only base-rate forecast; candidate requires execution replay or paper validation tied to this artifact",
+    "PLTR/intraday_mom: candidate cost-aware net return is not positive; candidate cost-aware profit factor is below 1.0; candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate policy-tuning window had no eligible threshold; candidate requires execution replay or paper validation tied to this artifact; extended-hours after_hours OOF Brier score exceeds 0.27"
+  ],
+  "run_id": "20261210T205200",
+  "shadow": true,
+  "shadow_training_options": {
+    "daily_single_stage": true,
+    "intraday_calibration_sessions": 5,
+    "intraday_history_days": 60,
+    "offline_data_dir": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d"
+  },
+  "status": "failed",
+  "symbols": [
+    "NVDA",
+    "AAPL",
+    "SPY",
+    "ABBV",
+    "PLTR"
+  ],
+  "validate_only": false
+}

@@ -1,0 +1,12 @@
+{
+  "tests_passed": 71,
+  "source_predictions_unchanged": true,
+  "all_quote_timestamps_at_or_before_requested_asof": true,
+  "selected_entries": 83,
+  "valid_pairs": 81,
+  "quote_snapshots": 237,
+  "remaining_request_errors": 0,
+  "active_models_unchanged": true,
+  "active_model_count": 121,
+  "new_intraday_models_fitted": false
+}

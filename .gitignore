@@ -38,3 +38,9 @@ shap_*.png
 # Generated research model artifacts
 /research/**/*.pkl
 /research/**/*.joblib
+
+# Downloaded intraday research snapshots
+/research/intraday_history_*/**/*.parquet
+
+# Downloaded daily research panels
+/research/daily_panel_*/**/*.parquet

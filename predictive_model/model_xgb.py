@@ -817,6 +817,7 @@ def train_model(
     use_multiclass: bool = False,
     use_two_stage: Optional[bool] = None,
     benchmark_df: Optional[pd.DataFrame] = None,
+    min_calibration_sessions: Optional[int] = None,
 ):
     """Return a challenger using purged fit/calibration/policy/test windows.
 
@@ -825,6 +826,8 @@ def train_model(
     produce the new binary evaluation contract required for promotion.
     """
     if use_multiclass:
+        if min_calibration_sessions is not None:
+            raise ValueError("Session-based calibration is supported only by the binary policy pipeline")
         return _train_legacy_model(df, symbol, mode, use_multiclass=True,
                                   use_two_stage=False, benchmark_df=benchmark_df)
     from predictive_model.policy_validation import train_binary_artifact
@@ -832,7 +835,8 @@ def train_model(
         use_two_stage = bool(USE_TWO_STAGE_TARGETS)
     if mode != "daily" and benchmark_df is None:
         benchmark_df = df if symbol.upper() == "SPY" else fetch_historical_data("SPY", period="60d", interval="15m")
-    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df)
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+                                 min_calibration_sessions=min_calibration_sessions)
 
 
 def _train_legacy_model(

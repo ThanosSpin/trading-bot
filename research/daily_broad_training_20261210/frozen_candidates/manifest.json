@@ -1,0 +1,12 @@
+{
+  "pooled_five_catboost": {
+    "path": "research/daily_broad_training_20261210/frozen_candidates/pooled_five_catboost.pkl",
+    "sha256": "7dfa7f27dda6d098652d4d035ffbf70f274d8f94e620ed547a96a93a80f6b502",
+    "predictions_reproduced": 2425
+  },
+  "pooled_broad_catboost": {
+    "path": "research/daily_broad_training_20261210/frozen_candidates/pooled_broad_catboost.pkl",
+    "sha256": "d56da74a50c98029e0d3014a0cd81744ecb46f035f77b35d6b9fa3010a014e9e",
+    "predictions_reproduced": 2425
+  }
+}

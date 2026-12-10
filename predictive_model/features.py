@@ -338,6 +338,11 @@ def add_advanced_features(
     df["body_ratio"] = df["candle_body"] / cr
     df["upper_wick_ratio"] = df["upper_wick"] / cr
     df["lower_wick_ratio"] = df["lower_wick"] / cr
+    # A valid flat candle has no body or wicks. Preserve it without imputing
+    # missing OHLC or accepting inconsistent zero-range candles.
+    flat = (df["High"].gt(0) & df["High"].eq(df["Low"])
+            & df["Open"].eq(df["High"]) & df["Close"].eq(df["High"]))
+    df.loc[flat, ["body_ratio", "upper_wick_ratio", "lower_wick_ratio"]] = 0.0
 
     # -----------------------------
     # Window choices by mode

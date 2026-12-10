@@ -1,0 +1,13 @@
+{
+  "source": "research/pooled_returns_180d_20261210/predictions.csv",
+  "source_sha256": "3aba37dce13f3e4567235144dc00139c7c527e305c76b8159b0926dd1987067b",
+  "selected_entries": 83,
+  "models": "Frozen pooled Ridge/CatBoost one-hour forecasts; original tuning qualification unchanged",
+  "entry": "SIP ask as of signal+1 second",
+  "exit": "SIP bid as of planned exit+1 second",
+  "max_quote_age_seconds": 2,
+  "predecision_liquidity_filter": "Diagnostic only: valid prior quote and spread<=10bps; no alternative entries substituted",
+  "fees": "Observed spread included; additional 0/2/10bps round-trip stress, not actual fee schedule",
+  "limitations": "Top-of-book execution proxy, no guaranteed fills/queue/impact/size feasibility. Selected-signal quote dataset cannot train an unbiased general forecast model. Historical, exposed dates.",
+  "requests_per_minute_cap": 150
+}

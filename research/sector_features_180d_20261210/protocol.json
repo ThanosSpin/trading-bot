@@ -1,0 +1,158 @@
+{
+  "symbols": [
+    "NVDA",
+    "AAPL",
+    "SPY",
+    "ABBV",
+    "PLTR"
+  ],
+  "features": [
+    "return_1",
+    "return_4",
+    "return_8",
+    "volatility_8",
+    "range_ratio",
+    "body_ratio",
+    "log_volume_ratio",
+    "vwap_distance",
+    "spy_return_4",
+    "relative_return_4",
+    "time_sin",
+    "time_cos",
+    "symbol_NVDA",
+    "symbol_AAPL",
+    "symbol_SPY",
+    "symbol_ABBV",
+    "symbol_PLTR",
+    "session_premarket",
+    "session_regular",
+    "session_after_hours"
+  ],
+  "horizon_minutes": 60,
+  "feature_availability": "15-minute bar timestamp plus 15 minutes; current bar OHLCV known only at close",
+  "target": "close-to-close next four 15-minute bars; all returns retained, including zero",
+  "entry_threshold": 0.0015,
+  "cost_bps": 10,
+  "cost_stress_bps": 20,
+  "outer_holdout_fraction": 0.2,
+  "inner_tuning_fraction": 0.2,
+  "walk_forward_folds": 4,
+  "qualification": "Per symbol: at least 3 tuning trades, positive net return at 10bps, drawdown >= -20%; otherwise abstain",
+  "minimum_fit_dates": 5,
+  "minimum_tuning_dates": 5,
+  "ridge": {
+    "alpha": 100.0
+  },
+  "catboost": {
+    "iterations": 300,
+    "depth": 3,
+    "learning_rate": 0.03,
+    "l2_leaf_reg": 10.0,
+    "loss_function": "RMSE",
+    "has_time": true,
+    "boosting_type": "Ordered",
+    "random_seed": 42,
+    "thread_count": 1
+  },
+  "calibration": "No class-probability calibration for these return regressors. Existing classifier minimums are unchanged.",
+  "limitations": [
+    "Previously exposed historical data; no independent validation or promotion claim.",
+    "Fixed-horizon close-to-close research entries assume the observed bar close; actual execution requires a later paper replay.",
+    "Pooling correlated symbols increases observations, not the number of independent market periods.",
+    "These are separate per-symbol positions, not a portfolio simulation."
+  ],
+  "scope": "regular-session paired sector-feature ablation",
+  "candidates": [
+    "pooled_ridge",
+    "pooled_catboost"
+  ],
+  "base_features": [
+    "return_1",
+    "return_4",
+    "return_8",
+    "volatility_8",
+    "range_ratio",
+    "body_ratio",
+    "log_volume_ratio",
+    "vwap_distance",
+    "spy_return_4",
+    "relative_return_4",
+    "time_sin",
+    "time_cos",
+    "symbol_NVDA",
+    "symbol_AAPL",
+    "symbol_SPY",
+    "symbol_ABBV",
+    "symbol_PLTR",
+    "session_premarket",
+    "session_regular",
+    "session_after_hours"
+  ],
+  "added_features": [
+    "sector_return_4",
+    "sector_relative_return_4",
+    "sector_vs_spy_return_4",
+    "sector_volatility_8"
+  ],
+  "proxies": {
+    "NVDA": "SMH",
+    "AAPL": "XLK",
+    "ABBV": "XLV",
+    "PLTR": "XLK",
+    "SPY": "SPY"
+  },
+  "paired_coverage": {
+    "NVDA": {
+      "regular_rows_before_sector_warmup": 2716,
+      "paired_rows": 1724
+    },
+    "AAPL": {
+      "regular_rows_before_sector_warmup": 2716,
+      "paired_rows": 1724
+    },
+    "SPY": {
+      "regular_rows_before_sector_warmup": 2716,
+      "paired_rows": 1724
+    },
+    "ABBV": {
+      "regular_rows_before_sector_warmup": 2707,
+      "paired_rows": 1723
+    },
+    "PLTR": {
+      "regular_rows_before_sector_warmup": 2716,
+      "paired_rows": 1724
+    }
+  },
+  "evaluation_windows": {
+    "fold_1": [
+      "2026-08-25",
+      "2026-09-11"
+    ],
+    "fold_2": [
+      "2026-09-14",
+      "2026-09-30"
+    ],
+    "fold_3": [
+      "2026-10-01",
+      "2026-10-16"
+    ],
+    "fold_4": [
+      "2026-10-19",
+      "2026-11-03"
+    ],
+    "holdout": [
+      "2026-11-04",
+      "2026-12-09"
+    ]
+  },
+  "source_sha256": {
+    "research/intraday_history_180d_20261210/180d/NVDA_180d_15m.parquet": "18c33316d9a9507b4bc1ab4609b063c749c6ec9abc75ccb9bcd700bff8a88e7b",
+    "research/intraday_history_180d_20261210/180d/AAPL_180d_15m.parquet": "eb93804b596b7c9ef871f582156e45745da689151e94b4c7fbfc89fca2f049ed",
+    "research/intraday_history_180d_20261210/180d/SPY_180d_15m.parquet": "f290df13e0e48dcbef6cdebdcc68a2b77bbfb963c874c13c06bbc977a01037fc",
+    "research/intraday_history_180d_20261210/180d/ABBV_180d_15m.parquet": "e2653ec49b56c4a40f265efddfc978154279b9a960dea10e1bba2530045c2b4c",
+    "research/intraday_history_180d_20261210/180d/PLTR_180d_15m.parquet": "e7e72500c9cd991d4c3049c589668c6e37c7f41d00d544fe703ac0130b480ee7",
+    "research/market_data_audit_20261210/sector_XLK_180d.csv": "f605e0b4f6e6cbfeea515cbe240fdc94ffdadcbbf46e0fa34d6c1497538c55b7",
+    "research/market_data_audit_20261210/sector_XLV_180d.csv": "c429d7723c6113de502ba0ab9d926b832b937af5674300f3bcf35cf73ad75a8c",
+    "research/market_data_audit_20261210/sector_SMH_180d.csv": "b966816a1aee74383bf7f558d8565f1aa88eaa71d2cae1faa9a700ab85759cad"
+  }
+}

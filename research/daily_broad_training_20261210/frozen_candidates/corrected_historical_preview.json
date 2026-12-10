@@ -1,0 +1,63 @@
+{
+  "candidate": "pooled_five_catboost",
+  "generated_at": "2026-12-10 21:21:38.497743+00:00",
+  "asof": "2026-12-09",
+  "status": "historical_preview_not_forward_evidence",
+  "score_kind": "expected_return",
+  "daily_feed_availability_note": "Wait until 00:20 New York on the following calendar day for final daily OHLCV with the historical-feed delay.",
+  "forecasts": [
+    {
+      "symbol": "NVDA",
+      "expected_return": -0.0014784769461803722,
+      "expected_return_bps": -14.784769461803721,
+      "tuning_qualified": true,
+      "entry_eligible": false,
+      "feature_available": "2026-12-10 05:20:00+00:00",
+      "planned_entry": "2026-12-10 14:30:00+00:00",
+      "planned_exit": "2026-12-10 21:00:00+00:00"
+    },
+    {
+      "symbol": "AAPL",
+      "expected_return": 0.00041545749341242414,
+      "expected_return_bps": 4.154574934124241,
+      "tuning_qualified": false,
+      "entry_eligible": false,
+      "feature_available": "2026-12-10 05:20:00+00:00",
+      "planned_entry": "2026-12-10 14:30:00+00:00",
+      "planned_exit": "2026-12-10 21:00:00+00:00"
+    },
+    {
+      "symbol": "SPY",
+      "expected_return": 2.164515677973973e-05,
+      "expected_return_bps": 0.2164515677973973,
+      "tuning_qualified": false,
+      "entry_eligible": false,
+      "feature_available": "2026-12-10 05:20:00+00:00",
+      "planned_entry": "2026-12-10 14:30:00+00:00",
+      "planned_exit": "2026-12-10 21:00:00+00:00"
+    },
+    {
+      "symbol": "ABBV",
+      "expected_return": 0.0004459514155695885,
+      "expected_return_bps": 4.459514155695885,
+      "tuning_qualified": false,
+      "entry_eligible": false,
+      "feature_available": "2026-12-10 05:20:00+00:00",
+      "planned_entry": "2026-12-10 14:30:00+00:00",
+      "planned_exit": "2026-12-10 21:00:00+00:00"
+    },
+    {
+      "symbol": "PLTR",
+      "expected_return": 5.3952179372859896e-05,
+      "expected_return_bps": 0.539521793728599,
+      "tuning_qualified": true,
+      "entry_eligible": false,
+      "feature_available": "2026-12-10 05:20:00+00:00",
+      "planned_entry": "2026-12-10 14:30:00+00:00",
+      "planned_exit": "2026-12-10 21:00:00+00:00"
+    }
+  ],
+  "hypothetical_top_two": [],
+  "orders_submitted": false,
+  "deployment_eligible": false
+}

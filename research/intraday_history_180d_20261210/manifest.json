@@ -1,0 +1,210 @@
+{
+  "status": "complete",
+  "source": "alpaca_sip",
+  "adjustment": "split",
+  "end_exclusive": "2026-12-10 05:00:00+00:00",
+  "history_days": 180,
+  "note": "Provider changes from Yahoo. Compare paired SIP windows; no independent performance claim.",
+  "snapshots": {
+    "NVDA/60d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/NVDA_60d_15m.parquet",
+      "sha256": "1e1424a039c8bf2698711206cc80e32b9a1fa828df09e78db37bf750741262f1",
+      "rows": 2676,
+      "first_bar": "2026-10-12 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 1080,
+        "premarket": 924,
+        "after_hours": 672
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/NVDA_3y_1d.parquet",
+        "sha256": "b69ed1b31ff37cbac8f63098e7410d0e31c69e00d5374f5280a6184da6bd0ba2",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "NVDA/180d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/NVDA_180d_15m.parquet",
+      "sha256": "18c33316d9a9507b4bc1ab4609b063c749c6ec9abc75ccb9bcd700bff8a88e7b",
+      "rows": 7924,
+      "first_bar": "2026-06-15 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 3212,
+        "premarket": 2728,
+        "after_hours": 1984
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/NVDA_3y_1d.parquet",
+        "sha256": "b69ed1b31ff37cbac8f63098e7410d0e31c69e00d5374f5280a6184da6bd0ba2",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "AAPL/60d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/AAPL_60d_15m.parquet",
+      "sha256": "d8831dd341ed328deaf8021820a4978dff343f82f15df112c3e09ebe86712d81",
+      "rows": 2676,
+      "first_bar": "2026-10-12 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 1080,
+        "premarket": 924,
+        "after_hours": 672
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/AAPL_3y_1d.parquet",
+        "sha256": "baece5d69bc4109801816d4f70172bca92c34456631e658ae4b7e27e508e8654",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "AAPL/180d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/AAPL_180d_15m.parquet",
+      "sha256": "eb93804b596b7c9ef871f582156e45745da689151e94b4c7fbfc89fca2f049ed",
+      "rows": 7924,
+      "first_bar": "2026-06-15 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 3212,
+        "premarket": 2728,
+        "after_hours": 1984
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/AAPL_3y_1d.parquet",
+        "sha256": "baece5d69bc4109801816d4f70172bca92c34456631e658ae4b7e27e508e8654",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "SPY/60d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_60d_15m.parquet",
+      "sha256": "0a3357b6e0971383cc16ce815f20fa739c26d643f35b641bdcee827fe8290bd0",
+      "rows": 2676,
+      "first_bar": "2026-10-12 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 1080,
+        "premarket": 924,
+        "after_hours": 672
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/SPY_3y_1d.parquet",
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "SPY/180d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/SPY_180d_15m.parquet",
+      "sha256": "f290df13e0e48dcbef6cdebdcc68a2b77bbfb963c874c13c06bbc977a01037fc",
+      "rows": 7924,
+      "first_bar": "2026-06-15 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 3212,
+        "premarket": 2728,
+        "after_hours": 1984
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/SPY_3y_1d.parquet",
+        "sha256": "b5d23a9ab1ad549e3f8eca3b1ebc4ebd121227b61d6d27b3a0578b1af51b7e68",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "ABBV/60d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/ABBV_60d_15m.parquet",
+      "sha256": "606943bb5c22a83868c9b98b7e5a22ee32a839cf4db2080d89066261b8a967e5",
+      "rows": 1870,
+      "first_bar": "2026-10-12 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 1080,
+        "premarket": 486,
+        "after_hours": 304
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/ABBV_3y_1d.parquet",
+        "sha256": "7b34e09c7e2e842b4e845d3a15f916772b3e735c7b29fb7bac385395b45eece0",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "ABBV/180d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/ABBV_180d_15m.parquet",
+      "sha256": "e2653ec49b56c4a40f265efddfc978154279b9a960dea10e1bba2530045c2b4c",
+      "rows": 4952,
+      "first_bar": "2026-06-15 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 3212,
+        "premarket": 1059,
+        "after_hours": 681
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/ABBV_3y_1d.parquet",
+        "sha256": "7b34e09c7e2e842b4e845d3a15f916772b3e735c7b29fb7bac385395b45eece0",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "PLTR/60d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/PLTR_60d_15m.parquet",
+      "sha256": "65766dcea66c07f3830f94ee999c6a4f650aa044f277fb664fae10546014ab61",
+      "rows": 2671,
+      "first_bar": "2026-10-12 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 1080,
+        "premarket": 919,
+        "after_hours": 672
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/60d/PLTR_3y_1d.parquet",
+        "sha256": "c50bbe47dd99a0b2e939801a46d00c90194a59fba1603465ae8851c46743029f",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    },
+    "PLTR/180d": {
+      "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/PLTR_180d_15m.parquet",
+      "sha256": "e7e72500c9cd991d4c3049c589668c6e37c7f41d00d544fe703ac0130b480ee7",
+      "rows": 7916,
+      "first_bar": "2026-06-15 08:00:00+00:00",
+      "last_bar": "2026-12-10 00:45:00+00:00",
+      "sessions": {
+        "regular": 3212,
+        "premarket": 2720,
+        "after_hours": 1984
+      },
+      "daily": {
+        "path": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/180d/PLTR_3y_1d.parquet",
+        "sha256": "c50bbe47dd99a0b2e939801a46d00c90194a59fba1603465ae8851c46743029f",
+        "rows": 752,
+        "first_bar": "2023-12-11 00:00:00",
+        "last_bar": "2026-12-09 00:00:00",
+        "sessions": null
+      }
+    }
+  }
+}

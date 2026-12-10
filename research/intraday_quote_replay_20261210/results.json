@@ -1,0 +1,552 @@
+{
+  "protocol": {
+    "source": "research/pooled_returns_180d_20261210/predictions.csv",
+    "source_sha256": "3aba37dce13f3e4567235144dc00139c7c527e305c76b8159b0926dd1987067b",
+    "selected_entries": 83,
+    "models": "Frozen pooled Ridge/CatBoost one-hour forecasts; original tuning qualification unchanged",
+    "entry": "SIP ask as of signal+1 second",
+    "exit": "SIP bid as of planned exit+1 second",
+    "max_quote_age_seconds": 2,
+    "predecision_liquidity_filter": "Diagnostic only: valid prior quote and spread<=10bps; no alternative entries substituted",
+    "fees": "Observed spread included; additional 0/2/10bps round-trip stress, not actual fee schedule",
+    "limitations": "Top-of-book execution proxy, no guaranteed fills/queue/impact/size feasibility. Selected-signal quote dataset cannot train an unbiased general forecast model. Historical, exposed dates.",
+    "requests_per_minute_cap": 150
+  },
+  "summaries": [
+    {
+      "candidate": "pooled_catboost",
+      "symbol": "AAPL",
+      "scope": "walk_forward",
+      "selected_trades": 3,
+      "valid_execution_pairs": 3,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 3,
+        "net_return": -0.000945673946215253,
+        "mean_trade_bps": -3.0354046583583343,
+        "max_drawdown": -0.004171831154098804
+      },
+      "quoted_spread_only": {
+        "trades": 3,
+        "net_return": 0.0017141143496468558,
+        "mean_trade_bps": 5.832265939871295,
+        "max_drawdown": -0.003402375693905446
+      },
+      "quoted_plus2bps": {
+        "trades": 3,
+        "net_return": 0.0011135416651226748,
+        "mean_trade_bps": 3.832265939871297,
+        "max_drawdown": -0.003602375693905424
+      },
+      "quoted_plus10bps": {
+        "trades": 3,
+        "net_return": -0.0012863486332296281,
+        "mean_trade_bps": -4.167734060128705,
+        "max_drawdown": -0.004402375693905558
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 3,
+        "net_return": 0.0011135416651226748,
+        "mean_trade_bps": 3.832265939871297,
+        "max_drawdown": -0.003602375693905424
+      }
+    },
+    {
+      "candidate": "pooled_catboost",
+      "symbol": "AAPL",
+      "scope": "historical_test",
+      "selected_trades": 5,
+      "valid_execution_pairs": 5,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 5,
+        "net_return": 0.0008552399869248273,
+        "mean_trade_bps": 1.9314627208558022,
+        "max_drawdown": -0.015517951934726604
+      },
+      "quoted_spread_only": {
+        "trades": 5,
+        "net_return": 0.003995836645817263,
+        "mean_trade_bps": 8.206512553300627,
+        "max_drawdown": -0.013835039749885869
+      },
+      "quoted_plus2bps": {
+        "trades": 5,
+        "net_return": 0.0029930193659173376,
+        "mean_trade_bps": 6.206512553300625,
+        "max_drawdown": -0.014429373967711934
+      },
+      "quoted_plus10bps": {
+        "trades": 5,
+        "net_return": -0.0010102399264000361,
+        "mean_trade_bps": -1.7934874466993753,
+        "max_drawdown": -0.016804322916438408
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 5,
+        "net_return": 0.0029930193659173376,
+        "mean_trade_bps": 6.206512553300625,
+        "max_drawdown": -0.014429373967711934
+      }
+    },
+    {
+      "candidate": "pooled_catboost",
+      "symbol": "NVDA",
+      "scope": "walk_forward",
+      "selected_trades": 3,
+      "valid_execution_pairs": 3,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 3,
+        "net_return": 0.03759793418249857,
+        "mean_trade_bps": 123.97055427723602,
+        "max_drawdown": 0.0
+      },
+      "quoted_spread_only": {
+        "trades": 3,
+        "net_return": 0.04071093255143543,
+        "mean_trade_bps": 134.07747828134697,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus2bps": {
+        "trades": 3,
+        "net_return": 0.040094867683641455,
+        "mean_trade_bps": 132.077478281347,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus10bps": {
+        "trades": 3,
+        "net_return": 0.03763303943106,
+        "mean_trade_bps": 124.07747828134697,
+        "max_drawdown": 0.0
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 3,
+        "net_return": 0.040094867683641455,
+        "mean_trade_bps": 132.077478281347,
+        "max_drawdown": 0.0
+      }
+    },
+    {
+      "candidate": "pooled_catboost",
+      "symbol": "NVDA",
+      "scope": "historical_test",
+      "selected_trades": 41,
+      "valid_execution_pairs": 41,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 41,
+        "net_return": -0.18827167752233742,
+        "mean_trade_bps": -49.347116613825015,
+        "max_drawdown": -0.23120192669140105
+      },
+      "quoted_spread_only": {
+        "trades": 41,
+        "net_return": -0.1613007234772238,
+        "mean_trade_bps": -41.39075500798999,
+        "max_drawdown": -0.21497768644958948
+      },
+      "quoted_plus2bps": {
+        "trades": 41,
+        "net_return": -0.16818093066865492,
+        "mean_trade_bps": -43.39075500798998,
+        "max_drawdown": -0.2194006459440857
+      },
+      "quoted_plus10bps": {
+        "trades": 41,
+        "net_return": -0.19515528953806782,
+        "mean_trade_bps": -51.390755007989995,
+        "max_drawdown": -0.2368533954268902
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 41,
+        "net_return": -0.16818093066865492,
+        "mean_trade_bps": -43.39075500798998,
+        "max_drawdown": -0.2194006459440857
+      }
+    },
+    {
+      "candidate": "pooled_catboost",
+      "symbol": "PLTR",
+      "scope": "walk_forward",
+      "selected_trades": 4,
+      "valid_execution_pairs": 3,
+      "unavailable_or_stale": 1,
+      "paired_bar_10bps": {
+        "trades": 3,
+        "net_return": 0.0054644663495613255,
+        "mean_trade_bps": 18.516227858015675,
+        "max_drawdown": -0.007530110658539146
+      },
+      "quoted_spread_only": {
+        "trades": 3,
+        "net_return": 0.007394761569911923,
+        "mean_trade_bps": 24.917252030964843,
+        "max_drawdown": -0.006154775019588055
+      },
+      "quoted_plus2bps": {
+        "trades": 3,
+        "net_return": 0.006791907883017867,
+        "mean_trade_bps": 22.917252030964843,
+        "max_drawdown": -0.006553503365231528
+      },
+      "quoted_plus10bps": {
+        "trades": 3,
+        "net_return": 0.0043828981555811275,
+        "mean_trade_bps": 14.917252030964836,
+        "max_drawdown": -0.008147616747806397
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 3,
+        "net_return": 0.006791907883017867,
+        "mean_trade_bps": 22.917252030964843,
+        "max_drawdown": -0.006553503365231528
+      }
+    },
+    {
+      "candidate": "pooled_catboost",
+      "symbol": "PLTR",
+      "scope": "historical_test",
+      "selected_trades": 0,
+      "valid_execution_pairs": 0,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_spread_only": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "AAPL",
+      "scope": "walk_forward",
+      "selected_trades": 2,
+      "valid_execution_pairs": 2,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 2,
+        "net_return": -0.0036150118128368547,
+        "mean_trade_bps": -18.071146233008,
+        "max_drawdown": -0.003819135869962964
+      },
+      "quoted_spread_only": {
+        "trades": 2,
+        "net_return": -0.0014622300676462308,
+        "mean_trade_bps": -7.285432043777629,
+        "max_drawdown": -0.003110650274033455
+      },
+      "quoted_plus2bps": {
+        "trades": 2,
+        "net_return": -0.0018618986503643464,
+        "mean_trade_bps": -9.28543204377763,
+        "max_drawdown": -0.003310650274033433
+      },
+      "quoted_plus10bps": {
+        "trades": 2,
+        "net_return": -0.0034597729812373412,
+        "mean_trade_bps": -17.28543204377763,
+        "max_drawdown": -0.004110650274033456
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 2,
+        "net_return": -0.0018618986503643464,
+        "mean_trade_bps": -9.28543204377763,
+        "max_drawdown": -0.003310650274033433
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "AAPL",
+      "scope": "historical_test",
+      "selected_trades": 0,
+      "valid_execution_pairs": 0,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_spread_only": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "ABBV",
+      "scope": "walk_forward",
+      "selected_trades": 5,
+      "valid_execution_pairs": 5,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 5,
+        "net_return": -0.02670593353330275,
+        "mean_trade_bps": -53.826322493324994,
+        "max_drawdown": -0.028891292333341978
+      },
+      "quoted_spread_only": {
+        "trades": 5,
+        "net_return": -0.026380471020099105,
+        "mean_trade_bps": -53.15596423180269,
+        "max_drawdown": -0.028882293081986532
+      },
+      "quoted_plus2bps": {
+        "trades": 5,
+        "net_return": -0.02735893360115227,
+        "mean_trade_bps": -55.15596423180269,
+        "max_drawdown": -0.029664673007415376
+      },
+      "quoted_plus10bps": {
+        "trades": 5,
+        "net_return": -0.03126492051864449,
+        "mean_trade_bps": -63.1559642318027,
+        "max_drawdown": -0.03278946627206136
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 3,
+        "net_return": -0.013803226156389736,
+        "mean_trade_bps": -46.09429820522059,
+        "max_drawdown": -0.016141100673861875
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "ABBV",
+      "scope": "historical_test",
+      "selected_trades": 0,
+      "valid_execution_pairs": 0,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_spread_only": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "NVDA",
+      "scope": "walk_forward",
+      "selected_trades": 9,
+      "valid_execution_pairs": 9,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 9,
+        "net_return": -0.021524591882102873,
+        "mean_trade_bps": -23.83298571490155,
+        "max_drawdown": -0.03695352612500946
+      },
+      "quoted_spread_only": {
+        "trades": 9,
+        "net_return": -0.013432335236256976,
+        "mean_trade_bps": -14.705173650061656,
+        "max_drawdown": -0.03204585210666011
+      },
+      "quoted_plus2bps": {
+        "trades": 9,
+        "net_return": -0.01520945808352614,
+        "mean_trade_bps": -16.705173650061663,
+        "max_drawdown": -0.03301975663106871
+      },
+      "quoted_plus10bps": {
+        "trades": 9,
+        "net_return": -0.022289529062368363,
+        "mean_trade_bps": -24.705173650061667,
+        "max_drawdown": -0.03690753881971598
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 9,
+        "net_return": -0.01520945808352614,
+        "mean_trade_bps": -16.705173650061663,
+        "max_drawdown": -0.03301975663106871
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "NVDA",
+      "scope": "historical_test",
+      "selected_trades": 0,
+      "valid_execution_pairs": 0,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_spread_only": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "PLTR",
+      "scope": "walk_forward",
+      "selected_trades": 11,
+      "valid_execution_pairs": 10,
+      "unavailable_or_stale": 1,
+      "paired_bar_10bps": {
+        "trades": 10,
+        "net_return": -0.05921340755210991,
+        "mean_trade_bps": -59.9249412829808,
+        "max_drawdown": -0.05921340755210991
+      },
+      "quoted_spread_only": {
+        "trades": 10,
+        "net_return": -0.05488387106267867,
+        "mean_trade_bps": -55.374521457372765,
+        "max_drawdown": -0.05488387106267867
+      },
+      "quoted_plus2bps": {
+        "trades": 10,
+        "net_return": -0.05678325842504628,
+        "mean_trade_bps": -57.37452145737275,
+        "max_drawdown": -0.05678325842504628
+      },
+      "quoted_plus10bps": {
+        "trades": 10,
+        "net_return": -0.06434650233228756,
+        "mean_trade_bps": -65.37452145737278,
+        "max_drawdown": -0.06434650233228756
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 10,
+        "net_return": -0.05678325842504628,
+        "mean_trade_bps": -57.37452145737275,
+        "max_drawdown": -0.05678325842504628
+      }
+    },
+    {
+      "candidate": "pooled_ridge",
+      "symbol": "PLTR",
+      "scope": "historical_test",
+      "selected_trades": 0,
+      "valid_execution_pairs": 0,
+      "unavailable_or_stale": 0,
+      "paired_bar_10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_spread_only": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "quoted_plus10bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      },
+      "liquidity_filtered_plus2bps": {
+        "trades": 0,
+        "net_return": 0.0,
+        "mean_trade_bps": null,
+        "max_drawdown": 0.0
+      }
+    }
+  ],
+  "active_model_count": 121,
+  "active_models_unchanged": true,
+  "quote_requests": 237
+}

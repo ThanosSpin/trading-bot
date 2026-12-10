@@ -1,0 +1,341 @@
+{
+  "status": "complete",
+  "universe": [
+    "NVDA",
+    "AAPL",
+    "SPY",
+    "ABBV",
+    "PLTR",
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "AVGO",
+    "AMD",
+    "ORCL",
+    "ADBE",
+    "CRM",
+    "INTC",
+    "CSCO",
+    "QCOM",
+    "TXN",
+    "MU",
+    "AMAT",
+    "JPM",
+    "BAC",
+    "GS",
+    "MS",
+    "V",
+    "MA",
+    "UNH",
+    "JNJ",
+    "MRK",
+    "PFE",
+    "LLY",
+    "XOM",
+    "CVX",
+    "CAT",
+    "DE",
+    "HON",
+    "COST",
+    "WMT",
+    "PG",
+    "KO"
+  ],
+  "tradable_symbols": [
+    "NVDA",
+    "AAPL",
+    "SPY",
+    "ABBV",
+    "PLTR"
+  ],
+  "start": "2016-01-01T05:00:00Z",
+  "end_exclusive": "2026-12-10T05:00:00Z",
+  "feed": "sip",
+  "adjustment": "all",
+  "universe_limitation": "Fixed current research training universe; retrospectively selected surviving names. Not a point-in-time stock-selection universe. No historical performance certification.",
+  "future_validation_start": "2026-12-11",
+  "future_validation_note": "Prospective start only; future data cannot be backtested today. Historical 2025-2026 outcomes remain retrospective.",
+  "snapshots": {
+    "NVDA": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "030ced91f4b12d721362bb48b9281e4a3c32a4ab84c93ca0b816221b0e8e0f45"
+    },
+    "AAPL": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "1d914c64d2cdb06119b57a8f5b1ad7ba90a7911f7f4188d28dbc96dc51bb2747"
+    },
+    "SPY": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "2020e784d0b390648ab29ae287cd4c482aa0255fed7bae9652b03cf05f77f8d1"
+    },
+    "ABBV": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "79f4493053649a3f360ffb5ab22263adc1a6d23c058455ccf525844c69ed2d23"
+    },
+    "PLTR": {
+      "status": "ok",
+      "rows": 1556,
+      "start": "2020-09-30 04:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "8eaaab51488a319d3f00d9d0540a88981f2dc72a3a5c66d0f8bc36ae8e5be3d0"
+    },
+    "MSFT": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "51cbe5c01a944470c49d87378a00309ea1760a4215a799be22bdbf94c250029d"
+    },
+    "AMZN": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "2e9b1df77ba41d96a585e6968e9149413350844d4b50f8fe9d45a074246b23af"
+    },
+    "GOOGL": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "9bc891a52147764b05dfea2bca242c43c918d2d86f571ae1466fc635486fc2e4"
+    },
+    "META": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "d9ea92cd243fef4a0a6763a43dacd33f24d744d224c3b9b7b2fcd7ab676f3a8a"
+    },
+    "AVGO": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "a53ded6dd517fe9c12608806126c245d880dab4aac79924d5895d72018dad959"
+    },
+    "AMD": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "63c72d987d80b42564ae8f2df651382ed42b18f3d1573bb561045c58d65f7fe3"
+    },
+    "ORCL": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "2f335d23260b8319e352ef51f61dd1eeb7796602fd9f38747286fe743d857e0c"
+    },
+    "ADBE": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "ea32960a11562298cae36d119079a7203419ee9dcb1882d56b78a424a937aaf9"
+    },
+    "CRM": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "db897c477aaf1860916662453c8f8418b4a6a6879b5b17ddb7ba46158303bf21"
+    },
+    "INTC": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "d5f5b1fb60013653b9868b4f821901377cfa829a453011f3eb2fb2758f2ee4a6"
+    },
+    "CSCO": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "40ac4a8587bec0b68b0a8bc8bb5b62b63958c9a99cd3660cbbfbe250c70ee579"
+    },
+    "QCOM": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "63dbd8fcc4d5b11a11a8fe0545615ea6068d7ea741dc3ae2d6e230807607e1e9"
+    },
+    "TXN": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "fd3c0edf1b3eb1740e2986756176fb219ec0ca2f3ebb8b8fc5dfad533fda81d2"
+    },
+    "MU": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "3f81104b4d334680abe18207bc390c0d62c766d0d596365932c8b0c0eeacd612"
+    },
+    "AMAT": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "702c15cad26a9a9734c42a78b83b08aa41f7676c944443f6c4deb718554cb9db"
+    },
+    "JPM": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "6a2923db1d589ebba9c77f5e795feb0e91c5cce627b116402a87f484b4c0eada"
+    },
+    "BAC": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "45096f71581c3f11d8efd640813f2868d5f9423bf2c1e156c7a2335dafa0939c"
+    },
+    "GS": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "d66b287207cf318e7e28bc801ab9fbc6d3466ce70e35514a988fdec55f53ed96"
+    },
+    "MS": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "c036142e13825b851715126f8c210add10d7114fc8c67c3f8a31140c9c5ceeac"
+    },
+    "V": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "d7c05107912e60245d481b3e547b4d72fdf84eea95605e3cd2f1d5cc1a01b5ec"
+    },
+    "MA": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "f03a9c9375e7cc70bd85e706b1a9538193f03e8da39c3d26c91c4f21c2a6677e"
+    },
+    "UNH": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "59ea3f238ef054c73468672cad4f0e30bfeb8fc00fb0252a231a838152d8f00b"
+    },
+    "JNJ": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "6d25336edca9622de313fac0eeb0939bd75c7b5517d7e1dc81f1514bfcefbc76"
+    },
+    "MRK": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "54d55c660278174cc1eccf0e6fcfa9b6a77b64ad73b6208f3820c4ec0b16b7ea"
+    },
+    "PFE": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "f9e07a908503814064091a3f30732035a1fc2c7b9bb4e5b8d880f5375a06814a"
+    },
+    "LLY": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "edcb3252f78ef436e689e6cd4c9f6dc05edc12e1d63bb1d6c532c363677b8f80"
+    },
+    "XOM": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "a1b54ae46fac3c08d89443c0b35676cf13c1307ae3bfa1887206e9215763eb8a"
+    },
+    "CVX": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "561d8486729e01605c360ab4ff9e2d48db3dffa37181258b249bd0dc7d6b68c5"
+    },
+    "CAT": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "fbbddf4fc58e85f3b24e9d319cc669743b295367306f93d5fe0bbd6b0c8eadac"
+    },
+    "DE": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "34c011fc9faa21f92c54eebc9ef302f016e495e7f0e5b91fe96da99fe5dd8059"
+    },
+    "HON": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "5a3bba769024efd954cf33accaf7de32b348ab08d724a611d177318a8eecd5b1"
+    },
+    "COST": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "21005d26d16c2960d3a94d41bb8ed66331a2b598f79125a2a0b28ffc10dc93d3"
+    },
+    "WMT": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "b3ab7fc3e587eda793fd434725137efb14df71a297a26601ff060cb9fd38d5a6"
+    },
+    "PG": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "a6d36506b27fc022b71dd7f1599f4e3f4c4459121ec15ec10697a75eea45f3ff"
+    },
+    "KO": {
+      "status": "ok",
+      "rows": 2750,
+      "start": "2016-01-04 05:00:00+00:00",
+      "end": "2026-12-09 05:00:00+00:00",
+      "sha256": "0a3c2288b8d02d3e5fedccd19490b08c0b13f6e1d80444a0d45febd850e63caa"
+    }
+  }
+}

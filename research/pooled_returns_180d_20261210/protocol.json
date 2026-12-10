@@ -1,0 +1,109 @@
+{
+  "symbols": [
+    "NVDA",
+    "AAPL",
+    "SPY",
+    "ABBV",
+    "PLTR"
+  ],
+  "features": [
+    "return_1",
+    "return_4",
+    "return_8",
+    "volatility_8",
+    "range_ratio",
+    "body_ratio",
+    "log_volume_ratio",
+    "vwap_distance",
+    "spy_return_4",
+    "relative_return_4",
+    "time_sin",
+    "time_cos",
+    "symbol_NVDA",
+    "symbol_AAPL",
+    "symbol_SPY",
+    "symbol_ABBV",
+    "symbol_PLTR",
+    "session_premarket",
+    "session_regular",
+    "session_after_hours"
+  ],
+  "horizon_minutes": 60,
+  "feature_availability": "15-minute bar timestamp plus 15 minutes; current bar OHLCV known only at close",
+  "target": "close-to-close next four 15-minute bars; all returns retained, including zero",
+  "entry_threshold": 0.0015,
+  "cost_bps": 10,
+  "cost_stress_bps": 20,
+  "outer_holdout_fraction": 0.2,
+  "inner_tuning_fraction": 0.2,
+  "walk_forward_folds": 4,
+  "qualification": "Per symbol: at least 3 tuning trades, positive net return at 10bps, drawdown >= -20%; otherwise abstain",
+  "minimum_fit_dates": 5,
+  "minimum_tuning_dates": 5,
+  "ridge": {
+    "alpha": 100.0
+  },
+  "catboost": {
+    "iterations": 300,
+    "depth": 3,
+    "learning_rate": 0.03,
+    "l2_leaf_reg": 10.0,
+    "loss_function": "RMSE",
+    "has_time": true,
+    "boosting_type": "Ordered",
+    "random_seed": 42,
+    "thread_count": 1
+  },
+  "calibration": "No class-probability calibration for these return regressors. Existing classifier minimums are unchanged.",
+  "limitations": [
+    "Previously exposed historical data; no independent validation or promotion claim.",
+    "Fixed-horizon close-to-close research entries assume the observed bar close; actual execution requires a later paper replay.",
+    "Pooling correlated symbols increases observations, not the number of independent market periods.",
+    "These are separate per-symbol positions, not a portfolio simulation."
+  ],
+  "source_sha256": {
+    "NVDA": "18c33316d9a9507b4bc1ab4609b063c749c6ec9abc75ccb9bcd700bff8a88e7b",
+    "AAPL": "eb93804b596b7c9ef871f582156e45745da689151e94b4c7fbfc89fca2f049ed",
+    "SPY": "f290df13e0e48dcbef6cdebdcc68a2b77bbfb963c874c13c06bbc977a01037fc",
+    "ABBV": "e2653ec49b56c4a40f265efddfc978154279b9a960dea10e1bba2530045c2b4c",
+    "PLTR": "e7e72500c9cd991d4c3049c589668c6e37c7f41d00d544fe703ac0130b480ee7"
+  },
+  "source_rows": {
+    "NVDA": 7924,
+    "AAPL": 7924,
+    "SPY": 7924,
+    "ABBV": 4952,
+    "PLTR": 7916
+  },
+  "usable_rows": {
+    "AAPL": 6418,
+    "ABBV": 2930,
+    "NVDA": 6418,
+    "PLTR": 6388,
+    "SPY": 6418
+  },
+  "source_manifest": "/Users/thanosspinoulas/Desktop/Desktop - Thanos\u2019s Laptop/TS/trading_bot/research/intraday_history_180d_20261210/manifest.json",
+  "market_dates": 124,
+  "evaluation_windows": {
+    "fold_1": [
+      "2026-08-25",
+      "2026-09-11"
+    ],
+    "fold_2": [
+      "2026-09-14",
+      "2026-09-30"
+    ],
+    "fold_3": [
+      "2026-10-01",
+      "2026-10-16"
+    ],
+    "fold_4": [
+      "2026-10-19",
+      "2026-11-03"
+    ],
+    "holdout": [
+      "2026-11-04",
+      "2026-12-09"
+    ]
+  }
+}

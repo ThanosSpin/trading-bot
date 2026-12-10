@@ -1,0 +1,2191 @@
+{
+  "scope": "Offline sample diagnostics only; no estimator training or promotion. Cached inputs differ from PDF run.",
+  "cached_inputs": {
+    "NVDA": {
+      "sha256": "6ba0ff0de8e3e5ae9e32368b243d10dbdbbe10a38d49442f00564cd0b7cc4df0",
+      "rows": 1560,
+      "start": "2026-08-07 13:30:00+00:00",
+      "end": "2026-10-30 19:45:00+00:00",
+      "valid_flat_candles": {
+        "premarket": 0,
+        "regular": 0,
+        "after_hours": 0
+      }
+    },
+    "AAPL": {
+      "sha256": "ac91e450d8f7e68edc114626ce8eb136bb267f09e49ae9101179ee744d338fe9",
+      "rows": 1560,
+      "start": "2026-08-07 13:30:00+00:00",
+      "end": "2026-10-30 19:45:00+00:00",
+      "valid_flat_candles": {
+        "premarket": 0,
+        "regular": 0,
+        "after_hours": 0
+      }
+    },
+    "SPY": {
+      "sha256": "2f3fb1b1c40dcf62f306ce87143fdd0f65922d44abccda2635790441af3afb61",
+      "rows": 1548,
+      "start": "2026-09-11 13:30:00+00:00",
+      "end": "2026-12-04 20:45:00+00:00",
+      "valid_flat_candles": {
+        "premarket": 0,
+        "regular": 0,
+        "after_hours": 0
+      }
+    },
+    "ABBV": {
+      "sha256": "084886e75e64a1faa8aba31d1bc97f6e4533be3c2d70b3f870dc95a25d8e667c",
+      "rows": 1560,
+      "start": "2026-08-07 13:30:00+00:00",
+      "end": "2026-10-30 19:45:00+00:00",
+      "valid_flat_candles": {
+        "premarket": 0,
+        "regular": 0,
+        "after_hours": 0
+      }
+    },
+    "PLTR": {
+      "sha256": "8a042d073ba33c6d189d4484f137c2ff1aed97038a41b8562ce96de930992c69",
+      "rows": 1560,
+      "start": "2026-08-07 13:30:00+00:00",
+      "end": "2026-10-30 19:45:00+00:00",
+      "valid_flat_candles": {
+        "premarket": 0,
+        "regular": 0,
+        "after_hours": 0
+      }
+    }
+  },
+  "cached_diagnostics": {
+    "NVDA/intraday_mr": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 80,
+          "calibration": 16,
+          "policy": 34
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 23,
+            "1.0": 10
+          },
+          "calibration": {
+            "0.0": 7,
+            "1.0": 1
+          },
+          "policy": {
+            "0.0": 9,
+            "1.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 47,
+            "1": 33
+          },
+          "calibration": {
+            "1": 8,
+            "0": 8
+          },
+          "policy": {
+            "0": 24,
+            "1": 10
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 110,
+          "calibration": 47,
+          "policy": 38
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 35,
+            "1.0": 14
+          },
+          "calibration": {
+            "0.0": 11,
+            "1.0": 2
+          },
+          "policy": {
+            "0.0": 9,
+            "1.0": 9
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 61,
+            "1": 49
+          },
+          "calibration": {
+            "0": 34,
+            "1": 13
+          },
+          "policy": {
+            "0": 20,
+            "1": 18
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 131,
+          "calibration": 46,
+          "policy": 19
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 40,
+            "1.0": 12
+          },
+          "calibration": {
+            "1.0": 9,
+            "0.0": 8
+          },
+          "policy": {
+            "1.0": 5,
+            "0.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 79,
+            "1": 52
+          },
+          "calibration": {
+            "0": 29,
+            "1": 17
+          },
+          "policy": {
+            "0": 13,
+            "1": 6
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 160,
+          "calibration": 21,
+          "policy": 27
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 46,
+            "1.0": 17
+          },
+          "calibration": {
+            "1.0": 4,
+            "0.0": 1
+          },
+          "policy": {
+            "0.0": 6,
+            "1.0": 6
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 97,
+            "1": 63
+          },
+          "calibration": {
+            "0": 16,
+            "1": 5
+          },
+          "policy": {
+            "0": 15,
+            "1": 12
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      }
+    ],
+    "NVDA/intraday_mom": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 60,
+          "calibration": 34,
+          "policy": 6
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 17,
+            "1.0": 11
+          },
+          "calibration": {
+            "0.0": 18,
+            "1.0": 7
+          },
+          "policy": {
+            "0.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 32,
+            "1": 28
+          },
+          "calibration": {
+            "1": 25,
+            "0": 9
+          },
+          "policy": {
+            "0": 5,
+            "1": 1
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 80,
+          "calibration": 3,
+          "policy": 8
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 30,
+            "1.0": 15
+          },
+          "calibration": {
+            "0.0": 1
+          },
+          "policy": {
+            "1.0": 3
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 45,
+            "0": 35
+          },
+          "calibration": {
+            "0": 2,
+            "1": 1
+          },
+          "policy": {
+            "0": 5,
+            "1": 3
+          }
+        },
+        "issues": [
+          "Too few rows after purging/regime routing",
+          "Insufficient calibration evidence: direction",
+          "Insufficient calibration evidence: movement"
+        ]
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 99,
+          "calibration": 14,
+          "policy": 31
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 35,
+            "1.0": 18
+          },
+          "calibration": {
+            "1.0": 4,
+            "0.0": 3
+          },
+          "policy": {
+            "0.0": 13,
+            "1.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 53,
+            "0": 46
+          },
+          "calibration": {
+            "1": 7,
+            "0": 7
+          },
+          "policy": {
+            "0": 17,
+            "1": 14
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 120,
+          "calibration": 39,
+          "policy": 33
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 40,
+            "1.0": 23
+          },
+          "calibration": {
+            "0.0": 13,
+            "1.0": 5
+          },
+          "policy": {
+            "0.0": 10,
+            "1.0": 10
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 63,
+            "0": 57
+          },
+          "calibration": {
+            "0": 21,
+            "1": 18
+          },
+          "policy": {
+            "1": 20,
+            "0": 13
+          }
+        },
+        "issues": []
+      }
+    ],
+    "AAPL/intraday_mr": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 75,
+          "calibration": 15,
+          "policy": 14
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 19,
+            "0.0": 17
+          },
+          "calibration": {
+            "1.0": 11,
+            "0.0": 2
+          },
+          "policy": {
+            "0.0": 2,
+            "1.0": 2
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 39,
+            "1": 36
+          },
+          "calibration": {
+            "1": 13,
+            "0": 2
+          },
+          "policy": {
+            "0": 10,
+            "1": 4
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction",
+          "Insufficient calibration evidence: movement"
+        ]
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 96,
+          "calibration": 22,
+          "policy": 34
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 31,
+            "0.0": 21
+          },
+          "calibration": {
+            "0.0": 4,
+            "1.0": 3
+          },
+          "policy": {
+            "1.0": 12,
+            "0.0": 3
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 52,
+            "0": 44
+          },
+          "calibration": {
+            "0": 15,
+            "1": 7
+          },
+          "policy": {
+            "0": 19,
+            "1": 15
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 120,
+          "calibration": 50,
+          "policy": 32
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 35,
+            "0.0": 27
+          },
+          "calibration": {
+            "1.0": 15,
+            "0.0": 5
+          },
+          "policy": {
+            "0.0": 10,
+            "1.0": 4
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 62,
+            "0": 58
+          },
+          "calibration": {
+            "0": 30,
+            "1": 20
+          },
+          "policy": {
+            "0": 18,
+            "1": 14
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 144,
+          "calibration": 33,
+          "policy": 38
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 45,
+            "0.0": 26
+          },
+          "calibration": {
+            "0.0": 11,
+            "1.0": 3
+          },
+          "policy": {
+            "0.0": 9,
+            "1.0": 3
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 73,
+            "1": 71
+          },
+          "calibration": {
+            "0": 19,
+            "1": 14
+          },
+          "policy": {
+            "0": 26,
+            "1": 12
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      }
+    ],
+    "AAPL/intraday_mom": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 65,
+          "calibration": 35,
+          "policy": 26
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 20,
+            "1.0": 10
+          },
+          "calibration": {
+            "0.0": 7,
+            "1.0": 6
+          },
+          "policy": {
+            "1.0": 11,
+            "0.0": 10
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 35,
+            "1": 30
+          },
+          "calibration": {
+            "0": 22,
+            "1": 13
+          },
+          "policy": {
+            "1": 21,
+            "0": 5
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 94,
+          "calibration": 28,
+          "policy": 12
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 25,
+            "1.0": 15
+          },
+          "calibration": {
+            "1.0": 11,
+            "0.0": 10
+          },
+          "policy": {
+            "0.0": 2,
+            "1.0": 2
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 54,
+            "1": 40
+          },
+          "calibration": {
+            "1": 21,
+            "0": 7
+          },
+          "policy": {
+            "0": 8,
+            "1": 4
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 110,
+          "calibration": 10,
+          "policy": 18
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 31,
+            "1.0": 24
+          },
+          "calibration": {
+            "0.0": 2,
+            "1.0": 1
+          },
+          "policy": {
+            "0.0": 8
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 55,
+            "1": 55
+          },
+          "calibration": {
+            "0": 7,
+            "1": 3
+          },
+          "policy": {
+            "0": 10,
+            "1": 8
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction",
+          "Insufficient calibration evidence: movement"
+        ]
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 136,
+          "calibration": 27,
+          "policy": 22
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 38,
+            "1.0": 29
+          },
+          "calibration": {
+            "0.0": 8,
+            "1.0": 2
+          },
+          "policy": {
+            "1.0": 7,
+            "0.0": 4
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 69,
+            "1": 67
+          },
+          "calibration": {
+            "0": 17,
+            "1": 10
+          },
+          "policy": {
+            "1": 11,
+            "0": 11
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      }
+    ],
+    "SPY/intraday_mr": [
+      {
+        "fold": 1,
+        "development": 503,
+        "test": 125,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 85
+        },
+        "after_routing": {
+          "fit": 77,
+          "calibration": 38,
+          "policy": 26
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 32,
+            "0.0": 20
+          },
+          "calibration": {
+            "1.0": 13,
+            "0.0": 7
+          },
+          "policy": {
+            "1.0": 11,
+            "0.0": 5
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 52,
+            "0": 25
+          },
+          "calibration": {
+            "1": 20,
+            "0": 18
+          },
+          "policy": {
+            "1": 16,
+            "0": 10
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 2,
+        "development": 628,
+        "test": 125,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 100
+        },
+        "after_routing": {
+          "fit": 106,
+          "calibration": 20,
+          "policy": 15
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 41,
+            "0.0": 25
+          },
+          "calibration": {
+            "1.0": 7,
+            "0.0": 3
+          },
+          "policy": {
+            "0.0": 7,
+            "1.0": 2
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 66,
+            "0": 40
+          },
+          "calibration": {
+            "0": 10,
+            "1": 10
+          },
+          "policy": {
+            "1": 9,
+            "0": 6
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 3,
+        "development": 753,
+        "test": 125,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 115
+        },
+        "after_routing": {
+          "fit": 124,
+          "calibration": 17,
+          "policy": 23
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 47,
+            "0.0": 28
+          },
+          "calibration": {
+            "0.0": 8,
+            "1.0": 2
+          },
+          "policy": {
+            "1.0": 7,
+            "0.0": 5
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 75,
+            "0": 49
+          },
+          "calibration": {
+            "1": 10,
+            "0": 7
+          },
+          "policy": {
+            "1": 12,
+            "0": 11
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 4,
+        "development": 878,
+        "test": 125,
+        "before_routing": {
+          "fit": 594,
+          "calibration": 132,
+          "policy": 152
+        },
+        "after_routing": {
+          "fit": 146,
+          "calibration": 30,
+          "policy": 6
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 52,
+            "0.0": 37
+          },
+          "calibration": {
+            "0.0": 8,
+            "1.0": 7
+          },
+          "policy": {
+            "1.0": 4,
+            "0.0": 2
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 89,
+            "0": 57
+          },
+          "calibration": {
+            "1": 15,
+            "0": 15
+          },
+          "policy": {
+            "1": 6
+          }
+        },
+        "issues": []
+      }
+    ],
+    "SPY/intraday_mom": [
+      {
+        "fold": 1,
+        "development": 503,
+        "test": 125,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 85
+        },
+        "after_routing": {
+          "fit": 63,
+          "calibration": 12,
+          "policy": 11
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 3,
+            "0.0": 3
+          },
+          "calibration": {
+            "1.0": 1
+          },
+          "policy": {
+            "0.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 57,
+            "1": 6
+          },
+          "calibration": {
+            "0": 11,
+            "1": 1
+          },
+          "policy": {
+            "0": 10,
+            "1": 1
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction",
+          "Insufficient calibration evidence: movement"
+        ]
+      },
+      {
+        "fold": 2,
+        "development": 628,
+        "test": 125,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 100
+        },
+        "after_routing": {
+          "fit": 84,
+          "calibration": 30,
+          "policy": 25
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 4,
+            "0.0": 3
+          },
+          "calibration": {
+            "0.0": 7,
+            "1.0": 4
+          },
+          "policy": {
+            "1.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 77,
+            "1": 7
+          },
+          "calibration": {
+            "0": 19,
+            "1": 11
+          },
+          "policy": {
+            "0": 24,
+            "1": 1
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 3,
+        "development": 753,
+        "test": 125,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 115
+        },
+        "after_routing": {
+          "fit": 106,
+          "calibration": 43,
+          "policy": 27
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 8,
+            "0.0": 5
+          },
+          "calibration": {
+            "0.0": 6,
+            "1.0": 1
+          },
+          "policy": {
+            "0.0": 6,
+            "1.0": 2
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 93,
+            "1": 13
+          },
+          "calibration": {
+            "0": 36,
+            "1": 7
+          },
+          "policy": {
+            "0": 19,
+            "1": 8
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 4,
+        "development": 878,
+        "test": 125,
+        "before_routing": {
+          "fit": 594,
+          "calibration": 132,
+          "policy": 152
+        },
+        "after_routing": {
+          "fit": 124,
+          "calibration": 30,
+          "policy": 62
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 10,
+            "1.0": 7
+          },
+          "calibration": {
+            "1.0": 1,
+            "0.0": 1
+          },
+          "policy": {
+            "0.0": 19,
+            "1.0": 5
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 107,
+            "1": 17
+          },
+          "calibration": {
+            "0": 28,
+            "1": 2
+          },
+          "policy": {
+            "0": 38,
+            "1": 24
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction",
+          "Insufficient calibration evidence: movement"
+        ]
+      }
+    ],
+    "ABBV/intraday_mr": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 68,
+          "calibration": 27,
+          "policy": 23
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 12,
+            "0.0": 11
+          },
+          "calibration": {
+            "1.0": 10,
+            "0.0": 5
+          },
+          "policy": {
+            "1.0": 10,
+            "0.0": 7
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 45,
+            "1": 23
+          },
+          "calibration": {
+            "1": 15,
+            "0": 12
+          },
+          "policy": {
+            "1": 17,
+            "0": 6
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 94,
+          "calibration": 27,
+          "policy": 18
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 23,
+            "0.0": 17
+          },
+          "calibration": {
+            "1.0": 10,
+            "0.0": 6
+          },
+          "policy": {
+            "1.0": 8,
+            "0.0": 5
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 54,
+            "1": 40
+          },
+          "calibration": {
+            "1": 16,
+            "0": 11
+          },
+          "policy": {
+            "1": 13,
+            "0": 5
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 114,
+          "calibration": 25,
+          "policy": 22
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 33,
+            "0.0": 23
+          },
+          "calibration": {
+            "1.0": 8,
+            "0.0": 5
+          },
+          "policy": {
+            "1.0": 7,
+            "0.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 58,
+            "1": 56
+          },
+          "calibration": {
+            "1": 13,
+            "0": 12
+          },
+          "policy": {
+            "0": 14,
+            "1": 8
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 141,
+          "calibration": 27,
+          "policy": 27
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 38,
+            "0.0": 28
+          },
+          "calibration": {
+            "1.0": 10,
+            "0.0": 2
+          },
+          "policy": {
+            "1.0": 7,
+            "0.0": 3
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 75,
+            "1": 66
+          },
+          "calibration": {
+            "0": 15,
+            "1": 12
+          },
+          "policy": {
+            "0": 17,
+            "1": 10
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      }
+    ],
+    "ABBV/intraday_mom": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 72,
+          "calibration": 23,
+          "policy": 17
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 20,
+            "0.0": 15
+          },
+          "calibration": {
+            "1.0": 8,
+            "0.0": 6
+          },
+          "policy": {
+            "1.0": 4,
+            "0.0": 2
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 37,
+            "1": 35
+          },
+          "calibration": {
+            "1": 14,
+            "0": 9
+          },
+          "policy": {
+            "0": 11,
+            "1": 6
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 96,
+          "calibration": 23,
+          "policy": 28
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 27,
+            "0.0": 20
+          },
+          "calibration": {
+            "1.0": 4,
+            "0.0": 3
+          },
+          "policy": {
+            "0.0": 8,
+            "1.0": 6
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 49,
+            "1": 47
+          },
+          "calibration": {
+            "0": 16,
+            "1": 7
+          },
+          "policy": {
+            "1": 14,
+            "0": 14
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction"
+        ]
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 116,
+          "calibration": 35,
+          "policy": 28
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 31,
+            "0.0": 23
+          },
+          "calibration": {
+            "0.0": 11,
+            "1.0": 6
+          },
+          "policy": {
+            "1.0": 7,
+            "0.0": 5
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 62,
+            "1": 54
+          },
+          "calibration": {
+            "0": 18,
+            "1": 17
+          },
+          "policy": {
+            "0": 16,
+            "1": 12
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 139,
+          "calibration": 33,
+          "policy": 33
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 36,
+            "0.0": 31
+          },
+          "calibration": {
+            "1.0": 8,
+            "0.0": 7
+          },
+          "policy": {
+            "1.0": 11,
+            "0.0": 4
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "0": 72,
+            "1": 67
+          },
+          "calibration": {
+            "0": 18,
+            "1": 15
+          },
+          "policy": {
+            "0": 18,
+            "1": 15
+          }
+        },
+        "issues": []
+      }
+    ],
+    "PLTR/intraday_mr": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 79,
+          "calibration": 23,
+          "policy": 35
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 28,
+            "0.0": 28
+          },
+          "calibration": {
+            "0.0": 7,
+            "1.0": 5
+          },
+          "policy": {
+            "0.0": 17,
+            "1.0": 7
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 56,
+            "0": 23
+          },
+          "calibration": {
+            "1": 12,
+            "0": 11
+          },
+          "policy": {
+            "1": 24,
+            "0": 11
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 104,
+          "calibration": 40,
+          "policy": 32
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 35,
+            "1.0": 34
+          },
+          "calibration": {
+            "0.0": 18,
+            "1.0": 10
+          },
+          "policy": {
+            "1.0": 16,
+            "0.0": 8
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 69,
+            "0": 35
+          },
+          "calibration": {
+            "1": 28,
+            "0": 12
+          },
+          "policy": {
+            "1": 24,
+            "0": 8
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 125,
+          "calibration": 38,
+          "policy": 32
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 48,
+            "1.0": 36
+          },
+          "calibration": {
+            "1.0": 20,
+            "0.0": 9
+          },
+          "policy": {
+            "0.0": 12,
+            "1.0": 9
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 84,
+            "0": 41
+          },
+          "calibration": {
+            "1": 29,
+            "0": 9
+          },
+          "policy": {
+            "1": 21,
+            "0": 11
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 152,
+          "calibration": 39,
+          "policy": 49
+        },
+        "direction_classes": {
+          "fit": {
+            "0.0": 56,
+            "1.0": 52
+          },
+          "calibration": {
+            "0.0": 12,
+            "1.0": 10
+          },
+          "policy": {
+            "1.0": 16,
+            "0.0": 9
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 108,
+            "0": 44
+          },
+          "calibration": {
+            "1": 22,
+            "0": 17
+          },
+          "policy": {
+            "1": 25,
+            "0": 24
+          }
+        },
+        "issues": []
+      }
+    ],
+    "PLTR/intraday_mom": [
+      {
+        "fold": 1,
+        "development": 508,
+        "test": 126,
+        "before_routing": {
+          "fit": 308,
+          "calibration": 110,
+          "policy": 90
+        },
+        "after_routing": {
+          "fit": 61,
+          "calibration": 27,
+          "policy": 5
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 22,
+            "0.0": 19
+          },
+          "calibration": {
+            "0.0": 10,
+            "1.0": 9
+          },
+          "policy": {
+            "0.0": 3,
+            "1.0": 1
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 41,
+            "0": 20
+          },
+          "calibration": {
+            "1": 19,
+            "0": 8
+          },
+          "policy": {
+            "1": 4,
+            "0": 1
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 2,
+        "development": 634,
+        "test": 126,
+        "before_routing": {
+          "fit": 418,
+          "calibration": 110,
+          "policy": 106
+        },
+        "after_routing": {
+          "fit": 86,
+          "calibration": 10,
+          "policy": 14
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 30,
+            "0.0": 29
+          },
+          "calibration": {
+            "0.0": 5,
+            "1.0": 3
+          },
+          "policy": {
+            "0.0": 7,
+            "1.0": 4
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 59,
+            "0": 27
+          },
+          "calibration": {
+            "1": 8,
+            "0": 2
+          },
+          "policy": {
+            "1": 11,
+            "0": 3
+          }
+        },
+        "issues": [
+          "Insufficient calibration evidence: direction",
+          "Insufficient calibration evidence: movement"
+        ]
+      },
+      {
+        "fold": 3,
+        "development": 760,
+        "test": 126,
+        "before_routing": {
+          "fit": 506,
+          "calibration": 132,
+          "policy": 122
+        },
+        "after_routing": {
+          "fit": 105,
+          "calibration": 22,
+          "policy": 18
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 36,
+            "0.0": 36
+          },
+          "calibration": {
+            "0.0": 9,
+            "1.0": 7
+          },
+          "policy": {
+            "0.0": 8,
+            "1.0": 5
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 72,
+            "0": 33
+          },
+          "calibration": {
+            "1": 16,
+            "0": 6
+          },
+          "policy": {
+            "1": 13,
+            "0": 5
+          }
+        },
+        "issues": []
+      },
+      {
+        "fold": 4,
+        "development": 886,
+        "test": 126,
+        "before_routing": {
+          "fit": 616,
+          "calibration": 132,
+          "policy": 138
+        },
+        "after_routing": {
+          "fit": 128,
+          "calibration": 21,
+          "policy": 11
+        },
+        "direction_classes": {
+          "fit": {
+            "1.0": 45,
+            "0.0": 45
+          },
+          "calibration": {
+            "0.0": 9,
+            "1.0": 6
+          },
+          "policy": {
+            "1.0": 4,
+            "0.0": 3
+          }
+        },
+        "movement_classes": {
+          "fit": {
+            "1": 90,
+            "0": 38
+          },
+          "calibration": {
+            "1": 15,
+            "0": 6
+          },
+          "policy": {
+            "1": 7,
+            "0": 4
+          }
+        },
+        "issues": []
+      }
+    ]
+  },
+  "original_run_successful_fold_counts": {
+    "AAPL_intraday_mom_xgb": [
+      {
+        "fold": 1,
+        "train_samples": 207,
+        "calibration_samples": 72,
+        "policy_samples": 84,
+        "test_rows_all_market_bars": 285,
+        "direction_calibration_classes": {
+          "0": 16,
+          "1": 14
+        },
+        "movement_calibration_classes": {
+          "0": 42,
+          "1": 30
+        }
+      },
+      {
+        "fold": 2,
+        "train_samples": 262,
+        "calibration_samples": 106,
+        "policy_samples": 86,
+        "test_rows_all_market_bars": 285,
+        "direction_calibration_classes": {
+          "0": 26,
+          "1": 24
+        },
+        "movement_calibration_classes": {
+          "0": 56,
+          "1": 50
+        }
+      },
+      {
+        "fold": 3,
+        "train_samples": 325,
+        "calibration_samples": 83,
+        "policy_samples": 111,
+        "test_rows_all_market_bars": 285,
+        "direction_calibration_classes": {
+          "1": 12,
+          "0": 8
+        },
+        "movement_calibration_classes": {
+          "0": 63,
+          "1": 20
+        }
+      },
+      {
+        "fold": 4,
+        "train_samples": 371,
+        "calibration_samples": 116,
+        "policy_samples": 151,
+        "test_rows_all_market_bars": 288,
+        "direction_calibration_classes": {
+          "1": 26,
+          "0": 21
+        },
+        "movement_calibration_classes": {
+          "0": 69,
+          "1": 47
+        }
+      }
+    ],
+    "NVDA_intraday_mom_xgb": [
+      {
+        "fold": 1,
+        "train_samples": 210,
+        "calibration_samples": 76,
+        "policy_samples": 101,
+        "test_rows_all_market_bars": 286,
+        "direction_calibration_classes": {
+          "0": 28,
+          "1": 8
+        },
+        "movement_calibration_classes": {
+          "0": 40,
+          "1": 36
+        }
+      },
+      {
+        "fold": 2,
+        "train_samples": 265,
+        "calibration_samples": 116,
+        "policy_samples": 98,
+        "test_rows_all_market_bars": 286,
+        "direction_calibration_classes": {
+          "0": 51,
+          "1": 21
+        },
+        "movement_calibration_classes": {
+          "1": 72,
+          "0": 44
+        }
+      },
+      {
+        "fold": 3,
+        "train_samples": 339,
+        "calibration_samples": 93,
+        "policy_samples": 89,
+        "test_rows_all_market_bars": 286,
+        "direction_calibration_classes": {
+          "0": 31,
+          "1": 22
+        },
+        "movement_calibration_classes": {
+          "1": 53,
+          "0": 40
+        }
+      },
+      {
+        "fold": 4,
+        "train_samples": 398,
+        "calibration_samples": 94,
+        "policy_samples": 168,
+        "test_rows_all_market_bars": 286,
+        "direction_calibration_classes": {
+          "0": 31,
+          "1": 25
+        },
+        "movement_calibration_classes": {
+          "1": 56,
+          "0": 38
+        }
+      }
+    ],
+    "PLTR_intraday_mom_xgb": [
+      {
+        "fold": 1,
+        "train_samples": 212,
+        "calibration_samples": 75,
+        "policy_samples": 89,
+        "test_rows_all_market_bars": 276,
+        "direction_calibration_classes": {
+          "1": 30,
+          "0": 8
+        },
+        "movement_calibration_classes": {
+          "1": 38,
+          "0": 37
+        }
+      },
+      {
+        "fold": 2,
+        "train_samples": 254,
+        "calibration_samples": 103,
+        "policy_samples": 108,
+        "test_rows_all_market_bars": 276,
+        "direction_calibration_classes": {
+          "0": 38,
+          "1": 21
+        },
+        "movement_calibration_classes": {
+          "1": 59,
+          "0": 44
+        }
+      },
+      {
+        "fold": 3,
+        "train_samples": 311,
+        "calibration_samples": 115,
+        "policy_samples": 117,
+        "test_rows_all_market_bars": 276,
+        "direction_calibration_classes": {
+          "0": 31,
+          "1": 26
+        },
+        "movement_calibration_classes": {
+          "0": 58,
+          "1": 57
+        }
+      },
+      {
+        "fold": 4,
+        "train_samples": 381,
+        "calibration_samples": 106,
+        "policy_samples": 153,
+        "test_rows_all_market_bars": 278,
+        "direction_calibration_classes": {
+          "0": 33,
+          "1": 24
+        },
+        "movement_calibration_classes": {
+          "1": 57,
+          "0": 49
+        }
+      }
+    ],
+    "PLTR_intraday_mr_xgb": [
+      {
+        "fold": 1,
+        "train_samples": 240,
+        "calibration_samples": 40,
+        "policy_samples": 19,
+        "test_rows_all_market_bars": 276,
+        "direction_calibration_classes": {
+          "1": 17,
+          "0": 8
+        },
+        "movement_calibration_classes": {
+          "1": 25,
+          "0": 15
+        }
+      },
+      {
+        "fold": 2,
+        "train_samples": 292,
+        "calibration_samples": 44,
+        "policy_samples": 43,
+        "test_rows_all_market_bars": 276,
+        "direction_calibration_classes": {
+          "0": 18,
+          "1": 7
+        },
+        "movement_calibration_classes": {
+          "1": 25,
+          "0": 19
+        }
+      },
+      {
+        "fold": 3,
+        "train_samples": 350,
+        "calibration_samples": 56,
+        "policy_samples": 55,
+        "test_rows_all_market_bars": 276,
+        "direction_calibration_classes": {
+          "0": 18,
+          "1": 12
+        },
+        "movement_calibration_classes": {
+          "1": 30,
+          "0": 26
+        }
+      },
+      {
+        "fold": 4,
+        "train_samples": 426,
+        "calibration_samples": 64,
+        "policy_samples": 30,
+        "test_rows_all_market_bars": 278,
+        "direction_calibration_classes": {
+          "1": 12,
+          "0": 10
+        },
+        "movement_calibration_classes": {
+          "0": 42,
+          "1": 22
+        }
+      }
+    ],
+    "SPY_intraday_mr_xgb": [
+      {
+        "fold": 1,
+        "train_samples": 238,
+        "calibration_samples": 69,
+        "policy_samples": 63,
+        "test_rows_all_market_bars": 280,
+        "direction_calibration_classes": {
+          "0": 18,
+          "1": 16
+        },
+        "movement_calibration_classes": {
+          "0": 35,
+          "1": 34
+        }
+      },
+      {
+        "fold": 2,
+        "train_samples": 300,
+        "calibration_samples": 65,
+        "policy_samples": 45,
+        "test_rows_all_market_bars": 280,
+        "direction_calibration_classes": {
+          "0": 26,
+          "1": 13
+        },
+        "movement_calibration_classes": {
+          "1": 39,
+          "0": 26
+        }
+      },
+      {
+        "fold": 3,
+        "train_samples": 383,
+        "calibration_samples": 62,
+        "policy_samples": 62,
+        "test_rows_all_market_bars": 280,
+        "direction_calibration_classes": {
+          "0": 19,
+          "1": 9
+        },
+        "movement_calibration_classes": {
+          "0": 34,
+          "1": 28
+        }
+      },
+      {
+        "fold": 4,
+        "train_samples": 453,
+        "calibration_samples": 77,
+        "policy_samples": 41,
+        "test_rows_all_market_bars": 281,
+        "direction_calibration_classes": {
+          "0": 29,
+          "1": 23
+        },
+        "movement_calibration_classes": {
+          "1": 52,
+          "0": 25
+        }
+      }
+    ]
+  }
+}

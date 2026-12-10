@@ -1,0 +1,2923 @@
+{
+  "control_run": "20261210T205200",
+  "experiment_run": "20261210T205225",
+  "active_artifacts_unchanged": true,
+  "active_artifact_count": 121,
+  "tests_passed": 32,
+  "models": {
+    "NVDA/intraday_mr": {
+      "60d": {
+        "status": "training_failed",
+        "reason": "NVDA/intraday_mr: ValueError: Too few rows after purging/regime routing"
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.022907303443189586,
+        "walk_forward_trades": 11,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 158,
+                "fit": 577,
+                "policy": 191
+              },
+              "before_routing": {
+                "calibration": 416,
+                "fit": 1727,
+                "policy": 413
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 21,
+                  "1.0": 48
+                },
+                "fit": {
+                  "0.0": 123,
+                  "1.0": 118
+                },
+                "policy": {
+                  "0.0": 31,
+                  "1.0": 12
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 89,
+                  "1": 69
+                },
+                "fit": {
+                  "0": 336,
+                  "1": 241
+                },
+                "policy": {
+                  "0": 148,
+                  "1": 43
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 199,
+                "fit": 737,
+                "policy": 193
+              },
+              "before_routing": {
+                "calibration": 520,
+                "fit": 2195,
+                "policy": 479
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 39,
+                  "1.0": 19
+                },
+                "fit": {
+                  "0.0": 139,
+                  "1.0": 161
+                },
+                "policy": {
+                  "0.0": 47,
+                  "1.0": 22
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 141,
+                  "1": 58
+                },
+                "fit": {
+                  "0": 437,
+                  "1": 300
+                },
+                "policy": {
+                  "0": 124,
+                  "1": 69
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 224,
+                "fit": 878,
+                "policy": 260
+              },
+              "before_routing": {
+                "calibration": 624,
+                "fit": 2611,
+                "policy": 597
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 52,
+                  "1.0": 26
+                },
+                "fit": {
+                  "0.0": 162,
+                  "1.0": 163
+                },
+                "policy": {
+                  "0.0": 36,
+                  "1.0": 33
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 146,
+                  "1": 78
+                },
+                "fit": {
+                  "0": 553,
+                  "1": 325
+                },
+                "policy": {
+                  "0": 191,
+                  "1": 69
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 301,
+                "fit": 1043,
+                "policy": 281
+              },
+              "before_routing": {
+                "calibration": 676,
+                "fit": 3079,
+                "policy": 715
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 53,
+                  "1.0": 35
+                },
+                "fit": {
+                  "0.0": 198,
+                  "1.0": 187
+                },
+                "policy": {
+                  "0.0": 59,
+                  "1.0": 45
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 213,
+                  "1": 88
+                },
+                "fit": {
+                  "0": 658,
+                  "1": 385
+                },
+                "policy": {
+                  "0": 177,
+                  "1": 104
+                }
+              }
+            },
+            "test_rows": 638
+          }
+        ]
+      }
+    },
+    "NVDA/intraday_mom": {
+      "60d": {
+        "status": "rejected",
+        "walk_forward_net_return": 0.006092696183504831,
+        "walk_forward_trades": 2,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact",
+          "extended-hours after_hours OOF Brier score exceeds 0.27"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 46,
+                "fit": 124,
+                "policy": 51
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 427,
+                "policy": 164
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 8,
+                  "1.0": 12
+                },
+                "fit": {
+                  "0.0": 48,
+                  "1.0": 23
+                },
+                "policy": {
+                  "0.0": 25,
+                  "1.0": 11
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 26,
+                  "1": 20
+                },
+                "fit": {
+                  "0": 53,
+                  "1": 71
+                },
+                "policy": {
+                  "0": 15,
+                  "1": 36
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 78,
+                "fit": 185,
+                "policy": 98
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 635,
+                "policy": 168
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 39,
+                  "1.0": 13
+                },
+                "fit": {
+                  "0.0": 60,
+                  "1.0": 39
+                },
+                "policy": {
+                  "0.0": 44,
+                  "1.0": 38
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 26,
+                  "1": 52
+                },
+                "fit": {
+                  "0": 86,
+                  "1": 99
+                },
+                "policy": {
+                  "0": 16,
+                  "1": 82
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 131,
+                "fit": 231,
+                "policy": 136
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 791,
+                "policy": 224
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 60,
+                  "1.0": 42
+                },
+                "fit": {
+                  "0.0": 82,
+                  "1.0": 48
+                },
+                "policy": {
+                  "0.0": 73,
+                  "1.0": 43
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 29,
+                  "1": 102
+                },
+                "fit": {
+                  "0": 101,
+                  "1": 130
+                },
+                "policy": {
+                  "0": 20,
+                  "1": 116
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 156,
+                "fit": 279,
+                "policy": 132
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 999,
+                "policy": 228
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 81,
+                  "1.0": 52
+                },
+                "fit": {
+                  "0.0": 108,
+                  "1.0": 69
+                },
+                "policy": {
+                  "0.0": 63,
+                  "1.0": 33
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 23,
+                  "1": 133
+                },
+                "fit": {
+                  "0": 102,
+                  "1": 177
+                },
+                "policy": {
+                  "0": 36,
+                  "1": 96
+                }
+              }
+            },
+            "test_rows": 212
+          }
+        ]
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.12325447100353681,
+        "walk_forward_trades": 96,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 98,
+                "fit": 486,
+                "policy": 62
+              },
+              "before_routing": {
+                "calibration": 416,
+                "fit": 1727,
+                "policy": 413
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 14,
+                  "1.0": 32
+                },
+                "fit": {
+                  "0.0": 137,
+                  "1.0": 142
+                },
+                "policy": {
+                  "0.0": 5,
+                  "1.0": 28
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 52,
+                  "1": 46
+                },
+                "fit": {
+                  "0": 207,
+                  "1": 279
+                },
+                "policy": {
+                  "0": 29,
+                  "1": 33
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 121,
+                "fit": 614,
+                "policy": 102
+              },
+              "before_routing": {
+                "calibration": 520,
+                "fit": 2195,
+                "policy": 479
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 28,
+                  "1.0": 41
+                },
+                "fit": {
+                  "0.0": 156,
+                  "1.0": 181
+                },
+                "policy": {
+                  "0.0": 32,
+                  "1.0": 28
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 52,
+                  "1": 69
+                },
+                "fit": {
+                  "0": 277,
+                  "1": 337
+                },
+                "policy": {
+                  "0": 42,
+                  "1": 60
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 160,
+                "fit": 729,
+                "policy": 106
+              },
+              "before_routing": {
+                "calibration": 624,
+                "fit": 2611,
+                "policy": 597
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 55,
+                  "1.0": 42
+                },
+                "fit": {
+                  "0.0": 179,
+                  "1.0": 224
+                },
+                "policy": {
+                  "0.0": 25,
+                  "1.0": 20
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 63,
+                  "1": 97
+                },
+                "fit": {
+                  "0": 326,
+                  "1": 403
+                },
+                "policy": {
+                  "0": 61,
+                  "1": 45
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 115,
+                "fit": 852,
+                "policy": 158
+              },
+              "before_routing": {
+                "calibration": 676,
+                "fit": 3079,
+                "policy": 715
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 29,
+                  "1.0": 22
+                },
+                "fit": {
+                  "0.0": 221,
+                  "1.0": 257
+                },
+                "policy": {
+                  "0.0": 47,
+                  "1.0": 27
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 64,
+                  "1": 51
+                },
+                "fit": {
+                  "0": 374,
+                  "1": 478
+                },
+                "policy": {
+                  "0": 84,
+                  "1": 74
+                }
+              }
+            },
+            "test_rows": 638
+          }
+        ]
+      }
+    },
+    "AAPL/intraday_mr": {
+      "60d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.009536531778012058,
+        "walk_forward_trades": 18,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 96,
+                "fit": 147,
+                "policy": 24
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 427,
+                "policy": 164
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 9,
+                  "1.0": 16
+                },
+                "fit": {
+                  "0.0": 24,
+                  "1.0": 21
+                },
+                "policy": {
+                  "0.0": 5,
+                  "1.0": 4
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 71,
+                  "1": 25
+                },
+                "fit": {
+                  "0": 102,
+                  "1": 45
+                },
+                "policy": {
+                  "0": 15,
+                  "1": 9
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 56,
+                "fit": 223,
+                "policy": 38
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 635,
+                "policy": 168
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 6,
+                  "1.0": 10
+                },
+                "fit": {
+                  "0.0": 34,
+                  "1.0": 35
+                },
+                "policy": {
+                  "0.0": 6,
+                  "1.0": 7
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 40,
+                  "1": 16
+                },
+                "fit": {
+                  "0": 154,
+                  "1": 69
+                },
+                "policy": {
+                  "0": 25,
+                  "1": 13
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 58,
+                "fit": 271,
+                "policy": 89
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 791,
+                "policy": 224
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 10,
+                  "1.0": 11
+                },
+                "fit": {
+                  "0.0": 38,
+                  "1.0": 43
+                },
+                "policy": {
+                  "0.0": 6,
+                  "1.0": 13
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 37,
+                  "1": 21
+                },
+                "fit": {
+                  "0": 190,
+                  "1": 81
+                },
+                "policy": {
+                  "0": 70,
+                  "1": 19
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 116,
+                "fit": 339,
+                "policy": 74
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 999,
+                "policy": 228
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 10,
+                  "1.0": 21
+                },
+                "fit": {
+                  "0.0": 48,
+                  "1.0": 59
+                },
+                "policy": {
+                  "0.0": 12,
+                  "1.0": 10
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 85,
+                  "1": 31
+                },
+                "fit": {
+                  "0": 232,
+                  "1": 107
+                },
+                "policy": {
+                  "0": 52,
+                  "1": 22
+                }
+              }
+            },
+            "test_rows": 212
+          }
+        ]
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": 0.0,
+        "walk_forward_trades": 0,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 166,
+                "fit": 628,
+                "policy": 191
+              },
+              "before_routing": {
+                "calibration": 416,
+                "fit": 1727,
+                "policy": 413
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 23,
+                  "1.0": 20
+                },
+                "fit": {
+                  "0.0": 106,
+                  "1.0": 99
+                },
+                "policy": {
+                  "0.0": 20,
+                  "1.0": 30
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 123,
+                  "1": 43
+                },
+                "fit": {
+                  "0": 423,
+                  "1": 205
+                },
+                "policy": {
+                  "0": 141,
+                  "1": 50
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 231,
+                "fit": 787,
+                "policy": 175
+              },
+              "before_routing": {
+                "calibration": 520,
+                "fit": 2195,
+                "policy": 479
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 20,
+                  "1.0": 38
+                },
+                "fit": {
+                  "0.0": 122,
+                  "1.0": 117
+                },
+                "policy": {
+                  "0.0": 12,
+                  "1.0": 30
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 173,
+                  "1": 58
+                },
+                "fit": {
+                  "0": 548,
+                  "1": 239
+                },
+                "policy": {
+                  "0": 133,
+                  "1": 42
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 236,
+                "fit": 928,
+                "policy": 304
+              },
+              "before_routing": {
+                "calibration": 624,
+                "fit": 2611,
+                "policy": 597
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 16,
+                  "1.0": 34
+                },
+                "fit": {
+                  "0.0": 133,
+                  "1.0": 141
+                },
+                "policy": {
+                  "0.0": 29,
+                  "1.0": 38
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 186,
+                  "1": 50
+                },
+                "fit": {
+                  "0": 654,
+                  "1": 274
+                },
+                "policy": {
+                  "0": 237,
+                  "1": 67
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 306,
+                "fit": 1083,
+                "policy": 307
+              },
+              "before_routing": {
+                "calibration": 676,
+                "fit": 3079,
+                "policy": 715
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 25,
+                  "1.0": 37
+                },
+                "fit": {
+                  "0.0": 140,
+                  "1.0": 165
+                },
+                "policy": {
+                  "0.0": 38,
+                  "1.0": 41
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 244,
+                  "1": 62
+                },
+                "fit": {
+                  "0": 778,
+                  "1": 305
+                },
+                "policy": {
+                  "0": 228,
+                  "1": 79
+                }
+              }
+            },
+            "test_rows": 638
+          }
+        ]
+      }
+    },
+    "AAPL/intraday_mom": {
+      "60d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.021933641135728266,
+        "walk_forward_trades": 20,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 64,
+                "fit": 116,
+                "policy": 76
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 427,
+                "policy": 164
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 6,
+                  "1.0": 9
+                },
+                "fit": {
+                  "0.0": 25,
+                  "1.0": 21
+                },
+                "policy": {
+                  "0.0": 18,
+                  "1.0": 21
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 49,
+                  "1": 15
+                },
+                "fit": {
+                  "0": 70,
+                  "1": 46
+                },
+                "policy": {
+                  "0": 37,
+                  "1": 39
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 104,
+                "fit": 168,
+                "policy": 66
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 635,
+                "policy": 168
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 24,
+                  "1.0": 33
+                },
+                "fit": {
+                  "0.0": 29,
+                  "1.0": 27
+                },
+                "policy": {
+                  "0.0": 11,
+                  "1.0": 28
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 47,
+                  "1": 57
+                },
+                "fit": {
+                  "0": 112,
+                  "1": 56
+                },
+                "policy": {
+                  "0": 27,
+                  "1": 39
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 102,
+                "fit": 216,
+                "policy": 51
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 791,
+                "policy": 224
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 21,
+                  "1.0": 39
+                },
+                "fit": {
+                  "0.0": 41,
+                  "1.0": 40
+                },
+                "policy": {
+                  "0.0": 5,
+                  "1.0": 17
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 42,
+                  "1": 60
+                },
+                "fit": {
+                  "0": 135,
+                  "1": 81
+                },
+                "policy": {
+                  "0": 29,
+                  "1": 22
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 44,
+                "fit": 276,
+                "policy": 68
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 999,
+                "policy": 228
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 5,
+                  "1.0": 15
+                },
+                "fit": {
+                  "0.0": 57,
+                  "1.0": 68
+                },
+                "policy": {
+                  "0.0": 11,
+                  "1.0": 10
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 24,
+                  "1": 20
+                },
+                "fit": {
+                  "0": 151,
+                  "1": 125
+                },
+                "policy": {
+                  "0": 47,
+                  "1": 21
+                }
+              }
+            },
+            "test_rows": 212
+          }
+        ]
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.011666457520212004,
+        "walk_forward_trades": 17,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 90,
+                "fit": 435,
+                "policy": 62
+              },
+              "before_routing": {
+                "calibration": 416,
+                "fit": 1727,
+                "policy": 413
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 21,
+                  "1.0": 15
+                },
+                "fit": {
+                  "0.0": 92,
+                  "1.0": 109
+                },
+                "policy": {
+                  "0.0": 14,
+                  "1.0": 9
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 54,
+                  "1": 36
+                },
+                "fit": {
+                  "0": 234,
+                  "1": 201
+                },
+                "policy": {
+                  "0": 39,
+                  "1": 23
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 89,
+                "fit": 564,
+                "policy": 120
+              },
+              "before_routing": {
+                "calibration": 520,
+                "fit": 2195,
+                "policy": 479
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 20,
+                  "1.0": 11
+                },
+                "fit": {
+                  "0.0": 121,
+                  "1.0": 130
+                },
+                "policy": {
+                  "0.0": 24,
+                  "1.0": 29
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 58,
+                  "1": 31
+                },
+                "fit": {
+                  "0": 313,
+                  "1": 251
+                },
+                "policy": {
+                  "0": 67,
+                  "1": 53
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 148,
+                "fit": 679,
+                "policy": 62
+              },
+              "before_routing": {
+                "calibration": 624,
+                "fit": 2611,
+                "policy": 597
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 30,
+                  "1.0": 34
+                },
+                "fit": {
+                  "0.0": 145,
+                  "1.0": 150
+                },
+                "policy": {
+                  "0.0": 6,
+                  "1.0": 7
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 84,
+                  "1": 64
+                },
+                "fit": {
+                  "0": 384,
+                  "1": 295
+                },
+                "policy": {
+                  "0": 49,
+                  "1": 13
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 110,
+                "fit": 812,
+                "policy": 132
+              },
+              "before_routing": {
+                "calibration": 676,
+                "fit": 3079,
+                "policy": 715
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 24,
+                  "1.0": 22
+                },
+                "fit": {
+                  "0.0": 163,
+                  "1.0": 173
+                },
+                "policy": {
+                  "0.0": 27,
+                  "1.0": 38
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 64,
+                  "1": 46
+                },
+                "fit": {
+                  "0": 476,
+                  "1": 336
+                },
+                "policy": {
+                  "0": 67,
+                  "1": 65
+                }
+              }
+            },
+            "test_rows": 638
+          }
+        ]
+      }
+    },
+    "SPY/intraday_mr": {
+      "60d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.005058296792860517,
+        "walk_forward_trades": 2,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate independent holdout net return is not positive",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 86,
+                "fit": 146,
+                "policy": 37
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 427,
+                "policy": 164
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 26,
+                  "1.0": 17
+                },
+                "fit": {
+                  "0.0": 54,
+                  "1.0": 37
+                },
+                "policy": {
+                  "0.0": 18,
+                  "1.0": 12
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 43,
+                  "1": 43
+                },
+                "fit": {
+                  "0": 55,
+                  "1": 91
+                },
+                "policy": {
+                  "0": 7,
+                  "1": 30
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 62,
+                "fit": 221,
+                "policy": 31
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 635,
+                "policy": 168
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 31,
+                  "1.0": 17
+                },
+                "fit": {
+                  "0.0": 75,
+                  "1.0": 49
+                },
+                "policy": {
+                  "0.0": 10,
+                  "1.0": 6
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 14,
+                  "1": 48
+                },
+                "fit": {
+                  "0": 97,
+                  "1": 124
+                },
+                "policy": {
+                  "0": 15,
+                  "1": 16
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 53,
+                "fit": 273,
+                "policy": 48
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 791,
+                "policy": 224
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 25,
+                  "1.0": 11
+                },
+                "fit": {
+                  "0.0": 99,
+                  "1.0": 63
+                },
+                "policy": {
+                  "0.0": 11,
+                  "1.0": 21
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 17,
+                  "1": 36
+                },
+                "fit": {
+                  "0": 111,
+                  "1": 162
+                },
+                "policy": {
+                  "0": 16,
+                  "1": 32
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 76,
+                "fit": 339,
+                "policy": 26
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 999,
+                "policy": 228
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 16,
+                  "1.0": 34
+                },
+                "fit": {
+                  "0.0": 131,
+                  "1.0": 78
+                },
+                "policy": {
+                  "0.0": 13,
+                  "1.0": 7
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 26,
+                  "1": 50
+                },
+                "fit": {
+                  "0": 130,
+                  "1": 209
+                },
+                "policy": {
+                  "0": 6,
+                  "1": 20
+                }
+              }
+            },
+            "test_rows": 212
+          }
+        ]
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": 0.0,
+        "walk_forward_trades": 0,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 198,
+                "fit": 585,
+                "policy": 205
+              },
+              "before_routing": {
+                "calibration": 416,
+                "fit": 1727,
+                "policy": 413
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 27,
+                  "1.0": 60
+                },
+                "fit": {
+                  "0.0": 190,
+                  "1.0": 159
+                },
+                "policy": {
+                  "0.0": 53,
+                  "1.0": 39
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 111,
+                  "1": 87
+                },
+                "fit": {
+                  "0": 236,
+                  "1": 349
+                },
+                "policy": {
+                  "0": 113,
+                  "1": 92
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 231,
+                "fit": 740,
+                "policy": 195
+              },
+              "before_routing": {
+                "calibration": 520,
+                "fit": 2195,
+                "policy": 479
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 59,
+                  "1.0": 52
+                },
+                "fit": {
+                  "0.0": 191,
+                  "1.0": 204
+                },
+                "policy": {
+                  "0.0": 53,
+                  "1.0": 26
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 120,
+                  "1": 111
+                },
+                "fit": {
+                  "0": 345,
+                  "1": 395
+                },
+                "policy": {
+                  "0": 116,
+                  "1": 79
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 242,
+                "fit": 889,
+                "policy": 221
+              },
+              "before_routing": {
+                "calibration": 624,
+                "fit": 2611,
+                "policy": 597
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 61,
+                  "1.0": 32
+                },
+                "fit": {
+                  "0.0": 234,
+                  "1.0": 231
+                },
+                "policy": {
+                  "0.0": 35,
+                  "1.0": 74
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 149,
+                  "1": 93
+                },
+                "fit": {
+                  "0": 424,
+                  "1": 465
+                },
+                "policy": {
+                  "0": 112,
+                  "1": 109
+                }
+              }
+            },
+            "test_rows": 638
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 255,
+                "fit": 1044,
+                "policy": 259
+              },
+              "before_routing": {
+                "calibration": 676,
+                "fit": 3079,
+                "policy": 715
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 53,
+                  "1.0": 67
+                },
+                "fit": {
+                  "0.0": 268,
+                  "1.0": 249
+                },
+                "policy": {
+                  "0.0": 61,
+                  "1.0": 78
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 135,
+                  "1": 120
+                },
+                "fit": {
+                  "0": 527,
+                  "1": 517
+                },
+                "policy": {
+                  "0": 120,
+                  "1": 139
+                }
+              }
+            },
+            "test_rows": 638
+          }
+        ]
+      }
+    },
+    "SPY/intraday_mom": {
+      "60d": {
+        "status": "rejected",
+        "walk_forward_net_return": 0.0,
+        "walk_forward_trades": 0,
+        "reasons": [
+          "candidate has fewer than 10 evaluated trades",
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 74,
+                "fit": 117,
+                "policy": 63
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 427,
+                "policy": 164
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 5,
+                  "1.0": 5
+                },
+                "fit": {
+                  "0.0": 8,
+                  "1.0": 2
+                },
+                "policy": {
+                  "0.0": 16,
+                  "1.0": 7
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 64,
+                  "1": 10
+                },
+                "fit": {
+                  "0": 107,
+                  "1": 10
+                },
+                "policy": {
+                  "0": 40,
+                  "1": 23
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 98,
+                "fit": 170,
+                "policy": 73
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 635,
+                "policy": 168
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 22,
+                  "1.0": 10
+                },
+                "fit": {
+                  "0.0": 11,
+                  "1.0": 8
+                },
+                "policy": {
+                  "0.0": 6,
+                  "1.0": 9
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 66,
+                  "1": 32
+                },
+                "fit": {
+                  "0": 151,
+                  "1": 19
+                },
+                "policy": {
+                  "0": 58,
+                  "1": 15
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 107,
+                "fit": 214,
+                "policy": 92
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 791,
+                "policy": 224
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 14,
+                  "1.0": 16
+                },
+                "fit": {
+                  "0.0": 20,
+                  "1.0": 11
+                },
+                "policy": {
+                  "0.0": 16,
+                  "1.0": 7
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 77,
+                  "1": 30
+                },
+                "fit": {
+                  "0": 183,
+                  "1": 31
+                },
+                "policy": {
+                  "0": 69,
+                  "1": 23
+                }
+              }
+            },
+            "test_rows": 212
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 84,
+                "fit": 276,
+                "policy": 116
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 999,
+                "policy": 228
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 13,
+                  "1.0": 8
+                },
+                "fit": {
+                  "0.0": 30,
+                  "1.0": 24
+                },
+                "policy": {
+                  "0.0": 27,
+                  "1.0": 13
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 63,
+                  "1": 21
+                },
+                "fit": {
+                  "0": 222,
+                  "1": 54
+                },
+                "policy": {
+                  "0": 76,
+                  "1": 40
+                }
+              }
+            },
+            "test_rows": 212
+          }
+        ]
+      },
+      "180d": {
+        "status": "training_failed",
+        "reason": "SPY/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 51, 1: 40}, calibration classes={1: 3}; require at least five per calibration class"
+      }
+    },
+    "ABBV/intraday_mr": {
+      "60d": {
+        "status": "training_failed",
+        "reason": "ABBV/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={0: 12, 1: 11}, calibration classes={0: 6, 1: 3}; require at least five per calibration class"
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.003974871619928821,
+        "walk_forward_trades": 16,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 45,
+                "fit": 198,
+                "policy": 59
+              },
+              "before_routing": {
+                "calibration": 182,
+                "fit": 790,
+                "policy": 192
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 6,
+                  "1.0": 21
+                },
+                "fit": {
+                  "0.0": 48,
+                  "1.0": 67
+                },
+                "policy": {
+                  "0.0": 12,
+                  "1.0": 6
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 18,
+                  "1": 27
+                },
+                "fit": {
+                  "0": 83,
+                  "1": 115
+                },
+                "policy": {
+                  "0": 41,
+                  "1": 18
+                }
+              }
+            },
+            "test_rows": 290
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 78,
+                "fit": 250,
+                "policy": 70
+              },
+              "before_routing": {
+                "calibration": 227,
+                "fit": 994,
+                "policy": 233
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 14,
+                  "1.0": 9
+                },
+                "fit": {
+                  "0.0": 55,
+                  "1.0": 88
+                },
+                "policy": {
+                  "0.0": 14,
+                  "1.0": 25
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 55,
+                  "1": 23
+                },
+                "fit": {
+                  "0": 107,
+                  "1": 143
+                },
+                "policy": {
+                  "0": 31,
+                  "1": 39
+                }
+              }
+            },
+            "test_rows": 290
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 76,
+                "fit": 297,
+                "policy": 78
+              },
+              "before_routing": {
+                "calibration": 264,
+                "fit": 1199,
+                "policy": 281
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 17,
+                  "1.0": 24
+                },
+                "fit": {
+                  "0.0": 61,
+                  "1.0": 86
+                },
+                "policy": {
+                  "0.0": 9,
+                  "1.0": 20
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 35,
+                  "1": 41
+                },
+                "fit": {
+                  "0": 150,
+                  "1": 147
+                },
+                "policy": {
+                  "0": 49,
+                  "1": 29
+                }
+              }
+            },
+            "test_rows": 290
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 88,
+                "fit": 342,
+                "policy": 60
+              },
+              "before_routing": {
+                "calibration": 312,
+                "fit": 1397,
+                "policy": 325
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 13,
+                  "1.0": 21
+                },
+                "fit": {
+                  "0.0": 70,
+                  "1.0": 104
+                },
+                "policy": {
+                  "0.0": 16,
+                  "1.0": 13
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 54,
+                  "1": 34
+                },
+                "fit": {
+                  "0": 168,
+                  "1": 174
+                },
+                "policy": {
+                  "0": 31,
+                  "1": 29
+                }
+              }
+            },
+            "test_rows": 291
+          }
+        ]
+      }
+    },
+    "ABBV/intraday_mom": {
+      "60d": {
+        "status": "training_failed",
+        "reason": "ABBV/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 29, 1: 14}, calibration classes={0: 16, 1: 4}; require at least five per calibration class"
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.006123717919838012,
+        "walk_forward_trades": 13,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 41,
+                "fit": 166,
+                "policy": 23
+              },
+              "before_routing": {
+                "calibration": 182,
+                "fit": 790,
+                "policy": 192
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 10,
+                  "1.0": 11
+                },
+                "fit": {
+                  "0.0": 47,
+                  "1.0": 42
+                },
+                "policy": {
+                  "0.0": 5,
+                  "1.0": 10
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 20,
+                  "1": 21
+                },
+                "fit": {
+                  "0": 77,
+                  "1": 89
+                },
+                "policy": {
+                  "0": 8,
+                  "1": 15
+                }
+              }
+            },
+            "test_rows": 290
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 26,
+                "fit": 210,
+                "policy": 31
+              },
+              "before_routing": {
+                "calibration": 227,
+                "fit": 994,
+                "policy": 233
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 6,
+                  "1.0": 10
+                },
+                "fit": {
+                  "0.0": 57,
+                  "1.0": 54
+                },
+                "policy": {
+                  "0.0": 7,
+                  "1.0": 7
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 10,
+                  "1": 16
+                },
+                "fit": {
+                  "0": 99,
+                  "1": 111
+                },
+                "policy": {
+                  "0": 17,
+                  "1": 14
+                }
+              }
+            },
+            "test_rows": 290
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 44,
+                "fit": 257,
+                "policy": 44
+              },
+              "before_routing": {
+                "calibration": 264,
+                "fit": 1199,
+                "policy": 281
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 11,
+                  "1.0": 9
+                },
+                "fit": {
+                  "0.0": 68,
+                  "1.0": 75
+                },
+                "policy": {
+                  "0.0": 12,
+                  "1.0": 11
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 24,
+                  "1": 20
+                },
+                "fit": {
+                  "0": 114,
+                  "1": 143
+                },
+                "policy": {
+                  "0": 21,
+                  "1": 23
+                }
+              }
+            },
+            "test_rows": 290
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 53,
+                "fit": 302,
+                "policy": 82
+              },
+              "before_routing": {
+                "calibration": 312,
+                "fit": 1397,
+                "policy": 325
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 15,
+                  "1.0": 8
+                },
+                "fit": {
+                  "0.0": 79,
+                  "1.0": 89
+                },
+                "policy": {
+                  "0.0": 28,
+                  "1.0": 22
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 30,
+                  "1": 23
+                },
+                "fit": {
+                  "0": 134,
+                  "1": 168
+                },
+                "policy": {
+                  "0": 32,
+                  "1": 50
+                }
+              }
+            },
+            "test_rows": 291
+          }
+        ]
+      }
+    },
+    "PLTR/intraday_mr": {
+      "60d": {
+        "status": "training_failed",
+        "reason": "PLTR/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={0: 68, 1: 49}, calibration classes={0: 9, 1: 4}; require at least five per calibration class"
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.03469253221995172,
+        "walk_forward_trades": 37,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 111,
+                "fit": 592,
+                "policy": 188
+              },
+              "before_routing": {
+                "calibration": 416,
+                "fit": 1727,
+                "policy": 403
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 32,
+                  "1.0": 39
+                },
+                "fit": {
+                  "0.0": 186,
+                  "1.0": 137
+                },
+                "policy": {
+                  "0.0": 50,
+                  "1.0": 39
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 40,
+                  "1": 71
+                },
+                "fit": {
+                  "0": 269,
+                  "1": 323
+                },
+                "policy": {
+                  "0": 99,
+                  "1": 89
+                }
+              }
+            },
+            "test_rows": 635
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 250,
+                "fit": 727,
+                "policy": 253
+              },
+              "before_routing": {
+                "calibration": 520,
+                "fit": 2143,
+                "policy": 518
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 57,
+                  "1.0": 54
+                },
+                "fit": {
+                  "0.0": 226,
+                  "1.0": 182
+                },
+                "policy": {
+                  "0.0": 62,
+                  "1.0": 36
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 139,
+                  "1": 111
+                },
+                "fit": {
+                  "0": 319,
+                  "1": 408
+                },
+                "policy": {
+                  "0": 155,
+                  "1": 98
+                }
+              }
+            },
+            "test_rows": 635
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 262,
+                "fit": 903,
+                "policy": 283
+              },
+              "before_routing": {
+                "calibration": 572,
+                "fit": 2663,
+                "policy": 581
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 61,
+                  "1.0": 42
+                },
+                "fit": {
+                  "0.0": 265,
+                  "1.0": 210
+                },
+                "policy": {
+                  "0.0": 48,
+                  "1.0": 75
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 159,
+                  "1": 103
+                },
+                "fit": {
+                  "0": 428,
+                  "1": 475
+                },
+                "policy": {
+                  "0": 160,
+                  "1": 123
+                }
+              }
+            },
+            "test_rows": 635
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 301,
+                "fit": 1043,
+                "policy": 332
+              },
+              "before_routing": {
+                "calibration": 676,
+                "fit": 3079,
+                "policy": 696
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 58,
+                  "1.0": 79
+                },
+                "fit": {
+                  "0.0": 294,
+                  "1.0": 221
+                },
+                "policy": {
+                  "0.0": 52,
+                  "1.0": 98
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 164,
+                  "1": 137
+                },
+                "fit": {
+                  "0": 528,
+                  "1": 515
+                },
+                "policy": {
+                  "0": 182,
+                  "1": 150
+                }
+              }
+            },
+            "test_rows": 637
+          }
+        ]
+      }
+    },
+    "PLTR/intraday_mom": {
+      "60d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.07804958012218621,
+        "walk_forward_trades": 26,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact",
+          "extended-hours after_hours OOF Brier score exceeds 0.27"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 71,
+                "fit": 125,
+                "policy": 67
+              },
+              "before_routing": {
+                "calibration": 255,
+                "fit": 427,
+                "policy": 160
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 18,
+                  "1.0": 19
+                },
+                "fit": {
+                  "0.0": 53,
+                  "1.0": 25
+                },
+                "policy": {
+                  "0.0": 25,
+                  "1.0": 23
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 34,
+                  "1": 37
+                },
+                "fit": {
+                  "0": 47,
+                  "1": 78
+                },
+                "policy": {
+                  "0": 19,
+                  "1": 48
+                }
+              }
+            },
+            "test_rows": 209
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 120,
+                "fit": 181,
+                "policy": 76
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 630,
+                "policy": 161
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 47,
+                  "1.0": 40
+                },
+                "fit": {
+                  "0.0": 66,
+                  "1.0": 35
+                },
+                "policy": {
+                  "0.0": 31,
+                  "1.0": 17
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 33,
+                  "1": 87
+                },
+                "fit": {
+                  "0": 80,
+                  "1": 101
+                },
+                "policy": {
+                  "0": 28,
+                  "1": 48
+                }
+              }
+            },
+            "test_rows": 209
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 131,
+                "fit": 227,
+                "policy": 73
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 786,
+                "policy": 214
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 54,
+                  "1.0": 36
+                },
+                "fit": {
+                  "0.0": 81,
+                  "1.0": 55
+                },
+                "policy": {
+                  "0.0": 13,
+                  "1.0": 22
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 41,
+                  "1": 90
+                },
+                "fit": {
+                  "0": 91,
+                  "1": 136
+                },
+                "policy": {
+                  "0": 38,
+                  "1": 35
+                }
+              }
+            },
+            "test_rows": 209
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 74,
+                "fit": 264,
+                "policy": 113
+              },
+              "before_routing": {
+                "calibration": 260,
+                "fit": 942,
+                "policy": 267
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 20,
+                  "1.0": 24
+                },
+                "fit": {
+                  "0.0": 105,
+                  "1.0": 67
+                },
+                "policy": {
+                  "0.0": 43,
+                  "1.0": 40
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 30,
+                  "1": 44
+                },
+                "fit": {
+                  "0": 92,
+                  "1": 172
+                },
+                "policy": {
+                  "0": 30,
+                  "1": 83
+                }
+              }
+            },
+            "test_rows": 212
+          }
+        ]
+      },
+      "180d": {
+        "status": "rejected",
+        "walk_forward_net_return": -0.03197363051278512,
+        "walk_forward_trades": 36,
+        "reasons": [
+          "candidate cost-aware net return is not positive",
+          "candidate cost-aware profit factor is below 1.0",
+          "candidate probabilities do not beat the fit-only base-rate forecast",
+          "candidate independent holdout net return is not positive",
+          "candidate holdout probabilities do not beat the fit-only base rate",
+          "candidate policy-tuning window had no eligible threshold",
+          "candidate requires execution replay or paper validation tied to this artifact"
+        ],
+        "fold_sample_counts": [
+          {
+            "fold": 1,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 145,
+                "fit": 471,
+                "policy": 59
+              },
+              "before_routing": {
+                "calibration": 416,
+                "fit": 1727,
+                "policy": 403
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 41,
+                  "1.0": 56
+                },
+                "fit": {
+                  "0.0": 165,
+                  "1.0": 143
+                },
+                "policy": {
+                  "0.0": 16,
+                  "1.0": 16
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 48,
+                  "1": 97
+                },
+                "fit": {
+                  "0": 163,
+                  "1": 308
+                },
+                "policy": {
+                  "0": 27,
+                  "1": 32
+                }
+              }
+            },
+            "test_rows": 635
+          },
+          {
+            "fold": 2,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 70,
+                "fit": 592,
+                "policy": 65
+              },
+              "before_routing": {
+                "calibration": 520,
+                "fit": 2143,
+                "policy": 518
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 18,
+                  "1.0": 22
+                },
+                "fit": {
+                  "0.0": 198,
+                  "1.0": 193
+                },
+                "policy": {
+                  "0.0": 22,
+                  "1.0": 21
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 30,
+                  "1": 40
+                },
+                "fit": {
+                  "0": 201,
+                  "1": 391
+                },
+                "policy": {
+                  "0": 22,
+                  "1": 43
+                }
+              }
+            },
+            "test_rows": 635
+          },
+          {
+            "fold": 3,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 90,
+                "fit": 736,
+                "policy": 74
+              },
+              "before_routing": {
+                "calibration": 572,
+                "fit": 2663,
+                "policy": 581
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 30,
+                  "1.0": 30
+                },
+                "fit": {
+                  "0.0": 234,
+                  "1.0": 241
+                },
+                "policy": {
+                  "0.0": 30,
+                  "1.0": 16
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 30,
+                  "1": 60
+                },
+                "fit": {
+                  "0": 261,
+                  "1": 475
+                },
+                "policy": {
+                  "0": 28,
+                  "1": 46
+                }
+              }
+            },
+            "test_rows": 635
+          },
+          {
+            "fold": 4,
+            "sample_diagnostics": {
+              "after_routing": {
+                "calibration": 115,
+                "fit": 852,
+                "policy": 91
+              },
+              "before_routing": {
+                "calibration": 676,
+                "fit": 3079,
+                "policy": 696
+              },
+              "direction_classes": {
+                "calibration": {
+                  "0.0": 44,
+                  "1.0": 28
+                },
+                "fit": {
+                  "0.0": 270,
+                  "1.0": 274
+                },
+                "policy": {
+                  "0.0": 21,
+                  "1.0": 28
+                }
+              },
+              "movement_classes": {
+                "calibration": {
+                  "0": 43,
+                  "1": 72
+                },
+                "fit": {
+                  "0": 308,
+                  "1": 544
+                },
+                "policy": {
+                  "0": 42,
+                  "1": 49
+                }
+              }
+            },
+            "test_rows": 637
+          }
+        ]
+      }
+    }
+  },
+  "limitation": "Same provider and cutoff, but proportional evaluation windows differ. This establishes sample feasibility, not a causal improvement in performance or independent holdout validation."
+}

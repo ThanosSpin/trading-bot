@@ -1,0 +1,13 @@
+{
+  "focused_tests_passed": 34,
+  "saved_evaluations_reproduced": 125,
+  "checks": [
+    "Brier score",
+    "trade count",
+    "net return at 10bps"
+  ],
+  "active_artifact_count": 121,
+  "active_artifacts_unchanged": true,
+  "model_fitting_performed": false,
+  "market_data_downloads_performed": false
+}

@@ -1,0 +1,534 @@
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:239: IOError: sysctlbyname failed for 'hw.l1dcachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:239: IOError: sysctlbyname failed for 'hw.l2cachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:239: IOError: sysctlbyname failed for 'hw.l3cachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:239: IOError: sysctlbyname failed for 'hw.optional.neon'. Detail: [errno 1] Operation not permitted
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 343, in fit_policy
+    _, movement_model = _calibrate(_estimator(family, model_params, move_y),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 180, 0: 12}, calibration classes={1: 38, 0: 2}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 303, in fit_policy
+    raise ValueError("Too few rows after purging/regime routing")
+ValueError: Too few rows after purging/regime routing
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={0: 10, 1: 9}, calibration classes={0: 12, 1: 1}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 343, in fit_policy
+    _, movement_model = _calibrate(_estimator(family, model_params, move_y),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 36, 0: 4}; require at least five per calibration class
+[MONTHLY] Run ID: 20261210T000218
+[MONTHLY] Symbols: NVDA, AAPL, SPY, ABBV, PLTR
+[MONTHLY] Modes: daily, intraday_mr, intraday_mom
+[MONTHLY] Model directory: /Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/models
+[MONTHLY] Intraday history: 60d @ 15m (extended hours enabled)
+[MONTHLY] Multiclass: False
+[MONTHLY] Two-stage targets: True
+[SHADOW SETTINGS] daily_single_stage=False; intraday_calibration_sessions=None; offline_data_dir=predictive_model/data_cache
+
+========================================================================
+MONTHLY TRAINING: NVDA/daily
+========================================================================
+[DATA] NVDA/daily: 752 rows
+[TARGET DIAGNOSTICS] mode=daily horizon_bars=1 min_move=0.00200 eligible=751 labeled=704 neutral=47 neutral_rate=6.26%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.83%
+[FAILED] NVDA/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 180, 0: 12}, calibration classes={1: 38, 0: 2}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: NVDA/intraday_mr
+========================================================================
+[DATA] NVDA/intraday_mr: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mr horizon_bars=4 min_move=0.00200 eligible=792 labeled=448 neutral=344 neutral_rate=43.43%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mr stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+[FAILED] NVDA/intraday_mr: ValueError: Too few rows after purging/regime routing
+
+========================================================================
+MONTHLY TRAINING: NVDA/intraday_mom
+========================================================================
+[DATA] NVDA/intraday_mom: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mom horizon_bars=4 min_move=0.00200 eligible=792 labeled=448 neutral=344 neutral_rate=43.43%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] NVDA/intraday_mom stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+[FAILED] NVDA/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 10, 1: 9}, calibration classes={0: 12, 1: 1}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: AAPL/daily
+========================================================================
+[DATA] AAPL/daily: 752 rows
+[TARGET DIAGNOSTICS] mode=daily horizon_bars=1 min_move=0.00200 eligible=751 labeled=652 neutral=99 neutral_rate=13.18%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.83%
+[FAILED] AAPL/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 36, 0: 4}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: AAPL/intraday_mr
+========================================================================
+[DATA] AAPL/intraday_mr: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mr horizon_bars=4 min_move=0.00200 eligible=792 labeled=376 neutral=416 neutral_rate=52.53%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={1: 13, 0: 8}, calibration classes={0: 7}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={0: 8, 1: 6}, calibration classes={0: 6, 1: 1}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={1: 36, 0: 21}, calibration classes={1: 6, 0: 4}; require at least five per calibration class
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mr stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+[FAILED] AAPL/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 13, 0: 8}, calibration classes={0: 7}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: AAPL/intraday_mom
+========================================================================
+[DATA] AAPL/intraday_mom: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mom horizon_bars=4 min_move=0.00200 eligible=792 labeled=376 neutral=416 neutral_rate=52.53%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] AAPL/intraday_mom stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+[FAILED] AAPL/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 8, 1: 6}, calibration classes={0: 6, 1: 1}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: SPY/daily
+========================================================================
+[DATA] SPY/daily: 752 rows
+[TARGET DIAGNOSTICS] mode=daily horizon_bars=1 min_move=0.00200 eligible=751 labeled=576 neutral=175 neutral_rate=23.30%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.83%
+[PROMOTION GATE] SPY/daily: rejected (absolute_gate, overlap=0)
+[REJECTED] SPY/daily: candidate probabilities do not beat the fit-only base-rate forecast; candidate independent holdout net return is not positive; candidate holdout probabilities do not beat the fit-only base rate; candidate requires execution replay or paper validation tied to this artifact
+[STAGED] SPY/daily: /Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/models/.monthly_retrain_staging/20261210T000218/SPY_daily_xgb.pkl
+
+========================================================================
+MONTHLY TRAINING: SPY/intraday_mr
+========================================================================
+[DATA] SPY/intraday_mr: 1548 rows
+[TARGET DIAGNOSTICS] mode=intraday_mr horizon_bars=4 min_move=0.00050 eligible=1308 labeled=979 neutral=329 neutral_rate=25.15%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_core_ohlcv_drop session=regular rows=1548 kept=1548 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_core_ohlcv_drop session=regular rows=1548 kept=1548 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_all_feature_drop session=regular rows=1526 kept=1499 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_all_feature_drop session=regular rows=1499 kept=1499 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mr stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.04%
+[FAILED] SPY/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 36, 0: 21}, calibration classes={1: 6, 0: 4}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: SPY/intraday_mom
+========================================================================
+[DATA] SPY/intraday_mom: 1548 rows
+[TARGET DIAGNOSTICS] mode=intraday_mom horizon_bars=4 min_move=0.00200 eligible=1308 labeled=385 neutral=923 neutral_rate=70.57%
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={1: 3, 0: 3}, calibration classes={1: 1}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 343, in fit_policy
+    _, movement_model = _calibrate(_estimator(family, model_params, move_y),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 37, 0: 3}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={1: 19, 0: 6}, calibration classes={0: 1}; require at least five per calibration class
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_core_ohlcv_drop session=regular rows=1548 kept=1548 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_core_ohlcv_drop session=regular rows=1548 kept=1548 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_all_feature_drop session=regular rows=1526 kept=1499 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_all_feature_drop session=regular rows=1499 kept=1499 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] SPY/intraday_mom stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.04%
+[FAILED] SPY/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={1: 3, 0: 3}, calibration classes={1: 1}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: ABBV/daily
+========================================================================
+[DATA] ABBV/daily: 752 rows
+[TARGET DIAGNOSTICS] mode=daily horizon_bars=1 min_move=0.00200 eligible=751 labeled=648 neutral=103 neutral_rate=13.72%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.83%
+[FAILED] ABBV/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 37, 0: 3}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: ABBV/intraday_mr
+========================================================================
+[DATA] ABBV/intraday_mr: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mr horizon_bars=4 min_move=0.00200 eligible=792 labeled=442 neutral=350 neutral_rate=44.19%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mr stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+[FAILED] ABBV/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 19, 0: 6}, calibration classes={0: 1}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: ABBV/intraday_mom
+========================================================================
+[DATA] ABBV/intraday_mom: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mom horizon_bars=4 min_move=0.00200 eligible=792 labeled=442 neutral=350 neutral_rate=44.19%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] ABBV/intraday_mom stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={0: 13, 1: 8}, calibration classes={0: 2, 1: 2}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 343, in fit_policy
+    _, movement_model = _calibrate(_estimator(family, model_params, move_y),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 176, 0: 16}, calibration classes={1: 38, 0: 2}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={1: 21, 0: 13}, calibration classes={0: 4, 1: 3}; require at least five per calibration class
+Traceback (most recent call last):
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/monthly_model_retrain.py", line 272, in _train_to_stage
+    artifact = train_model(
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/model_xgb.py", line 838, in train_model
+    return train_binary_artifact(df, symbol, mode, use_two_stage, benchmark_df,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 550, in train_binary_artifact
+    evaluations = evaluate_policies(development, actual, returns, ends.reindex(development.index),
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 431, in evaluate_policies
+    policy = fit_policy(development, actual, training_target, movement_target,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 338, in fit_policy
+    base, model = _calibrate(estimator, fit_labeled[features], fit_y,
+  File "/Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/predictive_model/policy_validation.py", line 174, in _calibrate
+    raise ValueError(f"Insufficient calibration evidence ({stage}): fit classes={y_fit.value_counts().to_dict()}, "
+ValueError: Insufficient calibration evidence (direction): fit classes={0: 16, 1: 14}, calibration classes={0: 3, 1: 1}; require at least five per calibration class
+[FAILED] ABBV/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 13, 1: 8}, calibration classes={0: 2, 1: 2}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: PLTR/daily
+========================================================================
+[DATA] PLTR/daily: 752 rows
+[TARGET DIAGNOSTICS] mode=daily horizon_bars=1 min_move=0.00200 eligible=751 labeled=697 neutral=54 neutral_rate=7.19%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.83%
+[FAILED] PLTR/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 176, 0: 16}, calibration classes={1: 38, 0: 2}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: PLTR/intraday_mr
+========================================================================
+[DATA] PLTR/intraday_mr: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mr horizon_bars=4 min_move=0.00200 eligible=792 labeled=569 neutral=223 neutral_rate=28.16%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mr stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+[FAILED] PLTR/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 21, 0: 13}, calibration classes={0: 4, 1: 3}; require at least five per calibration class
+
+========================================================================
+MONTHLY TRAINING: PLTR/intraday_mom
+========================================================================
+[DATA] PLTR/intraday_mom: 936 rows
+[TARGET DIAGNOSTICS] mode=intraday_mom horizon_bars=4 min_move=0.00200 eligible=792 labeled=569 neutral=223 neutral_rate=28.16%
+[FEATURES] Adding enhanced indicators...
+[FEATURES] ✅ Enhanced indicators added
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_core_ohlcv_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_core_ohlcv_drop session=regular rows=936 kept=936 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_core_ohlcv_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_core_ohlcv_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_all_feature_drop session=regular rows=914 kept=887 dropped=27 top_missing=ema_50=27/27, macd_hist=11/27, macd_signal=11/27, macd=3/27, aroon_down=3/27, aroon_indicator=3/27, aroon_up=3/27
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=before_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_all_feature_drop session=premarket rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_all_feature_drop session=regular rows=887 kept=887 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_all_feature_drop session=after_hours rows=0 kept=0 dropped=0
+[FEATURE SESSION COVERAGE] PLTR/intraday_mom stage=after_all_feature_drop session=closed rows=0 kept=0 dropped=0
+[SPY-FEATURES] Added 5 SPY regime features | spy_ret10d=0.02%
+[FAILED] PLTR/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 16, 1: 14}, calibration classes={0: 3, 1: 1}; require at least five per calibration class
+[MONTHLY] Report: /Users/thanosspinoulas/Desktop/Desktop - Thanos’s Laptop/TS/trading_bot/logs/monthly_retrain/monthly_retrain_20261210T000218.json
+[MONTHLY] SHADOW RUN INCOMPLETE - no active artifacts were replaced.
+  - NVDA/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 180, 0: 12}, calibration classes={1: 38, 0: 2}; require at least five per calibration class
+  - NVDA/intraday_mr: ValueError: Too few rows after purging/regime routing
+  - NVDA/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 10, 1: 9}, calibration classes={0: 12, 1: 1}; require at least five per calibration class
+  - AAPL/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 36, 0: 4}; require at least five per calibration class
+  - AAPL/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 13, 0: 8}, calibration classes={0: 7}; require at least five per calibration class
+  - AAPL/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 8, 1: 6}, calibration classes={0: 6, 1: 1}; require at least five per calibration class
+  - SPY/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 36, 0: 21}, calibration classes={1: 6, 0: 4}; require at least five per calibration class
+  - SPY/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={1: 3, 0: 3}, calibration classes={1: 1}; require at least five per calibration class
+  - ABBV/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 165, 0: 27}, calibration classes={1: 37, 0: 3}; require at least five per calibration class
+  - ABBV/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 19, 0: 6}, calibration classes={0: 1}; require at least five per calibration class
+  - ABBV/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 13, 1: 8}, calibration classes={0: 2, 1: 2}; require at least five per calibration class
+  - PLTR/daily: ValueError: Insufficient calibration evidence (movement_gate): fit classes={1: 176, 0: 16}, calibration classes={1: 38, 0: 2}; require at least five per calibration class
+  - PLTR/intraday_mr: ValueError: Insufficient calibration evidence (direction): fit classes={1: 21, 0: 13}, calibration classes={0: 4, 1: 3}; require at least five per calibration class
+  - PLTR/intraday_mom: ValueError: Insufficient calibration evidence (direction): fit classes={0: 16, 1: 14}, calibration classes={0: 3, 1: 1}; require at least five per calibration class
