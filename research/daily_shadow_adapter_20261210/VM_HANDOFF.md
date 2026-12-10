@@ -52,3 +52,17 @@ python daily_shadow_handoff.py package --snapshot --bundle logs/daily-shadow-vm-
 ```
 
 This uses SQLite's atomic backup API and inventories the backed-up event head. It is marked `live_snapshot: true` and is for verification only. The laptop remains authoritative. Never start a second worker on this snapshot while the laptop continues; a final stopped-source bundle is required for cutover.
+
+## Normal-Terminal deployment launcher
+
+When the agent workspace cannot access SSH authentication or control sockets, run the prepared launcher from a normal laptop Terminal:
+
+```sh
+python3 deploy_daily_shadow_vm.py
+```
+
+It requires the user-authenticated, host-fingerprint-pinned SSH master at `/tmp/daily-shadow-vm-session/control` and the prepared source Git bundle at `logs/daily-shadow-vm-code.bundle`. The origin branch and bundle commit must agree. The launcher transfers a hash-checked source bundle, avoiding a need to add GitHub credentials on the VM. It clones into `~/trading-bot-daily-shadow-COMMIT`, installs a dedicated venv under `~/.venvs/`, runs the 19 daily-shadow tests and checks SIP access using a symlink to the existing VM `.env`. Use `--vm-env-file /existing/path/.env` if the credential file cannot be located unambiguously. Nothing copies credentials from the laptop.
+
+The launcher first tests a live snapshot, then stops the laptop worker and transfers a fresh final journal. It starts the VM only after final verification, waits for a healthy heartbeat and writes the observed VM status to `logs/vm-deploy-TIMESTAMP/deployment.json`. It refuses an existing VM shadow worker. If pre-activation cutover fails, it restarts the previous laptop worker when safe. After any VM activation attempt, it leaves the laptop stopped if the result is uncertain, avoiding two authoritative workers. It never updates the production checkout, production Python environment or existing schedulers. No reboot service is installed.
+
+Use `python3 deploy_daily_shadow_vm.py --preflight-only` to install and test without stopping the laptop or starting a VM worker. Four deployment safety tests additionally cover shared-session failure without fallback, source-stop failure, exact transport and rejection of overwrites and symlinks.

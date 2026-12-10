@@ -117,7 +117,8 @@ def main():
             value['worker_status']=json.loads(status.read_text())
             age=(utc_now()-pd.Timestamp(value['worker_status']['heartbeat'])).total_seconds()
             value['worker_heartbeat_age_seconds']=age
-            value['worker_healthy']=bool(value['worker_running'] and 0<=age<=180 and not value['worker_status'].get('last_error'))
+            value['worker_healthy']=bool(value['worker_running'] and 0<=age<=180
+                and 'result' in value['worker_status'] and not value['worker_status'].get('last_error'))
         print(json.dumps(value,indent=2));return
     if args.command=='health':
         adapter.artifacts();checked=0
