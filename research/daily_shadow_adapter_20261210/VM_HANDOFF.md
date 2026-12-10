@@ -66,3 +66,11 @@ It requires the user-authenticated, host-fingerprint-pinned SSH master at `/tmp/
 The launcher first tests a live snapshot, then stops the laptop worker and transfers a fresh final journal. It starts the VM only after final verification, waits for a healthy heartbeat and writes the observed VM status to `logs/vm-deploy-TIMESTAMP/deployment.json`. It refuses an existing VM shadow worker. If pre-activation cutover fails, it restarts the previous laptop worker when safe. After any VM activation attempt, it leaves the laptop stopped if the result is uncertain, avoiding two authoritative workers. It never updates the production checkout, production Python environment or existing schedulers. No reboot service is installed.
 
 Use `python3 deploy_daily_shadow_vm.py --preflight-only` to install and test without stopping the laptop or starting a VM worker. Four deployment safety tests additionally cover shared-session failure without fallback, source-stop failure, exact transport and rejection of overwrites and symlinks.
+
+### VM interpreter discovery
+
+The launcher probes interpreter versions and `venv`/`ensurepip` support before choosing a runtime. It searches common bot environments, Conda environments and Python 3.10–3.13 executables; unsupported system Python is never selected merely because the file exists. `--vm-python /absolute/path/python` explicitly selects an existing interpreter and fails if it is unsuitable.
+
+If no supported interpreter exists, the launcher installs Python 3.10 into `~/.local/share/tradingbot-shadow-python` using pinned uv 0.9.18 from its SHA-256-verified PyPI Linux wheel. The uv binary, cache and optional executable links stay in the shadow bootstrap's private directories; no shell profile, system Python, production environment or global PATH is modified. This fallback requires outbound HTTPS to PyPI and Astral's Python distribution host. Use `--no-managed-python` to report the inventory and stop instead. The download receipt records the uv wheel/binary hashes and Python path. Discovery/bootstrap failures occur before source-worker cutover.
+
+References: https://docs.astral.sh/uv/guides/install-python/ and https://docs.astral.sh/uv/reference/storage/ .

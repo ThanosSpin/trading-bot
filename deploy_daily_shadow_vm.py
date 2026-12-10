@@ -8,6 +8,7 @@ updates the live checkout, production environment, model files or cron jobs.
 import argparse
 import datetime as dt
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ import time
 ROOT=Path(__file__).resolve().parent
 REMOTE='https://github.com/ThanosSpin/trading-bot.git'
 BRANCH='research/daily-shadow-vm'
+from daily_shadow_vm_python import interpreter_inventory,install_shadow_python
 HOST='thanosspinoulas@compute.2280752642261862300'
 
 
@@ -84,6 +86,8 @@ def main():
     default_python=Path.home()/'anaconda3/envs/tradingbot_env/bin/python'
     p.add_argument('--local-python',type=Path,default=default_python if default_python.exists() else Path(sys.executable))
     p.add_argument('--source-store',type=Path,default=ROOT/'logs/daily_shadow')
+    p.add_argument('--vm-python',help='Explicit existing VM Python 3.10-3.13 with venv support')
+    p.add_argument('--no-managed-python',action='store_true',help='Stop if no suitable interpreter exists instead of installing private Python 3.10')
     p.add_argument('--vm-env-file',help='Existing VM .env path; never copied from the laptop')
     p.add_argument('--code-bundle',type=Path,default=ROOT/'logs/daily-shadow-vm-code.bundle',help='Verified source Git bundle, prepared with the pushed checkpoint')
     p.add_argument('--preflight-only',action='store_true',help='Install and verify; keep the laptop authoritative')
@@ -93,9 +97,18 @@ def main():
     if len(revision)!=40 or any(c not in '0123456789abcdef' for c in revision):raise ValueError('Invalid origin revision')
     bundle_revision=run(['git','bundle','list-heads',args.code_bundle,'refs/heads/'+BRANCH],capture=True).split()[0]
     if bundle_revision!=revision:raise RuntimeError('Source bundle does not match the current origin checkpoint')
-    info=remote.python('''import json,shutil,sys\nfrom pathlib import Path\nhome=Path.home();workers=[]\nfor path in Path("/proc").glob("[0-9]*/cmdline"):\n try:\n  words=path.read_bytes().split(b"\\0")\n  if b"watch" in words and any(Path(w.decode(errors="replace")).name=="daily_shadow_adapter.py" for w in words):workers.append(path.parent.name)\n except (OSError,ValueError):pass\nchoices=[shutil.which("python3.10"),str(home/"anaconda3/envs/tradingbot_env/bin/python"),str(home/"miniconda3/envs/tradingbot_env/bin/python"),sys.executable]\npython=next(x for x in choices if x and Path(x).exists())\nprint(json.dumps({"home":str(home),"python":python,"free_disk_bytes":shutil.disk_usage(home).free,"existing_shadow_workers":workers}))\n''')
+    probe=inspect.getsource(interpreter_inventory)+'\nimport json\nprint(json.dumps(interpreter_inventory('+repr(args.vm_python)+')))\n'
+    info=remote.python(probe)
     if info['existing_shadow_workers']:raise RuntimeError('An existing VM shadow worker must be reconciled before deployment')
     if info['free_disk_bytes']<3*1024**3:raise RuntimeError('Less than 3GiB free disk; stop before dependency installation')
+    print('VM interpreter inventory:',json.dumps(info['interpreters']),flush=True)
+    if info['python'] is None:
+        if args.vm_python or args.no_managed_python:raise RuntimeError('No supported VM interpreter with venv/ensurepip; see inventory or use --vm-python')
+        print('Installing private Python 3.10 for shadow only; system/live Python stays unchanged.',flush=True)
+        bootstrap=inspect.getsource(install_shadow_python)+'\nimport json\nprint(json.dumps(install_shadow_python('+repr(info['home'])+')))\n'
+        receipt=remote.python(bootstrap);info['python']=receipt['python'];info['managed_python']=receipt
+        check=remote.python(inspect.getsource(interpreter_inventory)+'\nimport json\nprint(json.dumps(interpreter_inventory('+repr(info['python'])+')))\n')
+        if not check['python']:raise RuntimeError('Managed interpreter failed verification')
     home=info['home'];checkout=f'{home}/trading-bot-daily-shadow-{revision[:12]}'
     venv=f'{home}/.venvs/daily-shadow-{revision[:12]}';python=f'{venv}/bin/python'
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -157,6 +170,7 @@ if [ -L {q(link)} ]; then test "$(readlink {q(link)})" = {q(env_path)}; else tes
             if time.monotonic()>=deadline:raise RuntimeError('VM worker did not become healthy; laptop remains stopped')
             time.sleep(2)
         result={'revision':revision,'vm_checkout':checkout,'vm_python':python,'vm_store':target+'/store',
+                'vm_base_python':info['python'],'managed_python':info.get('managed_python'),
                 'vm_artifacts':target+'/artifacts','transferred_journal_head':metadata['journal_head'],
                 'transferred_events':metadata['events'],'vm_status':status,'source_worker_running':local_status(args.local_python,args.source_store)['worker_running'],
                 'production_changes':False,'reboot_service_installed':False}
