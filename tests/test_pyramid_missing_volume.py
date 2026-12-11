@@ -1,12 +1,23 @@
 """Missing volume is optional; measured low volume and other vetoes still apply."""
 import unittest
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
 import strategy
 
 
+class _RegularSessionClock(datetime):
+    @classmethod
+    def now(cls,tz=None):
+        value=datetime(2026,12,11,15,0,tzinfo=timezone.utc)
+        return value.astimezone(tz) if tz else value.replace(tzinfo=None)
+
+
 class PyramidMissingVolumeTests(unittest.TestCase):
-    def setUp(self):strategy.reset_session_state()
+    def setUp(self):
+        for name,value in [('_dt',_RegularSessionClock),('save_session_state',lambda:None)]:
+            guard=patch.object(strategy,name,value);guard.start();self.addCleanup(guard.stop)
+        strategy.reset_session_state()
 
     def decision(self,volume=None,*,include_volume=True,probability=.5668222689569299,price=101.,**overrides):
         data={'decision_threshold':.50,'session_return':.01,'intraday_mom':.005,
