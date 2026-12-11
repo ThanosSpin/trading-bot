@@ -23,6 +23,7 @@ ROOT=Path(__file__).resolve().parent
 REMOTE='https://github.com/ThanosSpin/trading-bot.git'
 BRANCH='research/daily-shadow-vm'
 from daily_shadow_vm_python import interpreter_inventory,install_shadow_python
+from daily_shadow_vm_diagnostics import vm_diagnostics,matching_shadow_venv
 HOST='thanosspinoulas@compute.2280752642261862300'
 
 
@@ -79,6 +80,15 @@ def receive_file(remote,source,destination):
     remote.execute('python3 -c '+shlex.quote(script)+' '+shlex.quote(destination)+' '+checksum,input=body)
 
 
+def logged_phase(remote,script,path):
+    """Retain output/exit status on the VM even when the SSH stream fails."""
+    q=shlex.quote
+    result=q(str(Path(path).with_suffix('.exitcode')))
+    command=(f'set +e\n( set -eu\n{script}\n) >{q(path)} 2>&1\n'
+             f'rc=$?\nprintf \'%s\\n\' "$rc" >{result}\ntail -n 80 {q(path)}\nexit "$rc"')
+    remote.execute(command)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--control-socket',type=Path,default=Path('/tmp/daily-shadow-vm-session/control'))
@@ -90,8 +100,21 @@ def main():
     p.add_argument('--no-managed-python',action='store_true',help='Stop if no suitable interpreter exists instead of installing private Python 3.10')
     p.add_argument('--vm-env-file',help='Existing VM .env path; never copied from the laptop')
     p.add_argument('--code-bundle',type=Path,default=ROOT/'logs/daily-shadow-vm-code.bundle',help='Verified source Git bundle, prepared with the pushed checkpoint')
+    p.add_argument('--diagnose-only',action='store_true',help='Save read-only VM resource and phase-log diagnostics, then exit')
+    p.add_argument('--vm-venv',help='Reuse an exact pinned environment under ~/.venvs/daily-shadow-*')
     p.add_argument('--preflight-only',action='store_true',help='Install and verify; keep the laptop authoritative')
     args=p.parse_args();remote=Remote(args.control_socket,args.host);remote.check()
+    diagnostic=remote.python(inspect.getsource(vm_diagnostics)+'\nimport json\nprint(json.dumps(vm_diagnostics()))\n')
+    diagnostic_path=ROOT/'logs'/('vm-diagnostics-'+dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'.json')
+    diagnostic_path.parent.mkdir(exist_ok=True)
+    diagnostic_path.write_text(json.dumps(diagnostic,indent=2)+'\n')
+    print('VM diagnostics:',diagnostic_path,flush=True)
+    if args.diagnose_only:
+        print(json.dumps(diagnostic,indent=2));return
+    memory=diagnostic['memory_bytes']
+    if memory and memory.get('MemAvailable',0)<384*1024**2 and memory.get('SwapFree',0)<512*1024**2:
+        raise RuntimeError('VM memory headroom is low; inspect diagnostics before running tests. No source worker was stopped.')
+
     run([args.local_python,'-c','import catboost, pandas, pyarrow; import predictive_model.daily_shadow'],cwd=ROOT)
     revision=run(['git','ls-remote',REMOTE,'refs/heads/'+BRANCH],capture=True).split()[0]
     if len(revision)!=40 or any(c not in '0123456789abcdef' for c in revision):raise ValueError('Invalid origin revision')
@@ -100,7 +123,7 @@ def main():
     probe=inspect.getsource(interpreter_inventory)+'\nimport json\nprint(json.dumps(interpreter_inventory('+repr(args.vm_python)+')))\n'
     info=remote.python(probe)
     if info['existing_shadow_workers']:raise RuntimeError('An existing VM shadow worker must be reconciled before deployment')
-    if info['free_disk_bytes']<3*1024**3:raise RuntimeError('Less than 3GiB free disk; stop before dependency installation')
+    if info['free_disk_bytes']<512*1024**2:raise RuntimeError('Less than 512MiB free disk; stop before deployment')
     print('VM interpreter inventory:',json.dumps(info['interpreters']),flush=True)
     if info['python'] is None:
         if args.vm_python or args.no_managed_python:raise RuntimeError('No supported VM interpreter with venv/ensurepip; see inventory or use --vm-python')
@@ -110,7 +133,11 @@ def main():
         check=remote.python(inspect.getsource(interpreter_inventory)+'\nimport json\nprint(json.dumps(interpreter_inventory('+repr(info['python'])+')))\n')
         if not check['python']:raise RuntimeError('Managed interpreter failed verification')
     home=info['home'];checkout=f'{home}/trading-bot-daily-shadow-{revision[:12]}'
-    venv=f'{home}/.venvs/daily-shadow-{revision[:12]}';python=f'{venv}/bin/python'
+    expected={line.split('==')[0]:line.split('==')[1] for line in (ROOT/'requirements-daily-shadow.txt').read_text().splitlines() if '==' in line and not line.startswith('#')}
+    reuse=remote.python(inspect.getsource(matching_shadow_venv)+'\nimport json\nprint(json.dumps(matching_shadow_venv('+repr(home)+','+repr(expected)+','+repr(args.vm_venv)+')))\n')
+    if not reuse and info['free_disk_bytes']<3*1024**3:raise RuntimeError('Fresh dependency installation requires 3GiB free disk; no matching shadow environment was found')
+    venv=reuse or f'{home}/.venvs/daily-shadow-{revision[:12]}';python=f'{venv}/bin/python'
+    if reuse:print('Reusing verified shadow environment:',venv,flush=True)
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     parent=ROOT/'logs'/f'vm-deploy-{stamp}';parent.mkdir(parents=True,exist_ok=False)
     destination=f'{home}/daily-shadow-handoffs/{stamp}'
@@ -125,10 +152,13 @@ test -z "$(git status --porcelain)"
 git remote set-url origin {q(REMOTE)}
 {q(info['python'])} -c 'import sys; assert (3,10) <= sys.version_info[:2] < (3,14), "Use Python 3.10-3.13 for the pinned shadow dependencies"'
 if [ ! -e {q(venv)} ]; then {q(info['python'])} -m venv {q(venv)}; fi
-{q(python)} -m pip install -r requirements-daily-shadow.txt
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 {q(python)} -m unittest tests.test_daily_shadow tests.test_daily_broad_training tests.test_daily_portfolio_nav tests.test_daily_training_mix
+{q(python)} -m pip install --no-cache-dir -r requirements-daily-shadow.txt
 '''
-    remote.execute(setup)
+    print('VM installation log:',destination+'/install.log',flush=True)
+    logged_phase(remote,setup,destination+'/install.log')
+    tests='\n'.join('OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 '+shlex.join(['nice','-n','10',python,'-m','unittest',module]) for module in ['tests.test_daily_shadow','tests.test_daily_broad_training','tests.test_daily_portfolio_nav','tests.test_daily_training_mix'])
+    print('VM validation log:',destination+'/tests.log',flush=True)
+    logged_phase(remote,'cd '+q(checkout)+'\n'+tests,destination+'/tests.log')
     env_path=args.vm_env_file
     if env_path is None:
         paths=remote.python('''import json\nfrom pathlib import Path\nhome=Path.home();paths=[home/"trading-bot/.env",home/"trading_bot/.env"]\nprint(json.dumps([str(p) for p in paths if p.is_file()]))\n''')
@@ -185,4 +215,10 @@ if [ -L {q(link)} ]; then test "$(readlink {q(link)})" = {q(env_path)}; else tes
             print('VM activation was attempted. Laptop stays stopped to prevent duplicate authoritative workers. Check the VM before rollback.',file=sys.stderr)
         raise
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    try:main()
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode==255:
+            print('SSH transport failed (255); this does not establish a model/test failure. Remote phase logs are retained. Reconnect if needed, then run --diagnose-only before retrying.',file=sys.stderr)
+        else:print('Deployment command failed with exit code '+str(exc.returncode)+'. Review the reported phase log.',file=sys.stderr)
+        sys.exit(exc.returncode if 0<exc.returncode<256 else 1)
