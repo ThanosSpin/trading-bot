@@ -1918,9 +1918,12 @@ def should_trade(
         )
         failed_confirmations = []
         for label, value, minimum, inclusive in confirmation_checks:
-            failed = value is None or (
-                value < minimum if inclusive else value <= minimum
-            )
+            # Missing/invalid volume is not evidence of weak participation.
+            # Keep the threshold as a veto only for a measured finite ratio.
+            if value is None or not np.isfinite(value):
+                explain += "Time-normalized volume unavailable; volume check skipped. "
+                continue
+            failed = value < minimum if inclusive else value <= minimum
             if failed:
                 detail = "unavailable" if value is None else f"{value:.3%}"
                 operator = ">=" if inclusive else ">"
