@@ -1,0 +1,111 @@
+import unittest
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+from predictive_model.model_xgb import (
+    _artifact_age_days,
+    _artifact_has_validated_extended_scope,
+)
+from train_model.revalidate_intraday_champions import (
+    apply_data_freshness_gate,
+    evaluate_scope,
+)
+
+
+class ChampionRevalidationTests(unittest.TestCase):
+    def test_passing_scope_refreshes_only_that_scope_age(self):
+        recent = datetime.now(timezone.utc).isoformat()
+        artifact = {
+            "trained_at": "2026-01-01T00:00:00+00:00",
+            "champion_revalidation": {
+                "version": 1,
+                "scopes": {
+                    "regular": {
+                        "accepted": True,
+                        "validation_data_through": recent,
+                    }
+                },
+            },
+        }
+
+        self.assertLess(_artifact_age_days(artifact, "regular"), 1.0)
+        self.assertGreater(_artifact_age_days(artifact, "after_hours"), 300.0)
+
+    def test_extended_scope_requires_training_or_passing_revalidation(self):
+        artifact = {
+            "extended_hours_trained": False,
+            "champion_revalidation": {
+                "version": 1,
+                "scopes": {
+                    "premarket": {
+                        "accepted": True,
+                        "validation_data_through": datetime.now(
+                            timezone.utc
+                        ).isoformat(),
+                    },
+                    "after_hours": {
+                        "accepted": False,
+                        "validation_data_through": datetime.now(
+                            timezone.utc
+                        ).isoformat(),
+                    },
+                },
+            },
+        }
+
+        self.assertTrue(_artifact_has_validated_extended_scope(artifact, "premarket"))
+        self.assertFalse(_artifact_has_validated_extended_scope(artifact, "after_hours"))
+
+    def test_scope_acceptance_requires_multiple_sessions_and_positive_net_result(self):
+        labels = np.tile([0, 1], 60)
+        probabilities = np.where(labels == 1, 0.9, 0.1)
+        returns = np.where(labels == 1, 0.01, -0.01)
+        dates = np.repeat(
+            [f"2026-11-{day:02d}" for day in range(1, 13)], 10
+        )
+
+        result = evaluate_scope(
+            labels,
+            probabilities,
+            returns,
+            dates,
+            threshold=0.55,
+            cost_bps=10.0,
+        )
+
+        self.assertTrue(result["accepted"], result["reasons"])
+        self.assertEqual(result["samples"], 120)
+        self.assertEqual(result["sessions"], 12)
+
+    def test_scope_rejects_insufficient_recent_sample_even_with_good_scores(self):
+        labels = np.tile([0, 1], 20)
+        probabilities = np.where(labels == 1, 0.9, 0.1)
+        returns = np.where(labels == 1, 0.01, -0.01)
+        dates = np.repeat([f"2026-11-{day:02d}" for day in range(1, 5)], 10)
+
+        result = evaluate_scope(
+            labels,
+            probabilities,
+            returns,
+            dates,
+            threshold=0.55,
+            cost_bps=10.0,
+        )
+
+        self.assertFalse(result["accepted"])
+        self.assertTrue(any("samples" in reason or "sessions" in reason for reason in result["reasons"]))
+
+    def test_scope_rejects_old_validation_data(self):
+        result = {"accepted": True, "reasons": []}
+        old = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=8)
+
+        result = apply_data_freshness_gate(result, old)
+
+        self.assertFalse(result["accepted"])
+        self.assertTrue(any("older than" in reason for reason in result["reasons"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

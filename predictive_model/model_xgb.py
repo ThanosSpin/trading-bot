@@ -2,7 +2,7 @@
 import os
 import traceback
 import warnings
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Tuple, Union
 from pathlib import Path
 
@@ -751,23 +751,62 @@ def _log_intraday_session_coverage(
     )
 
 
-def _artifact_age_days(artifact: dict):
+def _validated_revalidation_scope(artifact: dict, session_scope: Optional[str]):
+    """Return a passing, dated champion-revalidation scope, if one exists."""
+    if not artifact or not session_scope:
+        return None
+    revalidation = artifact.get("champion_revalidation") or {}
+    if revalidation.get("version") != 1:
+        return None
+    scope = (revalidation.get("scopes") or {}).get(str(session_scope).lower())
+    if not isinstance(scope, dict) or not scope.get("accepted"):
+        return None
+    data_through = scope.get("validation_data_through")
+    if not data_through:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(data_through).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        if parsed.astimezone(timezone.utc) > datetime.now(timezone.utc) + timedelta(
+            minutes=15
+        ):
+            return None
+        return scope
+    except (TypeError, ValueError):
+        return None
+
+
+def _artifact_age_days(artifact: dict, session_scope: Optional[str] = None):
     if not artifact:
         return None
 
-    trained_at = artifact.get("trained_at")
-    if not trained_at:
+    freshness_timestamp = artifact.get("trained_at")
+    validated_scope = _validated_revalidation_scope(artifact, session_scope)
+    if validated_scope is not None:
+        freshness_timestamp = validated_scope.get("validation_data_through")
+    if not freshness_timestamp:
         return None
 
     try:
-        dt = datetime.fromisoformat(str(trained_at).replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(str(freshness_timestamp).replace("Z", "+00:00"))
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
         now = datetime.now(timezone.utc)
         return (now - dt).total_seconds() / 86400.0
     except Exception as e:
-        print(f"[WARN] Could not parse trained_at={trained_at!r}: {e}")
+        print(
+            "[WARN] Could not parse model freshness "
+            f"timestamp={freshness_timestamp!r}: {e}"
+        )
         return None
+
+
+def _artifact_has_validated_extended_scope(artifact: dict, session_scope: str) -> bool:
+    """Allow an extended session only when trained or independently revalidated."""
+    if bool((artifact or {}).get("extended_hours_trained")):
+        return True
+    return _validated_revalidation_scope(artifact, session_scope) is not None
 
 
 def _artifact_is_fresh(
@@ -2655,6 +2694,13 @@ def compute_signals(
     market_session = get_market_session()
     results["market_session"] = market_session
     is_extended_session = market_session in {"pre_market", "after_hours"}
+    validation_scope = (
+        "premarket"
+        if market_session == "pre_market"
+        else "after_hours"
+        if market_session == "after_hours"
+        else "regular"
+    )
     results["extended_hours_model_ready"] = not is_extended_session
     if is_extended_session:
         results["intraday_momentum_fresh"] = False
@@ -2678,7 +2724,7 @@ def compute_signals(
         if model_obj is None:
             continue
 
-        age = _artifact_age_days(model_obj)
+        age = _artifact_age_days(model_obj, session_scope=validation_scope)
         max_age_days = (
             EXTENDED_HOURS_MAX_INTRADAY_MODEL_AGE_DAYS
             if is_extended_session
@@ -3237,19 +3283,25 @@ def compute_signals(
                 rejected_extended = [
                     name
                     for name, artifact in candidate_models
-                    if not bool((artifact or {}).get("extended_hours_trained"))
+                    if not _artifact_has_validated_extended_scope(
+                        artifact, validation_scope
+                    )
                 ]
                 candidate_models = [
                     (name, artifact)
                     for name, artifact in candidate_models
-                    if bool((artifact or {}).get("extended_hours_trained"))
+                    if _artifact_has_validated_extended_scope(
+                        artifact, validation_scope
+                    )
                 ]
                 fresh_names = {name for name, _, _ in fresh_models}
                 diagnostic_only_models = [
                     (name, artifact)
                     for name, artifact, _, _ in ordered_candidates
                     if name in fresh_names
-                    and not bool((artifact or {}).get("extended_hours_trained"))
+                    and not _artifact_has_validated_extended_scope(
+                        artifact, validation_scope
+                    )
                 ]
                 results["extended_hours_model_ready"] = bool(candidate_models)
                 if rejected_extended:
