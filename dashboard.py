@@ -2978,12 +2978,15 @@ if os.path.exists(portfolio_path):
 
                     # Reuse the most recently calculated fee result.
                     r = fee_result
+                    net_account_flows = ending_capital_base - opening_period_capital
 
                     st.markdown(f"""
-                **Starting Capital:** ${r['starting_capital']:,.2f}
+                **Fee Capital Base (time-weighted):** ${r['starting_capital']:,.2f}
 
                 **Actual Return:** {r['period_return_pct']:.2f}%
 
+                - Opening after-fee capital: **${opening_period_capital:,.2f}**
+                - Net account cash flows: **${net_account_flows:+,.2f}**
                 - Gross Profit: **${r['gross_profit']:,.2f}**
                 - Resource Fee: **${r['resource_fee']:,.2f}**
                 - Hurdle Profit: **${r['hurdle_profit']:,.2f}**
@@ -2991,6 +2994,8 @@ if os.path.exists(portfolio_path):
                 - Performance Fee: **${r['performance_fee']:,.2f}**
                 - Total Fees: **${r['total_fees']:,.2f}**
                 - Ending Capital for Investor: **${r['ending_capital']:,.2f}**
+
+                Ending capital adds opening after-fee capital, net account cash flows, and gross profit, then subtracts total fees. The hurdle determines feeable profit and is not added to capital.
                 """)
 
             # ---------- Broker vs Account Equity ----------
