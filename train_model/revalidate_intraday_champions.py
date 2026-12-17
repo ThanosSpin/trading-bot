@@ -59,10 +59,29 @@ def _parse_utc(value) -> Optional[pd.Timestamp]:
     return None if pd.isna(parsed) else pd.Timestamp(parsed)
 
 
+def _saved_regime_thresholds(config: dict, extended: bool) -> tuple[float, float]:
+    regular_momentum = float(config["momentum_threshold"])
+    regular_volatility = float(config["volatility_threshold"])
+    if extended and "extended_volatility_threshold" in config:
+        return (
+            float(config.get("extended_momentum_threshold", regular_momentum)),
+            float(config["extended_volatility_threshold"]),
+        )
+    return regular_momentum, regular_volatility
+
+
 def _apply_saved_regime(frame: pd.DataFrame, mode: str, config: dict) -> pd.Series:
     """Recreate the saved MR/MOM row selection without fitting new thresholds."""
     if not config:
         raise ValueError("artifact has no saved regime thresholds")
+    # Match inference routing for legacy artifacts. Runtime switches to
+    # extended thresholds only when the extended volatility threshold exists.
+    regular_momentum, regular_volatility = _saved_regime_thresholds(
+        config, extended=False
+    )
+    extended_momentum, extended_volatility = _saved_regime_thresholds(
+        config, extended=True
+    )
     regime = _add_intraday_regime_cols(frame)
     index = regime.index
     session = intraday_session_types(index)
@@ -70,16 +89,16 @@ def _apply_saved_regime(frame: pd.DataFrame, mode: str, config: dict) -> pd.Seri
     momentum_threshold = pd.Series(
         np.where(
             extended,
-            float(config.get("extended_momentum_threshold", np.nan)),
-            float(config.get("momentum_threshold", np.nan)),
+            extended_momentum,
+            regular_momentum,
         ),
         index=index,
     )
     volatility_threshold = pd.Series(
         np.where(
             extended,
-            float(config.get("extended_volatility_threshold", np.nan)),
-            float(config.get("volatility_threshold", np.nan)),
+            extended_volatility,
+            regular_volatility,
         ),
         index=index,
     )
@@ -281,11 +300,28 @@ def revalidate_artifact(
     )
     scopes = {}
     for scope_name, session_name in session_keys.items():
+        full_session_mask = session_types.eq(session_name).to_numpy()
+        source_rows = int((training_mask & full_session_mask).sum())
+        regime_rows = int(
+            (
+                training_mask
+                & regime_mask.reindex(labeled.index, fill_value=False).to_numpy(dtype=bool)
+                & full_session_mask
+            ).sum()
+        )
+        labeled_rows = int((valid_mask & full_session_mask).sum())
         mask = scored_session_types.eq(session_name).to_numpy()
         rows = scored.iloc[np.flatnonzero(mask)]
         if rows.empty:
-            scopes[scope_name] = evaluate_scope([], [], [], [], threshold, MODEL_EVAL_TRANSACTION_COST_BPS)
+            scopes[scope_name] = evaluate_scope(
+                [], [], [], [], threshold, MODEL_EVAL_TRANSACTION_COST_BPS
+            )
             scopes[scope_name]["validation_data_through"] = None
+            scopes[scope_name]["row_diagnostics"] = {
+                "post_training_source_rows": source_rows,
+                "post_training_regime_rows": regime_rows,
+                "post_training_labeled_rows": labeled_rows,
+            }
             continue
         positions = np.flatnonzero(mask)
         scope_dates = np.asarray(ny_dates)[positions]
@@ -303,6 +339,11 @@ def revalidate_artifact(
         result["validation_data_through"] = (
             data_through.isoformat() if pd.notna(data_through) else None
         )
+        result["row_diagnostics"] = {
+            "post_training_source_rows": source_rows,
+            "post_training_regime_rows": regime_rows,
+            "post_training_labeled_rows": labeled_rows,
+        }
         scopes[scope_name] = result
     return {
         "symbol": symbol.upper(),
@@ -389,6 +430,7 @@ def main(argv=None) -> int:
                         f"auc={scope['roc_auc']} "
                         f"net={((scope.get('trading') or {}).get('net_return'))} "
                         f"pf={((scope.get('trading') or {}).get('profit_factor'))} "
+                        f"rows={scope.get('row_diagnostics')} "
                         f"accepted={scope['accepted']}"
                     )
                     if scope["reasons"]:

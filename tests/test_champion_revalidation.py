@@ -11,10 +11,26 @@ from predictive_model.model_xgb import (
 from train_model.revalidate_intraday_champions import (
     apply_data_freshness_gate,
     evaluate_scope,
+    _saved_regime_thresholds,
 )
 
 
 class ChampionRevalidationTests(unittest.TestCase):
+    def test_legacy_extended_regime_uses_same_fallback_as_live_router(self):
+        config = {"momentum_threshold": 0.01, "volatility_threshold": 0.02}
+
+        self.assertEqual(_saved_regime_thresholds(config, extended=True), (0.01, 0.02))
+
+    def test_extended_regime_uses_saved_extended_thresholds_when_present(self):
+        config = {
+            "momentum_threshold": 0.01,
+            "volatility_threshold": 0.02,
+            "extended_momentum_threshold": 0.03,
+            "extended_volatility_threshold": 0.04,
+        }
+
+        self.assertEqual(_saved_regime_thresholds(config, extended=True), (0.03, 0.04))
+
     def test_passing_scope_refreshes_only_that_scope_age(self):
         recent = datetime.now(timezone.utc).isoformat()
         artifact = {
