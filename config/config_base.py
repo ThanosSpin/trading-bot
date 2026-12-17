@@ -331,7 +331,7 @@ LIMIT_BUFFER_PCT = 0.01
 # and the 5% hurdle. The hurdle does not reduce the fee rate.
 RESOURCE_FEE_PCT = 2.0
 HURDLE_PCT = 5.0
-PERFORMANCE_FEE_PCT = 20.0
+PERFORMANCE_FEE_PCT = 15.0
 
 TIMEZONE = "US/Eastern"
 USE_LIVE_TRADING = True

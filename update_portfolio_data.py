@@ -406,12 +406,19 @@ def replay_and_emit(events, initial_cash: float = 0.0):
     # ── Replace replayed equity with real Alpaca equity ─────────────
     df_real_equity = fetch_portfolio_history_equity(tz)
 
-    if df_real_equity is not None and not df_real_equity.empty and not df_daily.empty:
+    if df_real_equity is not None and not df_real_equity.empty:
+        # Use Alpaca's full daily history as the date spine. The previous
+        # left-join kept only dates with a local trade or cash-flow event, so
+        # the dashboard could show an old account equity while Broker Equity
+        # reflected the current account. Keep replay-only event dates as a
+        # fallback in case Alpaca omits a date.
         df_daily = df_daily.merge(
             df_real_equity.rename(columns={"value": "broker_value"}),
             on="date",
-            how="left",
+            how="outer",
         )
+
+        df_daily = df_daily.sort_values("date").reset_index(drop=True)
 
         has_broker_value = pd.to_numeric(
             df_daily["broker_value"],
@@ -427,6 +434,13 @@ def replay_and_emit(events, initial_cash: float = 0.0):
         ]
 
         matched = int(has_broker_value.sum())
+
+        # API history can include days without any local event. Those dates
+        # still need zero flow and the latest known cash for dashboard use.
+        df_daily["external_flow"] = pd.to_numeric(
+            df_daily["external_flow"], errors="coerce"
+        ).fillna(0.0)
+        df_daily["cash"] = pd.to_numeric(df_daily["cash"], errors="coerce").ffill()
 
         df_daily = df_daily.drop(columns=["broker_value"])
 
