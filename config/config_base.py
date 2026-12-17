@@ -71,11 +71,12 @@ EXTENDED_HOURS_MAX_FALLBACK_PRICE_AGE_SECONDS = 90
 EXTENDED_HOURS_MAX_INTRADAY_BAR_AGE_MINUTES = 30
 EXTENDED_HOURS_MIN_MOMENTUM_BARS = 5
 # Retrain intraday challengers before the active model reaches its age limit.
-# Regular-hours artifacts have a longer fallback window than extended-hours.
+# Use the same artifact-age limit across regular and extended sessions. The
+# separate extended-hours training/validation gate still controls eligibility.
 INTRADAY_MODEL_RETRAIN_AGE_DAYS = 21
 INTRADAY_MODEL_RETRAIN_RETRY_DAYS = 7
 INTRADAY_MODEL_MAX_AGE_DAYS = 90
-EXTENDED_HOURS_MAX_INTRADAY_MODEL_AGE_DAYS = 30
+EXTENDED_HOURS_MAX_INTRADAY_MODEL_AGE_DAYS = INTRADAY_MODEL_MAX_AGE_DAYS
 # The fallback uses a chronological train/calibration/test split, so its
 # calibration data can predate artifact creation. Keep it fresh across the
 # weekly validation refresh while retaining a bounded expiry.
