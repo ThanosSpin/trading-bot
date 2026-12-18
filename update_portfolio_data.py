@@ -407,46 +407,59 @@ def replay_and_emit(events, initial_cash: float = 0.0):
     df_real_equity = fetch_portfolio_history_equity(tz)
 
     if df_real_equity is not None and not df_real_equity.empty:
-        # Use Alpaca's full daily history as the date spine. The previous
-        # left-join kept only dates with a local trade or cash-flow event, so
-        # the dashboard could show an old account equity while Broker Equity
-        # reflected the current account. Keep replay-only event dates as a
-        # fallback in case Alpaca omits a date.
-        df_daily = df_daily.merge(
+        # Alpaca's portfolio history is the authoritative account-equity
+        # series. Replay-only dates can be partial-day values or omit manual
+        # positions, so they must not be presented as account equity.
+        df_combined = df_daily.merge(
             df_real_equity.rename(columns={"value": "broker_value"}),
             on="date",
             how="outer",
         )
 
-        df_daily = df_daily.sort_values("date").reset_index(drop=True)
+        df_combined = df_combined.sort_values("date").reset_index(drop=True)
 
         has_broker_value = pd.to_numeric(
-            df_daily["broker_value"],
+            df_combined["broker_value"],
             errors="coerce",
         ).notna()
 
-        df_daily.loc[
-            has_broker_value,
-            "value",
-        ] = df_daily.loc[
-            has_broker_value,
-            "broker_value",
-        ]
-
         matched = int(has_broker_value.sum())
+        replay_only_dates = int((~has_broker_value).sum())
 
-        # API history can include days without any local event. Those dates
-        # still need zero flow and the latest known cash for dashboard use.
-        df_daily["external_flow"] = pd.to_numeric(
-            df_daily["external_flow"], errors="coerce"
+        # Preserve event cash flows on dates without an equity observation by
+        # carrying them forward to the next Alpaca equity date. This keeps
+        # flow-adjusted performance intact without plotting replayed equity.
+        event_flows = pd.to_numeric(
+            df_combined["external_flow"], errors="coerce"
         ).fillna(0.0)
-        df_daily["cash"] = pd.to_numeric(df_daily["cash"], errors="coerce").ffill()
+        aligned_flows = pd.Series(0.0, index=df_combined.index)
+        pending_flow = 0.0
+        for idx in df_combined.index:
+            if has_broker_value.loc[idx]:
+                aligned_flows.loc[idx] = pending_flow + event_flows.loc[idx]
+                pending_flow = 0.0
+            else:
+                pending_flow += float(event_flows.loc[idx])
 
+        if pending_flow != 0.0:
+            print(
+                f"  [WARN] ${pending_flow:,.2f} in cash flows has no later "
+                "Alpaca equity observation yet; it will be aligned on the "
+                "next portfolio refresh."
+            )
+
+        df_daily = df_combined.loc[has_broker_value].copy()
+        df_daily["value"] = pd.to_numeric(
+            df_daily["broker_value"], errors="coerce"
+        )
+        df_daily["external_flow"] = aligned_flows.loc[has_broker_value].to_numpy()
+        df_daily["cash"] = pd.to_numeric(df_daily["cash"], errors="coerce").ffill()
+        df_daily["cash"] = df_daily["cash"].fillna(float(initial_cash or 0.0))
         df_daily = df_daily.drop(columns=["broker_value"])
 
         print(
-            f"  ✅ Replaced replayed equity with "
-            f"real Alpaca equity on {matched} days."
+            f"  ✅ Wrote Alpaca account equity for {matched} observed days; "
+            f"excluded {replay_only_dates} replay-only dates."
         )
     else:
         print(
