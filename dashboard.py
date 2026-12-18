@@ -2561,10 +2561,20 @@ if os.path.exists(portfolio_path):
                     "The resource fee uses the annual rate on the contributed-capital base: "
                     "net deposits for completed years, and opening contributed capital "
                     "plus net flows for the current year. "
-                    "The performance fee is calculated at the annual period end, after "
-                    "the resource fee, and only on gains above both the annual hurdle "
-                    "and the flow-adjusted after-fee high-water mark. The current "
-                    "incomplete year is an estimate-to-date with annual rates prorated."
+                    "The performance fee uses the whole account's fee-period TWR, "
+                    "calculated from account equity after cash-flow adjustments. "
+                    "That equity includes marked-to-market holdings, so unrealized gains "
+                    "can contribute while shares remain invested. The fee is calculated "
+                    "at the annual period end, after the resource fee, and only on gains "
+                    "above both the annual hurdle and the flow-adjusted after-fee "
+                    "high-water mark. The current incomplete year is an estimate-to-date "
+                    "with annual rates prorated."
+                )
+                st.caption(
+                    "This dashboard displays the fee estimate. It does not transfer or "
+                    "withdraw the fee. If the fee is settled in cash under your agreement, "
+                    "payment requires sufficient available cash and the applicable "
+                    "settlement process."
                 )
 
                 max_years_back = 20
@@ -2933,7 +2943,7 @@ if os.path.exists(portfolio_path):
                             "Fee Capital Base": f"${period_fee_capital:,.2f}",
                             "Deposits": f"${period_deposits:,.2f}",
                             "Withdrawals": f"${period_withdrawals:,.2f}",
-                            "Actual Return": (
+                            "Fee-period TWR (fee calculation)": (
                                 f"{fee_result['period_return_pct']:.2f}%"
                             ),
                             "High Water Mark": f"${period_high_water_mark:,.2f}",
@@ -2983,7 +2993,7 @@ if os.path.exists(portfolio_path):
                     st.markdown(f"""
                 **Fee Capital Base (time-weighted):** ${r['starting_capital']:,.2f}
 
-                **Actual Return:** {r['period_return_pct']:.2f}%
+                **Fee-period TWR used for performance fee:** {r['period_return_pct']:.2f}%
 
                 - Opening after-fee capital: **${opening_period_capital:,.2f}**
                 - Net account cash flows: **${net_account_flows:+,.2f}**
