@@ -2572,9 +2572,7 @@ if os.path.exists(portfolio_path):
                 )
                 st.caption(
                     "This dashboard displays the fee estimate. It does not transfer or "
-                    "withdraw the fee. If the fee is settled in cash under your agreement, "
-                    "payment requires sufficient available cash and the applicable "
-                    "settlement process."
+                    "withdraw the fee."
                 )
 
                 max_years_back = 20
