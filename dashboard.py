@@ -2571,8 +2571,8 @@ if os.path.exists(portfolio_path):
                     "with annual rates prorated."
                 )
                 st.caption(
-                    "This dashboard displays the fee estimate. It does not transfer or "
-                    "withdraw the fee."
+                    "This dashboard displays the current fee estimate. Fees shown for "
+                    "completed periods are the applicable fees for those periods."
                 )
 
                 max_years_back = 20
