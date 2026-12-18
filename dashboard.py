@@ -2677,21 +2677,49 @@ if os.path.exists(portfolio_path):
                         equity_by_day["flow_day"] = (
                             equity_by_day["date"].dt.tz_convert(tz).dt.normalize()
                         )
+                        equity_by_day["broker_flow"] = pd.to_numeric(
+                            df_period.get(
+                                "external_flow",
+                                pd.Series(0.0, index=df_period.index),
+                            ),
+                            errors="coerce",
+                        ).fillna(0.0).to_numpy()
                         equity_by_day = (
                             equity_by_day.sort_values("date")
-                            .groupby("flow_day", as_index=False)["total_equity"]
-                            .last()
+                            .groupby("flow_day", as_index=False)
+                            .agg(
+                                total_equity=("total_equity", "last"),
+                                broker_flow=("broker_flow", "sum"),
+                            )
                         )
                         investor_flows_for_hwm["flow_day"] = (
                             investor_flows_for_hwm["date"].dt.tz_convert(tz).dt.normalize()
                         )
-                        flow_days = (
+                        investor_flow_by_day = (
                             investor_flows_for_hwm.groupby("flow_day", as_index=False)["amount"]
                             .sum()
-                            .sort_values("flow_day")
                         )
+                        equity_by_day = equity_by_day.merge(
+                            investor_flow_by_day.rename(
+                                columns={"amount": "investor_flow"}
+                            ),
+                            on="flow_day",
+                            how="left",
+                        )
+                        equity_by_day["investor_flow"] = equity_by_day[
+                            "investor_flow"
+                        ].fillna(0.0)
+                        equity_by_day["correction_flow"] = (
+                            equity_by_day["broker_flow"]
+                            - equity_by_day["investor_flow"]
+                        )
+                        equity_by_day["normalized_equity"] = (
+                            equity_by_day["total_equity"]
+                            - equity_by_day["correction_flow"].cumsum()
+                        )
+                        flow_days = investor_flow_by_day.sort_values("flow_day")
                         equity_days = equity_by_day["flow_day"].tolist()
-                        equity_values = equity_by_day["total_equity"].tolist()
+                        equity_values = equity_by_day["normalized_equity"].tolist()
                         for _, flow_day in flow_days.iterrows():
                             flow_amount = float(flow_day["amount"])
                             flow_date = flow_day["flow_day"]
