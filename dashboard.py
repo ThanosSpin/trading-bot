@@ -2646,29 +2646,73 @@ if os.path.exists(portfolio_path):
                         opening_investor_capital = 0.0
                     opening_investor_capital = max(opening_investor_capital, 0.0)
 
-                    # Adjust the prior after-fee high-water mark for account
-                    # cash flows. Contributions raise it dollar-for-dollar;
-                    # withdrawals reduce it in proportion to NAV removed.
+                    # Adjust the prior after-fee high-water mark only for
+                    # verified investor cash flows. daily_portfolio.external_flow
+                    # can contain broker corrections that are not investor flows.
                     period_high_water_mark = max(
                         float(carried_high_water_mark),
                         0.0,
                     )
-                    for _, flow_day in df_period.iterrows():
-                        flow_amount = float(flow_day.get("external_flow", 0.0) or 0.0)
-                        if flow_amount > 0.0:
-                            period_high_water_mark += flow_amount
-                        elif flow_amount < 0.0:
-                            nav_before_withdrawal = float(
-                                flow_day.get("total_equity", 0.0) or 0.0
-                            ) - flow_amount
-                            nav_after_withdrawal = float(
-                                flow_day.get("total_equity", 0.0) or 0.0
+                    capital_period_start = df_period["date"].iloc[0]
+                    capital_period_end = df_period["date"].iloc[-1]
+                    investor_flows_for_hwm = pd.DataFrame(columns=["date", "amount"])
+                    if df_dep is not None and not df_dep.empty:
+                        investor_flows_for_hwm = df_dep.copy()
+                        investor_flows_for_hwm["date"] = pd.to_datetime(
+                            investor_flows_for_hwm["date"], utc=True, errors="coerce"
+                        )
+                        investor_flows_for_hwm["amount"] = pd.to_numeric(
+                            investor_flows_for_hwm["amount"], errors="coerce"
+                        ).fillna(0.0)
+                        hwm_flow_mask = (
+                            investor_flows_for_hwm["date"] >= capital_period_start
+                        ) & (investor_flows_for_hwm["date"] <= capital_period_end)
+                        investor_flows_for_hwm = (
+                            investor_flows_for_hwm.loc[hwm_flow_mask]
+                            .dropna(subset=["date"])
+                            .sort_values("date")
+                            .copy()
+                        )
+
+                    if not investor_flows_for_hwm.empty:
+                        equity_by_day = df_period[["date", "total_equity"]].copy()
+                        equity_by_day["flow_day"] = (
+                            equity_by_day["date"].dt.tz_convert(tz).dt.normalize()
+                        )
+                        equity_by_day = (
+                            equity_by_day.sort_values("date")
+                            .groupby("flow_day", as_index=False)["total_equity"]
+                            .last()
+                        )
+                        investor_flows_for_hwm["flow_day"] = (
+                            investor_flows_for_hwm["date"].dt.tz_convert(tz).dt.normalize()
+                        )
+                        flow_days = (
+                            investor_flows_for_hwm.groupby("flow_day", as_index=False)["amount"]
+                            .sum()
+                            .sort_values("flow_day")
+                        )
+                        equity_days = equity_by_day["flow_day"].tolist()
+                        equity_values = equity_by_day["total_equity"].tolist()
+                        for _, flow_day in flow_days.iterrows():
+                            flow_amount = float(flow_day["amount"])
+                            flow_date = flow_day["flow_day"]
+                            equity_index = next(
+                                (i for i, day in enumerate(equity_days) if day >= flow_date),
+                                None,
                             )
-                            if nav_before_withdrawal > 0.0:
-                                period_high_water_mark *= max(
-                                    nav_after_withdrawal / nav_before_withdrawal,
-                                    0.0,
-                                )
+                            if equity_index is None:
+                                continue
+                            nav_after_flow = float(equity_values[equity_index] or 0.0)
+                            if flow_amount > 0.0:
+                                period_high_water_mark += flow_amount
+                            elif flow_amount < 0.0:
+                                nav_before_withdrawal = nav_after_flow - flow_amount
+                                if nav_before_withdrawal > 0.0:
+                                    period_high_water_mark *= max(
+                                        nav_after_flow / nav_before_withdrawal,
+                                        0.0,
+                                    )
 
                     # -------------------------------------------------
                     # Investor deposits / withdrawals inside period
