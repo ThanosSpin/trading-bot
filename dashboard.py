@@ -2585,7 +2585,10 @@ if os.path.exists(portfolio_path):
                 carried_high_water_mark = max(float(initial_capital), 0.0)
 
                 launch_date = start_date.normalize()
-                final_date = end_date.normalize()
+                # Preserve the last observation's actual timestamp. Normalizing
+                # to midnight UTC can drop a same-day record stored later than
+                # 00:00 UTC, while the displayed period still names that date.
+                final_date = end_date
 
                 for k in range(max_years_back):
 
