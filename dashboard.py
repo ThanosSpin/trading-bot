@@ -369,13 +369,15 @@ def calculate_investor_fees(
     resource_fee_base: float = None,
     ending_capital_base: float = None,
     hwm_excess_profit: float = None,
+    actual_gross_profit: float = None,
 ):
     """
     Calculate investor fees for one fee period.
 
     Fee logic:
 
-        1. Actual period return determines gross profit.
+        1. Annual-cycle actual account PnL determines gross profit when
+           supplied. TWR remains a separate performance metric.
 
         2. Resource fee is a separate base fee calculated from
            resource_fee_base.
@@ -421,6 +423,10 @@ def calculate_investor_fees(
         Profit above the flow-adjusted high-water mark after the resource fee.
         If supplied, incentive-fee profit must satisfy both this limit and
         the annual hurdle.
+
+    actual_gross_profit:
+        Flow-adjusted dollar PnL for the annual fee cycle. If omitted, the
+        legacy TWR-times-capital calculation is retained for compatibility.
     """
 
     # -------------------------------------------------
@@ -472,7 +478,10 @@ def calculate_investor_fees(
     # ACTUAL INVESTMENT PERFORMANCE
     # -------------------------------------------------
 
-    gross_profit = starting_capital * (period_return_pct / 100.0)
+    if actual_gross_profit is None:
+        gross_profit = starting_capital * (period_return_pct / 100.0)
+    else:
+        gross_profit = float(actual_gross_profit)
 
     gross_value = ending_capital_base + gross_profit
 
@@ -2922,13 +2931,31 @@ if os.path.exists(portfolio_path):
                             errors="coerce",
                         ).fillna(0.0).sum()
                     )
+
+                    # Measure fee gross profit in dollars from the actual
+                    # annual-cycle account PnL, after removing recorded
+                    # account cash flows. TWR remains a separate KPI.
+                    before_period_pnl = df[df["date"] < period_start].sort_values(
+                        "date"
+                    )
+                    if not before_period_pnl.empty:
+                        cumulative_pnl_start = float(
+                            before_period_pnl["pnl_value"].iloc[-1]
+                        )
+                    else:
+                        cumulative_pnl_start = 0.0
+                    actual_period_trading_pnl = (
+                        float(df_period["pnl_value"].iloc[-1])
+                        - cumulative_pnl_start
+                    )
+
                     ending_capital_base = max(
                         opening_period_capital + period_account_net_flows,
                         0.0,
                     )
                     ending_capital_before_performance_fee = (
                         ending_capital_base
-                        + period_fee_capital * (period_return_pct / 100.0)
+                        + actual_period_trading_pnl
                         - resource_fee_base
                         * (RESOURCE_FEE_PCT * period_fraction / 100.0)
                     )
@@ -2951,6 +2978,7 @@ if os.path.exists(portfolio_path):
                         resource_fee_base=resource_fee_base,
                         ending_capital_base=ending_capital_base,
                         hwm_excess_profit=hwm_excess_profit,
+                        actual_gross_profit=actual_period_trading_pnl,
                     )
                     # The next fee period begins with this period's closing
                     # capital after resource and performance fees.
@@ -2996,23 +3024,6 @@ if os.path.exists(portfolio_path):
                     # Account trading PnL during period
                     # -------------------------------------------------
 
-                    before_period_pnl = df[df["date"] < period_start].sort_values(
-                        "date"
-                    )
-
-                    if not before_period_pnl.empty:
-                        cumulative_pnl_start = float(
-                            before_period_pnl["pnl_value"].iloc[-1]
-                        )
-                    else:
-                        cumulative_pnl_start = 0.0
-
-                    cumulative_pnl_end = float(df_period["pnl_value"].iloc[-1])
-
-                    actual_period_trading_pnl = (
-                        cumulative_pnl_end - cumulative_pnl_start
-                    )
-
                     # -------------------------------------------------
                     # Display row
                     # -------------------------------------------------
@@ -3031,7 +3042,7 @@ if os.path.exists(portfolio_path):
                             "Fee Capital Base": f"${period_fee_capital:,.2f}",
                             "Deposits": f"${period_deposits:,.2f}",
                             "Withdrawals": f"${period_withdrawals:,.2f}",
-                            "Fee-period TWR (fee calculation)": (
+                            "Annual-cycle TWR (performance KPI)": (
                                 f"{fee_result['period_return_pct']:.2f}%"
                             ),
                             "High Water Mark": f"${period_high_water_mark:,.2f}",
@@ -3081,7 +3092,7 @@ if os.path.exists(portfolio_path):
                     st.markdown(f"""
                 **Fee Capital Base (time-weighted):** ${r['starting_capital']:,.2f}
 
-                **Fee-period TWR used for performance fee:** {r['period_return_pct']:.2f}%
+                **Annual-cycle TWR (separate performance KPI):** {r['period_return_pct']:.2f}%
 
                 - Opening after-fee capital: **${opening_period_capital:,.2f}**
                 - Net account cash flows: **${net_account_flows:+,.2f}**
