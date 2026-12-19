@@ -2948,6 +2948,11 @@ if os.path.exists(portfolio_path):
                         float(df_period["pnl_value"].iloc[-1])
                         - cumulative_pnl_start
                     )
+                    gross_return_on_fee_capital_pct = (
+                        actual_period_trading_pnl / period_fee_capital * 100.0
+                        if period_fee_capital > 0.0
+                        else 0.0
+                    )
 
                     ending_capital_base = max(
                         opening_period_capital + period_account_net_flows,
@@ -3045,6 +3050,9 @@ if os.path.exists(portfolio_path):
                             "Annual-cycle TWR (performance KPI)": (
                                 f"{fee_result['period_return_pct']:.2f}%"
                             ),
+                            "Gross PnL / Fee Capital Base": (
+                                f"{gross_return_on_fee_capital_pct:.2f}%"
+                            ),
                             "High Water Mark": f"${period_high_water_mark:,.2f}",
                             "Gross Profit": (f"${fee_result['gross_profit']:,.2f}"),
                             "Resource Fee": (f"${fee_result['resource_fee']:,.2f}"),
@@ -3093,6 +3101,8 @@ if os.path.exists(portfolio_path):
                 **Fee Capital Base (time-weighted):** ${r['starting_capital']:,.2f}
 
                 **Annual-cycle TWR (separate performance KPI):** {r['period_return_pct']:.2f}%
+
+                **Gross PnL / Fee Capital Base:** {gross_return_on_fee_capital_pct:.2f}%
 
                 - Opening after-fee capital: **${opening_period_capital:,.2f}**
                 - Net account cash flows: **${net_account_flows:+,.2f}**
