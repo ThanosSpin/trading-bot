@@ -2139,6 +2139,10 @@ if os.path.exists(portfolio_path):
 
         df["twr_cumulative_return"] = df["twr_growth"] - 1.0
 
+        # Preserve every dated observation for annual fee-cycle calculations.
+        # The chart statistics frame is filtered later and must not alter TWR.
+        df_fee_history = df.copy()
+
         # -----------------------------------------
         # 4. REAL INVESTOR CAPITAL
         # -----------------------------------------
@@ -2600,11 +2604,22 @@ if os.path.exists(portfolio_path):
 
                     is_complete = final_date >= scheduled_period_end
 
-                    period_mask = (df_stats["date"] >= period_start) & (
-                        df_stats["date"] <= effective_end
-                    )
+                    # Annual fee cycles use half-open intervals so the
+                    # anniversary observation belongs to exactly one cycle.
+                    if is_complete:
+                        period_mask = (df_fee_history["date"] >= period_start) & (
+                            df_fee_history["date"] < scheduled_period_end
+                        )
+                    else:
+                        period_mask = (df_fee_history["date"] >= period_start) & (
+                            df_fee_history["date"] <= effective_end
+                        )
 
-                    df_period = df_stats.loc[period_mask].sort_values("date").copy()
+                    df_period = (
+                        df_fee_history.loc[period_mask]
+                        .sort_values("date")
+                        .copy()
+                    )
 
                     if df_period.empty:
                         continue
