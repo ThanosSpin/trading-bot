@@ -54,6 +54,7 @@ from config import (
     SELL_THRESHOLD,
     INTRADAY_WEIGHT,
     SPY_SYMBOL,
+    QQQ_SYMBOL,
     WEAK_PROB_THRESHOLD,
     WEAK_RATIO_THRESHOLD,
     SPY_ENTRY_THRESHOLD,
@@ -1536,19 +1537,16 @@ def process_all_symbols(symbols):
         return
 
     # ----------------------------
-    # Step 1b: ALWAYS fetch SPY too
-    # (so strategy can SELL/EXIT SPY when NVDA/AAPL opportunity appears)
+    # Step 1b: Always fetch weak-market ETF predictions so held ETF exits
+    # remain monitored and QQQ can serve as the second-priority candidate.
     # ----------------------------
-    spy_preds, spy_diag = get_predictions([spy_sym], debug=False)
-    spy_prob = spy_preds.get(spy_sym)
-
-    if spy_prob is not None:
-        predictions[spy_sym] = spy_prob
-        diagnostics.update(spy_diag)  # merge SPY diagnostics into main diagnostics
-    else:
-        print(
-            f"[WARN] Could not get valid prediction for {spy_sym}. SPY will be ignored this cycle."
-        )
+    etf_syms = [spy_sym, QQQ_SYMBOL.upper()]
+    etf_preds, etf_diag = get_predictions(etf_syms, debug=False)
+    predictions.update(etf_preds)
+    diagnostics.update(etf_diag)
+    for etf_sym in etf_syms:
+        if etf_sym not in etf_preds:
+            print(f"[WARN] Could not get valid prediction for {etf_sym} this cycle.")
 
     # ----------------------------
     # Step 2: Strategy logic

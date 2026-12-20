@@ -14,6 +14,8 @@ from config import (
     STOP_LOSS,
     RISK_FRACTION,
     SPY_SYMBOL,
+    QQQ_SYMBOL,
+    WEAK_MARKET_ETF_SYMBOLS,
     PRICE_WEAK_THRESHOLD,
     WEAK_PROB_THRESHOLD,
     WEAK_RATIO_THRESHOLD,
@@ -26,6 +28,9 @@ from config import (
     SPY_EXIT_THRESHOLD,
     SPY_MUTUAL_EXCLUSIVE,
     SPY_RISK_FRACTION,
+    QQQ_ENTRY_THRESHOLD,
+    QQQ_EXIT_THRESHOLD,
+    QQQ_RISK_FRACTION,
     TRAIL_STOP,
     MARGIN_TIERING_ENABLED,
     MARGIN_EMERGENCY_STOP,
@@ -1481,7 +1486,8 @@ def _weak_market(symbols: List[str], preds: Dict[str, float]) -> bool:
       - prob_up <= WEAK_PROB_THRESHOLD (existing), OR
       - today's price return <= PRICE_WEAK_THRESHOLD (e.g. -1%)
     """
-    universe = [s for s in symbols if s != SPY_SYMBOL]
+    etf_symbols = {str(s).upper() for s in WEAK_MARKET_ETF_SYMBOLS}
+    universe = [s for s in symbols if str(s).upper() not in etf_symbols]
     if not universe:
         print("WEAK-MARKET: universe empty, treating as NOT weak.")
         return False
@@ -1543,7 +1549,7 @@ def _weak_market(symbols: List[str], preds: Dict[str, float]) -> bool:
 def _any_stock_trade(decisions: Dict[str, dict], symbols: List[str]) -> bool:
     """True if any non-SPY symbol has buy/sell decision."""
     for s in symbols:
-        if s == SPY_SYMBOL:
+        if s in {str(etf).upper() for etf in WEAK_MARKET_ETF_SYMBOLS}:
             continue
         a = (decisions.get(s) or {}).get("action", "hold")
         if a in ("buy", "sell"):
@@ -2517,13 +2523,15 @@ def compute_strategy_decisions(
             _session_state["buy_times"].update(buy_times)
 
     spy_sym = SPY_SYMBOL.upper()
+    qqq_sym = QQQ_SYMBOL.upper()
+    etf_symbols = {str(s).upper() for s in WEAK_MARKET_ETF_SYMBOLS}
 
     if symbols is None:
         symbols = list(predictions.keys())
 
     symbols = [s.upper() for s in symbols]
     preds = {k.upper(): v for k, v in predictions.items()}
-    core_symbols = [s for s in symbols if s != spy_sym]
+    core_symbols = [s for s in symbols if s not in etf_symbols]
 
     # ---------------------------------------------------------
     # BUY GUARDRAIL HELPERS (use intraday diagnostics)
@@ -2686,6 +2694,15 @@ def compute_strategy_decisions(
         pms[spy_sym] = pm
         prices[spy_sym] = fetch_latest_price(spy_sym) or 0.0
 
+    if qqq_sym not in pms:
+        pm = PortfolioManager(qqq_sym)
+        try:
+            pm.refresh_live()
+        except Exception:
+            pass
+        pms[qqq_sym] = pm
+        prices[qqq_sym] = fetch_latest_price(qqq_sym) or 0.0
+
     def spy_shares() -> float:
         return float(pms[spy_sym].data.get("shares", 0.0))
 
@@ -2719,6 +2736,8 @@ def compute_strategy_decisions(
     market_is_weak = _weak_market(symbols, preds)
     spy_candidate = None
     spy_prob = preds.get(spy_sym)
+    qqq_candidate = None
+    qqq_prob = preds.get(qqq_sym)
 
     if spy_prob is not None:
         if market_is_weak:
@@ -2760,6 +2779,49 @@ def compute_strategy_decisions(
                         0,
                         f"{spy_sym}: SPY fallback HOLD - spy_prob={spy_prob:.3f}",
                     )
+
+        # QQQ is considered only when the weak-market gate is on and SPY did
+        # not qualify for a positive-size BUY. The final selector preserves
+        # SPY priority and all existing ETF exits.
+        if market_is_weak and qqq_prob is not None and not (
+            spy_candidate is not None
+            and spy_candidate.get("action") == "buy"
+            and int(spy_candidate.get("qty", 0)) > 0
+        ):
+            qqq_px = float(prices.get(qqq_sym, 0.0) or 0.0)
+            qqq_shares = float(pms[qqq_sym].data.get("shares", 0.0) or 0.0)
+            qqq_cash = float(pms[qqq_sym].data.get("cash", 0.0) or 0.0)
+            qqq_buy_threshold = max(
+                float(QQQ_ENTRY_THRESHOLD),
+                _effective_buy_threshold(qqq_sym, diagnostics),
+            )
+            qqq_sell_threshold = min(
+                float(QQQ_EXIT_THRESHOLD),
+                _effective_sell_threshold(qqq_sym, diagnostics),
+            )
+            movement_ok = (
+                qqq_shares > 0
+                or (diagnostics.get(qqq_sym) or {}).get("movement_expected") is not False
+            )
+            if qqq_px > 0 and qqq_prob >= qqq_buy_threshold and movement_ok:
+                qqq_qty = int((qqq_cash * QQQ_RISK_FRACTION) // qqq_px)
+                qqq_candidate = make_decision(
+                    "buy", max(qqq_qty, 0),
+                    f"{qqq_sym}: second-priority weak-market ETF BUY; SPY did not qualify; "
+                    f"prob={qqq_prob:.3f} >= {qqq_buy_threshold:.3f}.",
+                )
+            elif qqq_prob <= qqq_sell_threshold and qqq_shares > 0:
+                qqq_candidate = make_decision(
+                    "sell", int(qqq_shares),
+                    f"{qqq_sym}: weak-market ETF SELL; prob={qqq_prob:.3f} "
+                    f"<= {qqq_sell_threshold:.3f}.",
+                )
+            else:
+                qqq_candidate = make_decision(
+                    "hold", 0,
+                    f"{qqq_sym}: second-priority ETF HOLD; SPY did not qualify; "
+                    f"prob={qqq_prob:.3f}.",
+                )
 
     # ---------------------------------------------------------
     # 3) GLOBAL SELL (core only)
@@ -3239,4 +3301,13 @@ def compute_strategy_decisions(
             decisions[spy_sym] = spy_candidate
         else:
             decisions[spy_sym] = make_decision("hold", 0, f"{spy_sym}: mutual-exclusive core trade.")
+    if qqq_candidate is not None and not (decisions.get(qqq_sym) or {}).get("funding_sell"):
+        spy_selected_buy = (decisions.get(spy_sym) or {}).get("action") == "buy"
+        if not spy_selected_buy and not _any_stock_trade(decisions, core_symbols):
+            decisions[qqq_sym] = qqq_candidate
+        else:
+            decisions[qqq_sym] = make_decision(
+                "hold", 0,
+                f"{qqq_sym}: lower-priority ETF blocked because SPY or a core trade has priority.",
+            )
     return cancel_orphaned_funding_sells(decisions)

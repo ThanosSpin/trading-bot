@@ -53,8 +53,8 @@ PAPER_TRADE_NOTES = {}
 # Keep the complete universe monitored while limiting which symbols may open
 # new positions in each environment. SELL and risk-exit eligibility is not
 # controlled by these lists.
-LIVE_ENTRY_SYMBOLS = ["NVDA", "AAPL", "ABBV", "PLTR", "SPY"]
-PAPER_ENTRY_SYMBOLS = list(SYMBOL) + ["SPY"]
+LIVE_ENTRY_SYMBOLS = ["NVDA", "AAPL", "ABBV", "PLTR", "SPY", "QQQ"]
+PAPER_ENTRY_SYMBOLS = list(SYMBOL) + ["SPY", "QQQ"]
 
 BUY_THRESHOLD = 0.55
 SELL_THRESHOLD = 0.45
@@ -174,6 +174,8 @@ USE_MULTICLASS_MODELS = False
 USE_TWO_STAGE_TARGETS = True
 
 SPY_SYMBOL = "SPY"
+QQQ_SYMBOL = "QQQ"
+WEAK_MARKET_ETF_SYMBOLS = (SPY_SYMBOL, QQQ_SYMBOL)
 PRICE_WEAK_THRESHOLD = -0.01 
 WEAK_PROB_THRESHOLD = 0.50
 # With the four-symbol core universe, three weak model probabilities meet this
@@ -186,6 +188,9 @@ SPY_ENTRY_THRESHOLD = 0.65
 SPY_EXIT_THRESHOLD = 0.50
 SPY_RISK_FRACTION = 1.0
 SPY_MUTUAL_EXCLUSIVE = True
+QQQ_ENTRY_THRESHOLD = 0.65
+QQQ_EXIT_THRESHOLD = 0.50
+QQQ_RISK_FRACTION = 1.0
 
 INTRADAY_MOM_TRIG = 0.0030
 INTRADAY_VOL_TRIG = 0.0030
@@ -199,7 +204,7 @@ INTRADAY_REGIME_OVERRIDES = {
 MOM_HOLD = 0.003
 VOL_HOLD = 0.0035
 
-TRAIN_SYMBOLS = ["NVDA", "AAPL", "SPY", "ABBV", "PLTR"]
+TRAIN_SYMBOLS = ["NVDA", "AAPL", "SPY", "QQQ", "ABBV", "PLTR"]
 SHAP_TOP_N = 40
 
 # Leakage-aware evaluation and promotion assumptions.
