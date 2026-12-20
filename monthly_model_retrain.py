@@ -180,6 +180,8 @@ def _artifact_summary(artifact: dict) -> dict:
         "walk_forward_profit_factor": wf_metrics.get("profit_factor"),
         "walk_forward_max_drawdown": wf_metrics.get("max_drawdown"),
         "walk_forward_brier": wf_metrics.get("brier_score"),
+        "walk_forward_baseline_brier": wf_metrics.get("baseline_brier_score"),
+        "walk_forward_brier_skill": wf_metrics.get("brier_skill_score"),
         "promotion": promotion,
     }
 

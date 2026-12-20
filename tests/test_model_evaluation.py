@@ -128,6 +128,9 @@ class ModelEvaluationTests(unittest.TestCase):
         )
         self.assertIn("movement_probability", result["predictions"][0])
         self.assertIn("calibration_probability", result["predictions"][0])
+        self.assertIn("baseline_probability", result["predictions"][0])
+        self.assertIsNotNone(result["aggregate"]["baseline_brier_score"])
+        self.assertIsNotNone(result["aggregate"]["brier_skill_score"])
         self.assertTrue(
             all(
                 0.0 <= record["calibration_probability"] <= 1.0
@@ -151,6 +154,8 @@ class ModelEvaluationTests(unittest.TestCase):
                     "timestamp": f"2025-01-{i + 1:02d}",
                     "actual": actual,
                     "probability": 0.8 if actual else 0.2,
+                    "calibration_probability": 0.8 if actual else 0.2,
+                    "baseline_probability": 0.5,
                     "forward_return": 0.01 if actual else -0.01,
                     "threshold": 0.5,
                     "fold": 1,
@@ -168,6 +173,7 @@ class ModelEvaluationTests(unittest.TestCase):
                     "net_return": 0.10,
                     "profit_factor": 2.0,
                     "brier_score": 0.04,
+                    "baseline_brier_score": 0.25,
                     "max_drawdown": -0.03,
                 },
                 "predictions": records,
@@ -191,10 +197,20 @@ class ModelEvaluationTests(unittest.TestCase):
                 "fold": 1,
             }
             champion_records.append(
-                {**common, "probability": 0.55 if actual else 0.45}
+                {
+                    **common,
+                    "probability": 0.55 if actual else 0.45,
+                    "calibration_probability": 0.55 if actual else 0.45,
+                    "baseline_probability": 0.5,
+                }
             )
             challenger_records.append(
-                {**common, "probability": 0.85 if actual else 0.15}
+                {
+                    **common,
+                    "probability": 0.85 if actual else 0.15,
+                    "calibration_probability": 0.85 if actual else 0.15,
+                    "baseline_probability": 0.5,
+                }
             )
 
         aggregate = {
@@ -202,6 +218,7 @@ class ModelEvaluationTests(unittest.TestCase):
             "net_return": 0.10,
             "profit_factor": 2.0,
             "brier_score": 0.04,
+            "baseline_brier_score": 0.25,
             "max_drawdown": -0.03,
         }
         champion = {
@@ -230,6 +247,31 @@ class ModelEvaluationTests(unittest.TestCase):
         self.assertTrue(decision["accepted"])
         self.assertEqual(decision["kind"], "champion_challenger")
         self.assertEqual(decision["overlap_samples"], 40)
+
+    def test_first_candidate_must_beat_fold_local_prevalence_baseline(self):
+        candidate = {
+            "mode": "daily",
+            "walk_forward_evaluation": {
+                "version": EVALUATION_VERSION,
+                "n_splits": 4,
+                "gap_bars": 1,
+                "aggregate": {
+                    "trade_count": 20,
+                    "net_return": 0.10,
+                    "profit_factor": 2.0,
+                    "brier_score": 0.24,
+                    "baseline_brier_score": 0.23,
+                    "max_drawdown": -0.03,
+                },
+                "predictions": [],
+            },
+        }
+        decision = promotion_decision(candidate, None)
+        self.assertFalse(decision["accepted"])
+        self.assertIn(
+            "candidate Brier score does not beat fold-local prevalence baseline",
+            decision["reasons"],
+        )
 
 
 if __name__ == "__main__":

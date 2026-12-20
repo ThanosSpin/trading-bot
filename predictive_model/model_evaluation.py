@@ -12,7 +12,7 @@ from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss
 from xgboost import XGBClassifier
 
 
-EVALUATION_VERSION = 6
+EVALUATION_VERSION = 7
 DEFAULT_COST_BPS = 10.0
 
 
@@ -298,6 +298,9 @@ def evaluate_walk_forward(
 
         if y_fit.nunique() < 2 or y_cal.nunique() < 2:
             raise ValueError(f"fold {fold['fold']} lacks two classes in fit/calibration")
+        # Fold-local prevalence is a no-feature probability baseline. Estimate
+        # it from the fit window only so no calibration or test labels leak in.
+        baseline_probability = float(y_fit.mean())
 
         estimator = XGBClassifier(**model_params)
         estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
@@ -457,6 +460,7 @@ def evaluate_walk_forward(
                     "actual": int(target),
                     "probability": float(predicted),
                     "calibration_probability": float(calibrated_probability),
+                    "baseline_probability": baseline_probability,
                     "movement_probability": float(move_probability),
                     "movement_threshold": float(movement_threshold),
                     "forward_return": float(realized),
@@ -496,6 +500,23 @@ def evaluate_walk_forward(
         cost_bps=cost_bps,
         periods_per_year=periods_per_year,
     )
+    if len(frame) and frame["actual"].nunique() >= 2:
+        baseline_brier = float(
+            brier_score_loss(
+                frame["actual"].to_numpy(dtype=int),
+                frame["baseline_probability"].to_numpy(dtype=float),
+            )
+        )
+        model_brier = aggregate.get("brier_score")
+        aggregate["baseline_brier_score"] = baseline_brier
+        aggregate["brier_skill_score"] = (
+            float((baseline_brier - model_brier) / baseline_brier)
+            if model_brier is not None and baseline_brier > 0
+            else None
+        )
+    else:
+        aggregate["baseline_brier_score"] = None
+        aggregate["brier_skill_score"] = None
     return {
         "version": EVALUATION_VERSION,
         "method": "expanding_walk_forward_with_embargo",
@@ -591,6 +612,11 @@ def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
     brier = aggregate.get("brier_score")
     if brier is None or _finite(brier, 1.0) > 0.27:
         reasons.append("candidate Brier score exceeds 0.27")
+    baseline_brier = aggregate.get("baseline_brier_score")
+    if baseline_brier is None:
+        reasons.append("candidate has no fold-local prevalence Brier baseline")
+    elif brier is None or _finite(brier, 1.0) >= _finite(baseline_brier, -1.0):
+        reasons.append("candidate Brier score does not beat fold-local prevalence baseline")
     if _finite(aggregate.get("max_drawdown"), -1.0) < -0.20:
         reasons.append("candidate walk-forward drawdown exceeds 20%")
 
@@ -609,6 +635,17 @@ def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
             if session_brier is None or _finite(session_brier, 1.0) > 0.27:
                 reasons.append(
                     f"extended-hours {session_name} OOF Brier score exceeds 0.27"
+                )
+            session_baseline_brier = session_metrics.get("baseline_brier_score")
+            if session_baseline_brier is None:
+                reasons.append(
+                    f"extended-hours {session_name} has no fold-local prevalence Brier baseline"
+                )
+            elif session_brier is None or _finite(
+                session_brier, 1.0
+            ) >= _finite(session_baseline_brier, -1.0):
+                reasons.append(
+                    f"extended-hours {session_name} Brier score does not beat fold-local prevalence baseline"
                 )
 
     result = {

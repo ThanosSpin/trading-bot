@@ -1453,8 +1453,16 @@ def train_model(
                 oof_frame["calibration_probability"] = pd.to_numeric(
                     oof_frame["calibration_probability"], errors="coerce"
                 )
+                oof_frame["baseline_probability"] = pd.to_numeric(
+                    oof_frame["baseline_probability"], errors="coerce"
+                )
                 oof_frame = oof_frame.dropna(
-                    subset=["timestamp", "actual", "calibration_probability"]
+                    subset=[
+                        "timestamp",
+                        "actual",
+                        "calibration_probability",
+                        "baseline_probability",
+                    ]
                 )
                 oof_index = pd.DatetimeIndex(oof_frame["timestamp"])
                 oof_session_types = intraday_session_types(oof_index)
@@ -1466,8 +1474,21 @@ def train_model(
                     session_probabilities = session_rows[
                         "calibration_probability"
                     ].to_numpy(dtype=float)
+                    session_baseline_probabilities = session_rows[
+                        "baseline_probability"
+                    ].to_numpy(dtype=float)
                     session_brier = (
                         float(brier_score_loss(session_labels, session_probabilities))
+                        if len(session_rows)
+                        and len(np.unique(session_labels)) >= 2
+                        else None
+                    )
+                    session_baseline_brier = (
+                        float(
+                            brier_score_loss(
+                                session_labels, session_baseline_probabilities
+                            )
+                        )
                         if len(session_rows)
                         and len(np.unique(session_labels)) >= 2
                         else None
@@ -1475,6 +1496,17 @@ def train_model(
                     extended_hours_oof_metrics[session_name] = {
                         "samples": int(len(session_rows)),
                         "brier_score": session_brier,
+                        "baseline_brier_score": session_baseline_brier,
+                        "brier_skill_score": (
+                            float(
+                                (session_baseline_brier - session_brier)
+                                / session_baseline_brier
+                            )
+                            if session_brier is not None
+                            and session_baseline_brier is not None
+                            and session_baseline_brier > 0
+                            else None
+                        ),
                     }
                 print(
                     f"[EXTENDED-HOURS OOF] {symbol}/{mode}: "
@@ -1503,7 +1535,9 @@ def train_model(
             f"net_return={wf_metrics['net_return']:.2%} "
             f"profit_factor={wf_metrics['profit_factor']:.3f} "
             f"max_drawdown={wf_metrics['max_drawdown']:.2%} "
-            f"brier={wf_metrics.get('brier_score')}"
+                    f"brier={wf_metrics.get('brier_score')} "
+                    f"baseline_brier={wf_metrics.get('baseline_brier_score')} "
+                    f"brier_skill={wf_metrics.get('brier_skill_score')}"
         )
 
         print(
