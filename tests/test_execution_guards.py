@@ -24,6 +24,29 @@ class _OrderClient:
 
 
 class ExecutionGuardTests(unittest.TestCase):
+    def test_find_open_sell_order_detects_manual_order_and_ignores_other_orders(self):
+        manual_sell = SimpleNamespace(
+            id="manual-sell-1", symbol="NVDA", side="sell", qty="30", filled_qty="0"
+        )
+        client = SimpleNamespace(
+            list_orders=lambda **_kwargs: [
+                SimpleNamespace(symbol="NVDA", side="buy", qty="2", filled_qty="0"),
+                SimpleNamespace(symbol="AAPL", side="sell", qty="5", filled_qty="0"),
+                manual_sell,
+            ]
+        )
+
+        self.assertIs(trader._find_open_sell_order(client, "nvda"), manual_sell)
+
+    def test_find_open_sell_order_ignores_fully_filled_order(self):
+        client = SimpleNamespace(
+            list_orders=lambda **_kwargs: [
+                SimpleNamespace(symbol="NVDA", side="sell", qty="30", filled_qty="30")
+            ]
+        )
+
+        self.assertIsNone(trader._find_open_sell_order(client, "NVDA"))
+
     def test_spy_exit_uses_explicit_threshold_not_artifact_entry_boundary(self):
         with patch.object(strategy, "SPY_EXIT_THRESHOLD", 0.55):
             threshold = strategy._effective_spy_exit_threshold(

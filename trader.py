@@ -35,6 +35,25 @@ def _api():
     return get_trading_api()
 
 
+def _find_open_sell_order(client, symbol):
+    """Return an outstanding sell order for a symbol, including manual orders."""
+    symbol = str(symbol).upper()
+    orders = client.list_orders(status="open", limit=1000, nested=False)
+    for order in orders or []:
+        if str(getattr(order, "symbol", "")).upper() != symbol:
+            continue
+        if str(getattr(order, "side", "")).lower() != "sell":
+            continue
+        try:
+            quantity = float(getattr(order, "qty", 0) or 0)
+            filled = float(getattr(order, "filled_qty", 0) or 0)
+        except (TypeError, ValueError):
+            continue
+        if quantity - filled > 1e-9:
+            return order
+    return None
+
+
 def _wait_for_terminal_order(client, order_id, timeout_seconds=None):
     """Poll an order until terminal state; cancel any remainder on timeout."""
     timeout = float(timeout_seconds or ORDER_FILL_TIMEOUT_SECONDS)
@@ -600,6 +619,27 @@ def execute_trade(action, quantity, symbol, decision=None):
 
             if requested_qty <= 0:
                 print(f"[INFO] SELL skipped → {symU}: " f"invalid quantity={quantity}")
+                return 0.0, None
+
+            try:
+                open_sell = _find_open_sell_order(client, symU)
+            except Exception as exc:
+                print(
+                    f"[WARN] SELL skipped → {symU}: could not verify open orders; "
+                    f"avoiding a possible duplicate sell ({exc})"
+                )
+                return 0.0, None
+            if open_sell is not None:
+                remaining = max(
+                    0.0,
+                    float(getattr(open_sell, "qty", 0) or 0)
+                    - float(getattr(open_sell, "filled_qty", 0) or 0),
+                )
+                print(
+                    f"[SELL SKIPPED] {symU}: open sell order already reserves "
+                    f"{remaining:g} shares (order_id={getattr(open_sell, 'id', 'unknown')}); "
+                    "leaving the existing order untouched."
+                )
                 return 0.0, None
 
             try:
