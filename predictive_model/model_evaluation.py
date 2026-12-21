@@ -12,7 +12,7 @@ from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss
 from xgboost import XGBClassifier
 
 
-EVALUATION_VERSION = 7
+EVALUATION_VERSION = 8
 DEFAULT_COST_BPS = 10.0
 
 
@@ -264,7 +264,12 @@ def evaluate_walk_forward(
 
     if holding_period_bars < 1:
         raise ValueError("holding_period_bars must be at least one")
-    folds = walk_forward_splits(len(X), n_splits=n_splits, gap_bars=gap_bars)
+    # Forward labels can overlap an evaluation window when the embargo is
+    # shorter than the target holding horizon.
+    effective_gap_bars = max(int(gap_bars), int(holding_period_bars))
+    folds = walk_forward_splits(
+        len(X), n_splits=n_splits, gap_bars=effective_gap_bars
+    )
     records = []
     fold_summaries = []
     fold_threshold_optimizations = []
@@ -275,19 +280,21 @@ def evaluate_walk_forward(
     for fold in folds:
         train_end = fold["train_end"]
         calibration_rows = max(20, int(train_end * 0.15))
-        fit_end = train_end - calibration_rows - gap_bars
+        fit_end = train_end - calibration_rows - effective_gap_bars
         if fit_end < 50:
             raise ValueError(f"fold {fold['fold']} has insufficient fit rows")
 
         X_fit = X.iloc[:fit_end]
         y_fit = training_target.iloc[:fit_end]
-        X_cal = X.iloc[fit_end + gap_bars : train_end]
-        y_cal = training_target.iloc[fit_end + gap_bars : train_end]
+        X_cal = X.iloc[fit_end + effective_gap_bars : train_end]
+        y_cal = training_target.iloc[fit_end + effective_gap_bars : train_end]
         X_test = X.iloc[fold["test_start"] : fold["test_end"]]
         y_test = y.iloc[fold["test_start"] : fold["test_end"]]
         returns_test = forward_returns.iloc[fold["test_start"] : fold["test_end"]]
         move_fit = movement_target.iloc[:fit_end].astype(int)
-        move_cal = movement_target.iloc[fit_end + gap_bars : train_end].astype(int)
+        move_cal = movement_target.iloc[
+            fit_end + effective_gap_bars : train_end
+        ].astype(int)
 
         fit_mask = y_fit.notna()
         calibration_mask = y_cal.notna()
@@ -298,9 +305,15 @@ def evaluate_walk_forward(
 
         if y_fit.nunique() < 2 or y_cal.nunique() < 2:
             raise ValueError(f"fold {fold['fold']} lacks two classes in fit/calibration")
-        # Fold-local prevalence is a no-feature probability baseline. Estimate
-        # it from the fit window only so no calibration or test labels leak in.
-        baseline_probability = float(y_fit.mean())
+        # Compare on the all-bars evaluation target used by the model's Brier
+        # score. The regime-filtered training target has a different class
+        # prevalence and is not a fair baseline for this population. Estimate
+        # prevalence from past evaluation labels only.
+        baseline_cutoff = max(0, fit_end - effective_gap_bars)
+        baseline_rows = y.iloc[:baseline_cutoff].dropna().astype(int)
+        if baseline_rows.empty or baseline_rows.nunique() < 2:
+            raise ValueError(f"fold {fold['fold']} lacks two baseline classes")
+        baseline_probability = float(baseline_rows.mean())
 
         estimator = XGBClassifier(**model_params)
         estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
@@ -336,7 +349,7 @@ def evaluate_walk_forward(
 
         movement_threshold = 0.0
         movement_probability = np.ones(len(X_scored), dtype=float)
-        calibration_X_all = X.iloc[fit_end + gap_bars : train_end].loc[
+        calibration_X_all = X.iloc[fit_end + effective_gap_bars : train_end].loc[
             :, fold_features
         ]
         calibration_probability = calibrated.predict_proba(calibration_X_all)[:, 1]
@@ -362,7 +375,9 @@ def evaluate_walk_forward(
                 move_fit,
                 eval_set=[
                     (
-                        X.iloc[fit_end + gap_bars : train_end].loc[:, fold_features],
+                        X.iloc[
+                            fit_end + effective_gap_bars : train_end
+                        ].loc[:, fold_features],
                         move_cal,
                     )
                 ],
@@ -372,11 +387,15 @@ def evaluate_walk_forward(
                 movement_estimator, method="sigmoid", cv="prefit", n_jobs=1
             )
             movement_calibrated.fit(
-                X.iloc[fit_end + gap_bars : train_end].loc[:, fold_features],
+                X.iloc[
+                    fit_end + effective_gap_bars : train_end
+                ].loc[:, fold_features],
                 move_cal,
             )
             movement_cal_probability = movement_calibrated.predict_proba(
-                X.iloc[fit_end + gap_bars : train_end].loc[:, fold_features]
+                X.iloc[
+                    fit_end + effective_gap_bars : train_end
+                ].loc[:, fold_features]
             )[:, 1]
             movement_threshold = _best_threshold(move_cal, movement_cal_probability)
             movement_probability = movement_calibrated.predict_proba(X_scored)[:, 1]
@@ -389,9 +408,9 @@ def evaluate_walk_forward(
             calibration_movement_gate, calibration_probability, 0.0
         )
         threshold_optimization = optimize_cost_aware_threshold(
-            y.iloc[fit_end + gap_bars : train_end].to_numpy(),
+            y.iloc[fit_end + effective_gap_bars : train_end].to_numpy(),
             calibration_combined_probability,
-            forward_returns.iloc[fit_end + gap_bars : train_end].to_numpy(),
+            forward_returns.iloc[fit_end + effective_gap_bars : train_end].to_numpy(),
             cost_bps=cost_bps,
             periods_per_year=periods_per_year,
             minimum_trades=(3 if mode == "daily" else 5),
@@ -427,6 +446,8 @@ def evaluate_walk_forward(
                 **fold,
                 "fit_rows": int(len(X_fit)),
                 "calibration_rows": int(len(X_cal)),
+                "baseline_probability": baseline_probability,
+                "fit_end": int(fit_end),
                 "test_rows_all_market_bars": int(len(X_test)),
                 "test_rows_non_overlapping": int(len(X_scored)),
                 "feature_count": int(len(fold_features)),
@@ -523,7 +544,7 @@ def evaluate_walk_forward(
         "evaluation_universe": "all_eligible_bars_including_neutral_moves",
         "mode": mode,
         "n_splits": len(fold_summaries),
-        "gap_bars": int(gap_bars),
+        "gap_bars": int(effective_gap_bars),
         "cost_bps": float(cost_bps),
         "holding_period_bars": int(holding_period_bars),
         "fold_local_feature_selection": bool(

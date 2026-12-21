@@ -13,6 +13,8 @@ import joblib
 from config import (
     INTRADAY_MODEL_RETRAIN_AGE_DAYS,
     INTRADAY_MODEL_RETRAIN_RETRY_DAYS,
+    INTRADAY_MODEL_REVALIDATE_AGE_DAYS,
+    INTRADAY_MODEL_REVALIDATE_RETRY_DAYS,
     MODEL_DIR,
     TRAIN_SYMBOLS,
 )
@@ -80,6 +82,24 @@ def _retry_due(last_attempt, now: datetime) -> bool:
     return now - attempted_at >= retry_after
 
 
+def champion_revalidation_due(artifact: dict, now: datetime) -> tuple[bool, str]:
+    """Return whether an old frozen champion is due for independent checking."""
+    trained_at = _parse_timestamp((artifact or {}).get("trained_at"))
+    if trained_at is None:
+        return False, "trained_at_missing_or_invalid"
+    age_days = (now - trained_at).total_seconds() / 86400.0
+    if age_days < float(INTRADAY_MODEL_REVALIDATE_AGE_DAYS):
+        return False, f"age={age_days:.1f}d below trigger"
+    checked_at = _parse_timestamp(
+        ((artifact or {}).get("champion_revalidation") or {}).get("checked_at")
+    )
+    if checked_at is not None:
+        checked_days = (now - checked_at).total_seconds() / 86400.0
+        if checked_days < float(INTRADAY_MODEL_REVALIDATE_RETRY_DAYS):
+            return False, f"last check {checked_days:.1f}d ago"
+    return True, f"age={age_days:.1f}d"
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     attempts = _load_attempt_state()
@@ -133,6 +153,55 @@ def main() -> int:
             except Exception as exc:
                 failures.append(f"{symbol}: {exc}")
                 print(f"[ERROR] Stale intraday retrain failed for {symbol}: {exc}")
+
+    # A rejected challenger leaves its champion in place. Before that champion
+    # reaches the hard inference expiry, independently test its frozen weights
+    # on post-training observations. Only passing session scopes are renewed.
+    revalidation_symbols = []
+    for symbol in TRAIN_SYMBOLS:
+        symbol = str(symbol).upper()
+        due_modes = []
+        for mode in INTRADAY_MODES:
+            path = MODEL_ROOT / f"{symbol}_{mode}_xgb.pkl"
+            if not path.exists():
+                continue
+            try:
+                artifact = joblib.load(path)
+            except Exception as exc:
+                print(
+                    f"[WARN] Cannot inspect {symbol}/{mode} for champion "
+                    f"revalidation: {exc}"
+                )
+                continue
+            due, reason = champion_revalidation_due(artifact, now)
+            print(
+                f"[CHAMPION REVALIDATION SCHEDULE] {symbol}/{mode}: "
+                f"due={due} ({reason})"
+            )
+            if due:
+                due_modes.append(mode)
+        if due_modes:
+            revalidation_symbols.append(symbol)
+
+    if revalidation_symbols:
+        try:
+            from train_model.revalidate_intraday_champions import (
+                main as revalidate_main,
+            )
+
+            args = ["--apply"]
+            for symbol in revalidation_symbols:
+                args.extend(["--symbol", symbol])
+            print(
+                "[CHAMPION REVALIDATION SCHEDULE] Running independent checks for "
+                + ",".join(revalidation_symbols)
+            )
+            result = revalidate_main(args)
+            if result:
+                failures.append(f"champion revalidation exited with status {result}")
+        except Exception as exc:
+            failures.append(f"champion revalidation: {exc}")
+            print(f"[ERROR] Champion revalidation failed: {exc}")
 
     # The metrics fallback has its own validation and promotion state. Refresh
     # it on every scheduled weekly run, including weeks with no stale XGBoost

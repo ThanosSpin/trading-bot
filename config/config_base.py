@@ -75,6 +75,10 @@ EXTENDED_HOURS_MIN_MOMENTUM_BARS = 5
 # separate extended-hours training/validation gate still controls eligibility.
 INTRADAY_MODEL_RETRAIN_AGE_DAYS = 21
 INTRADAY_MODEL_RETRAIN_RETRY_DAYS = 7
+# If challenger promotion continues to fail, independently revalidate the
+# frozen champion with recent post-training data before it reaches hard expiry.
+INTRADAY_MODEL_REVALIDATE_AGE_DAYS = 60
+INTRADAY_MODEL_REVALIDATE_RETRY_DAYS = 7
 INTRADAY_MODEL_MAX_AGE_DAYS = 90
 EXTENDED_HOURS_MAX_INTRADAY_MODEL_AGE_DAYS = INTRADAY_MODEL_MAX_AGE_DAYS
 # The fallback uses a chronological train/calibration/test split, so its

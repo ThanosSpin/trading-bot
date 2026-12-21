@@ -143,7 +143,11 @@ class ModelEvaluationTests(unittest.TestCase):
                 for fold in result["folds"])
         )
         for fold in result["folds"]:
-            self.assertEqual(fold["test_start"] - fold["train_end"], 1)
+            self.assertEqual(fold["test_start"] - fold["train_end"], 4)
+            self.assertAlmostEqual(
+                fold["baseline_probability"],
+                float(y.iloc[: fold["fit_end"] - 4].mean()),
+            )
 
     def test_legacy_champion_allows_first_candidate_after_absolute_gates(self):
         records = []

@@ -13,9 +13,30 @@ from train_model.revalidate_intraday_champions import (
     evaluate_scope,
     _saved_regime_thresholds,
 )
+from train_model.retrain_stale_intraday import champion_revalidation_due
 
 
 class ChampionRevalidationTests(unittest.TestCase):
+    def test_old_champion_is_revalidated_before_hard_expiry_and_retried_weekly(self):
+        now = datetime(2026, 12, 20, tzinfo=timezone.utc)
+        artifact = {"trained_at": "2026-10-01T00:00:00+00:00"}
+
+        due, _ = champion_revalidation_due(artifact, now)
+        self.assertTrue(due)
+
+        artifact["champion_revalidation"] = {
+            "checked_at": (now - pd.Timedelta(days=2)).isoformat()
+        }
+        due, reason = champion_revalidation_due(artifact, now)
+        self.assertFalse(due)
+        self.assertIn("last check", reason)
+
+        artifact["champion_revalidation"]["checked_at"] = (
+            now - pd.Timedelta(days=8)
+        ).isoformat()
+        due, _ = champion_revalidation_due(artifact, now)
+        self.assertTrue(due)
+
     def test_legacy_extended_regime_uses_same_fallback_as_live_router(self):
         config = {"momentum_threshold": 0.01, "volatility_threshold": 0.02}
 
