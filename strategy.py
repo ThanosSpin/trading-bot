@@ -1233,12 +1233,26 @@ def _effective_spy_entry_threshold(diagnostics: Dict[str, dict] = None) -> float
 
 
 def _effective_spy_exit_threshold(diagnostics: Dict[str, dict] = None) -> float:
-    if not SPY_USE_ARTIFACT_THRESHOLDS:
-        return float(SPY_EXIT_THRESHOLD)
-    class_boundary = _artifact_threshold_from_diag(SPY_SYMBOL, diagnostics)
-    artifact_exit = class_boundary - float(SPY_MODEL_EXIT_BUFFER)
-    # Artifact boundaries may trigger an earlier exit, never a later one.
-    return max(0.02, min(0.98, max(float(SPY_EXIT_THRESHOLD), artifact_exit)))
+    # Keep the long-position exit threshold independent from the model's
+    # optimized entry/classification boundary.
+    return float(SPY_EXIT_THRESHOLD)
+
+
+def _spy_held_position_exit(probability, shares, diagnostics=None):
+    """Exit held SPY when its sell threshold is met, independent of market gate."""
+    if probability is None or float(shares or 0.0) <= 0:
+        return None
+    threshold = _effective_spy_exit_threshold(diagnostics)
+    if float(probability) <= threshold:
+        qty = int(float(shares))
+        if qty > 0:
+            return make_decision(
+                "sell",
+                qty,
+                f"{SPY_SYMBOL}: SPY exit - prob={float(probability):.3f} "
+                f"<= {threshold:.3f}.",
+            )
+    return None
 
 
 def effective_entry_exit_thresholds(symbol, diagnostics=None):
@@ -2731,16 +2745,20 @@ def compute_strategy_decisions(
         return decisions
 
     # ---------------------------------------------------------
-    # 2) SPY candidate (ONLY for entering SPY on weak market)
+    # 2) SPY candidate. Existing positions always get their exit check, while
+    # new SPY entries remain restricted to weak markets.
     # ---------------------------------------------------------
     market_is_weak = _weak_market(symbols, preds)
-    spy_candidate = None
     spy_prob = preds.get(spy_sym)
+    spy_shares_now = float(pms[spy_sym].data.get("shares", 0.0) or 0.0)
+    spy_candidate = _spy_held_position_exit(
+        spy_prob, spy_shares_now, diagnostics
+    )
     qqq_candidate = None
     qqq_prob = preds.get(qqq_sym)
 
     if spy_prob is not None:
-        if market_is_weak:
+        if market_is_weak and spy_candidate is None:
             sh = spy_shares()
             cash = float(pms[spy_sym].data.get("cash", 0.0))
             px = spy_price()
@@ -3297,7 +3315,9 @@ def compute_strategy_decisions(
 
     # SPY sees the final core decisions, including weak-market rejections.
     if spy_candidate is not None and not (decisions.get(spy_sym) or {}).get("funding_sell"):
-        if not SPY_MUTUAL_EXCLUSIVE or not _any_stock_trade(decisions, core_symbols):
+        if spy_candidate.get("action") == "sell":
+            decisions[spy_sym] = spy_candidate
+        elif not SPY_MUTUAL_EXCLUSIVE or not _any_stock_trade(decisions, core_symbols):
             decisions[spy_sym] = spy_candidate
         else:
             decisions[spy_sym] = make_decision("hold", 0, f"{spy_sym}: mutual-exclusive core trade.")

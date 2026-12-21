@@ -24,6 +24,21 @@ class _OrderClient:
 
 
 class ExecutionGuardTests(unittest.TestCase):
+    def test_spy_exit_uses_explicit_threshold_not_artifact_entry_boundary(self):
+        with patch.object(strategy, "SPY_EXIT_THRESHOLD", 0.55):
+            threshold = strategy._effective_spy_exit_threshold(
+                {"SPY": {"decision_threshold": 0.59}}
+            )
+        self.assertEqual(threshold, 0.55)
+
+    def test_spy_held_position_exits_at_threshold_even_when_not_weak_market(self):
+        with patch.object(strategy, "_effective_spy_exit_threshold", return_value=0.55):
+            decision = strategy._spy_held_position_exit(0.55, 11, {})
+            hold = strategy._spy_held_position_exit(0.56, 11, {})
+        self.assertEqual(decision["action"], "sell")
+        self.assertEqual(decision["qty"], 11)
+        self.assertIsNone(hold)
+
     def test_momentum_alone_does_not_trigger_chase_block(self):
         blocked, detail = strategy._momentum_entry_is_extended(
             {"intraday_mom": 0.012, "vwap_distance": 0.006}
