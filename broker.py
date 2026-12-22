@@ -33,57 +33,32 @@ LIVE2_API_SECRET = os.getenv("ALPACA_LIVE2_MARKET_SECRET_KEY")
 LIVE2_BASE_URL = os.getenv("ALPACA_LIVE2_MARKET_BASE_URL")
 
 # ============================================================
+# LIVE ACCOUNT #3
+# ============================================================
+
+LIVE3_API_KEY = os.getenv("ALPACA_LIVE3_MARKET_API_KEY")
+LIVE3_API_SECRET = os.getenv("ALPACA_LIVE3_MARKET_SECRET_KEY")
+LIVE3_BASE_URL = os.getenv("ALPACA_LIVE3_MARKET_BASE_URL")
+
+# ============================================================
 # Expected Alpaca account IDs
 # ============================================================
 
 PAPER_ACCOUNT_ID = os.getenv("ALPACA_PAPER_ACCOUNT_ID")
 LIVE_ACCOUNT_ID = os.getenv("ALPACA_LIVE_ACCOUNT_ID")
 LIVE2_ACCOUNT_ID = os.getenv("ALPACA_LIVE2_ACCOUNT_ID")
+LIVE3_ACCOUNT_ID = os.getenv("ALPACA_LIVE3_ACCOUNT_ID")
 
-# ============================================================
-# Validate credentials
-# ============================================================
-
-if not (PAPER_API_KEY and PAPER_API_SECRET and PAPER_BASE_URL):
-    raise ValueError(
-        "Paper Alpaca API key/secret/base_url not set in environment"
-    )
-
-if not (LIVE_API_KEY and LIVE_API_SECRET and LIVE_BASE_URL):
-    raise ValueError(
-        "Live Alpaca API key/secret/base_url not set in environment"
-    )
-
-if not (LIVE2_API_KEY and LIVE2_API_SECRET and LIVE2_BASE_URL):
-    raise ValueError(
-        "Live2 Alpaca API key/secret/base_url not set in environment"
-    )
-
-
-# ============================================================
-# Create API clients
-# ============================================================
-
-api_paper = tradeapi.REST(
-    PAPER_API_KEY,
-    PAPER_API_SECRET,
-    PAPER_BASE_URL,
-    api_version="v2",
-)
-
-api_live = tradeapi.REST(
-    LIVE_API_KEY,
-    LIVE_API_SECRET,
-    LIVE_BASE_URL,
-    api_version="v2",
-)
-
-api_live2 = tradeapi.REST(
-    LIVE2_API_KEY,
-    LIVE2_API_SECRET,
-    LIVE2_BASE_URL,
-    api_version="v2",
-)
+# API clients are created lazily for the selected environment. This lets a
+# new account be configured independently without making existing accounts
+# fail to start until that account's credentials have been added.
+_API_CONFIGS = {
+    "paper": (PAPER_API_KEY, PAPER_API_SECRET, PAPER_BASE_URL),
+    "live": (LIVE_API_KEY, LIVE_API_SECRET, LIVE_BASE_URL),
+    "live2": (LIVE2_API_KEY, LIVE2_API_SECRET, LIVE2_BASE_URL),
+    "live3": (LIVE3_API_KEY, LIVE3_API_SECRET, LIVE3_BASE_URL),
+}
+_API_CLIENTS = {}
 
 
 # ============================================================
@@ -96,13 +71,14 @@ def get_active_env():
         paper
         live
         live2
+        live3
     """
     env = os.getenv("BOT_ENV", "live").strip().lower()
 
-    if env not in ("paper", "live", "live2"):
+    if env not in ("paper", "live", "live2", "live3"):
         raise ValueError(
             f"Invalid BOT_ENV='{env}'. "
-            "Expected: paper, live, or live2."
+            "Expected: paper, live, live2, or live3."
         )
 
     return env
@@ -114,17 +90,20 @@ def get_active_env():
 
 def get_trading_api():
     env = get_active_env()
-
-    if env == "paper":
-        return api_paper
-
-    if env == "live":
-        return api_live
-
-    if env == "live2":
-        return api_live2
-
-    raise RuntimeError(f"Unsupported trading environment: {env}")
+    if env not in _API_CLIENTS:
+        api_key, api_secret, base_url = _API_CONFIGS[env]
+        if not (api_key and api_secret and base_url):
+            raise RuntimeError(
+                f"Missing Alpaca API key/secret/base URL for BOT_ENV={env}. "
+                "Set that account's credentials in the environment/.env."
+            )
+        _API_CLIENTS[env] = tradeapi.REST(
+            api_key,
+            api_secret,
+            base_url,
+            api_version="v2",
+        )
+    return _API_CLIENTS[env]
 
 
 # ============================================================
@@ -151,6 +130,7 @@ def verify_active_account():
         "paper": PAPER_ACCOUNT_ID,
         "live": LIVE_ACCOUNT_ID,
         "live2": LIVE2_ACCOUNT_ID,
+        "live3": LIVE3_ACCOUNT_ID,
     }
 
     expected_id = expected_ids[env]

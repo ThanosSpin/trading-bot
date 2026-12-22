@@ -33,6 +33,15 @@ LIVE2_BASE_URL = os.getenv(
     "https://api.alpaca.markets",
 )
 
+# Third live account. It uses the shared model directory while keeping its
+# credentials and account data isolated from the other live accounts.
+LIVE3_API_KEY = os.getenv("ALPACA_LIVE3_MARKET_API_KEY")
+LIVE3_API_SECRET = os.getenv("ALPACA_LIVE3_MARKET_SECRET_KEY")
+LIVE3_BASE_URL = os.getenv(
+    "ALPACA_LIVE3_MARKET_BASE_URL",
+    "https://api.alpaca.markets",
+)
+
 # ============================================================
 # Email
 # ============================================================

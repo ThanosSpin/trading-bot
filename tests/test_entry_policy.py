@@ -12,6 +12,7 @@ class EntryPolicyTests(unittest.TestCase):
         for symbol in ("NVDA", "AAPL", "ABBV", "PLTR", "SPY"):
             self.assertTrue(is_new_entry_allowed(symbol, "live"))
             self.assertTrue(is_new_entry_allowed(symbol, "live2"))
+            self.assertTrue(is_new_entry_allowed(symbol, "live3"))
         self.assertFalse(is_new_entry_allowed("UNAPPROVED", "live"))
 
     def test_guard_preserves_risk_sell_and_blocks_buy(self):

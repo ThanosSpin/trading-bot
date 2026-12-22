@@ -149,7 +149,7 @@ _session_state: dict = {
 
 SESSION_ENV = str(BOT_ENV).strip().lower()
 
-if SESSION_ENV not in {"live", "live2", "paper"}:
+if SESSION_ENV not in {"live", "live2", "live3", "paper"}:
     raise RuntimeError(f"Invalid BOT_ENV for session state: {BOT_ENV!r}")
 
 SESSION_STATE_PATH = os.path.join(

@@ -144,7 +144,7 @@ def verify_runtime_environment():
     print(f"BOT_ENV={bot_env}")
     print(f"USE_LIVE_TRADING={USE_LIVE_TRADING}")
 
-    if bot_env not in ("paper", "live", "live2"):
+    if bot_env not in ("paper", "live", "live2", "live3"):
         raise RuntimeError(f"Unsupported BOT_ENV={bot_env}")
 
     # Verify that the credentials actually connect
@@ -1909,7 +1909,7 @@ def main():
     # Wait for confirmation if live trading
     bot_env = get_active_env()
 
-    if bot_env in ("live", "live2"):
+    if bot_env in ("live", "live2", "live3"):
         print(f"⚠️  Starting {bot_env.upper()} trading in 5 seconds...")
         print("   Press Ctrl+C to abort")
         time.sleep(5)

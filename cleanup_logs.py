@@ -18,7 +18,8 @@ def cleanup_logs_directory(logs_dir: str = "logs", days_to_keep: int = 30):
     """
     Recursively remove files older than specified days from logs/ directory.
 
-    Nested account directories such as ``logs/live`` and ``logs/live2`` are
+    Nested account directories such as ``logs/live``, ``logs/live2``, and
+    ``logs/live3`` are
     included. Symbolic links are skipped so cleanup cannot follow a link out of
     the configured logs tree.
 

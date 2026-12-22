@@ -261,6 +261,7 @@ def main() -> int:
     environments = {
         "live": args.root / "logs" / "live",
         "live2": args.root / "logs" / "live2",
+        "live3": args.root / "logs" / "live3",
         "paper": args.root / "logs_paper",
     }
     output_dir = args.root / args.output_dir

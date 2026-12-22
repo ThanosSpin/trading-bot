@@ -2,10 +2,10 @@ import os
 
 BOT_ENV = os.getenv("BOT_ENV", "live").strip().lower()
 
-if BOT_ENV not in ("paper", "live", "live2"):
+if BOT_ENV not in ("paper", "live", "live2", "live3"):
     raise ValueError(
         f"Invalid BOT_ENV={BOT_ENV!r}. "
-        "Expected paper, live, or live2."
+        "Expected paper, live, live2, or live3."
     )
 
 # ------------------------------------------------------------
@@ -30,5 +30,5 @@ BOT_ENV = os.getenv("BOT_ENV", "live").strip().lower()
 # ------------------------------------------------------------
 # Older modules such as strategy.py still import ENV_NAME.
 # Keep ENV_NAME synchronized with the single source of truth:
-# BOT_ENV=paper|live|live2
+# BOT_ENV=paper|live|live2|live3
 ENV_NAME = BOT_ENV

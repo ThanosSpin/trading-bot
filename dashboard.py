@@ -176,7 +176,7 @@ broker_symbols = sorted(
 
 
 # Show the configured universe plus symbols with a trade log for this account.
-# DATA_DIR is account-specific (live, live2, or paper), so histories stay
+# DATA_DIR is account-specific (live, live2, live3, or paper), so histories stay
 # separate and a symbol found only in history cannot become order-eligible.
 configured_symbols = SYMBOL if isinstance(SYMBOL, list) else [SYMBOL]
 configured_symbols = [str(s).strip().upper() for s in configured_symbols if str(s).strip()]

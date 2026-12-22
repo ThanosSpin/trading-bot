@@ -19,10 +19,10 @@ from config import (
 
 BOT_ENV = str(BOT_ENV).strip().lower()
 
-if BOT_ENV not in {"live", "live2", "paper"}:
+if BOT_ENV not in {"live", "live2", "live3", "paper"}:
     raise RuntimeError(
         f"Invalid BOT_ENV={BOT_ENV!r}. "
-        "Expected live, live2, or paper."
+        "Expected live, live2, live3, or paper."
     )
 
 BALANCE_FILE = os.path.join(DATA_DIR, "last_balance.json")

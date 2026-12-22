@@ -38,9 +38,14 @@ def main():
             "ALPACA_LIVE2_MARKET_SECRET_KEY",
             "ALPACA_LIVE2_MARKET_BASE_URL",
         ),
+        "live3": (
+            "ALPACA_LIVE3_MARKET_API_KEY",
+            "ALPACA_LIVE3_MARKET_SECRET_KEY",
+            "ALPACA_LIVE3_MARKET_BASE_URL",
+        ),
     }
     if env not in credential_names:
-        raise ValueError("BOT_ENV must be paper, live, or live2")
+        raise ValueError("BOT_ENV must be paper, live, live2, or live3")
     key_name, secret_name, url_name = credential_names[env]
     key, secret, base_url = (
         os.getenv(key_name),

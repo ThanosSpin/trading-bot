@@ -8,6 +8,9 @@ from .config_base import (
     LIVE2_API_KEY,
     LIVE2_API_SECRET,
     LIVE2_BASE_URL,
+    LIVE3_API_KEY,
+    LIVE3_API_SECRET,
+    LIVE3_BASE_URL,
     LIVE_ENTRY_SYMBOLS as _BASE_LIVE_ENTRY_SYMBOLS,
     PRE_MARKET_SYMBOLS as _BASE_PRE_MARKET_SYMBOLS,
     SYMBOL as _BASE_SYMBOLS,
@@ -18,11 +21,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 BOT_ENV = os.getenv("BOT_ENV", "live").strip().lower()
 
-if BOT_ENV not in {"live", "live2"}:
+if BOT_ENV not in {"live", "live2", "live3"}:
     raise ValueError(
         f"config_live.py cannot be used with "
         f"BOT_ENV={BOT_ENV!r}. "
-        "Expected live or live2."
+        "Expected live, live2, or live3."
     )
 
 
@@ -48,6 +51,13 @@ elif BOT_ENV == "live2":
     BASE_URL = LIVE2_BASE_URL
 
     DATA_DIR = BASE_DIR / "data" / "live2"
+
+elif BOT_ENV == "live3":
+    API_KEY = LIVE3_API_KEY
+    API_SECRET = LIVE3_API_SECRET
+    BASE_URL = LIVE3_BASE_URL
+
+    DATA_DIR = BASE_DIR / "data" / "live3"
 
 
 # ============================================================

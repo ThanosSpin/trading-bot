@@ -12,25 +12,30 @@ class CleanupLogsDirectoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             logs_dir = Path(temp_dir) / "logs"
             live2_dir = logs_dir / "live2"
+            live3_dir = logs_dir / "live3"
             live2_dir.mkdir(parents=True)
+            live3_dir.mkdir(parents=True)
 
             old_top_level = logs_dir / "trading.log"
             old_nested = live2_dir / "trading.log"
             recent_nested = live2_dir / "update_portfolio.log"
+            old_live3 = live3_dir / "trading.log"
 
-            for path in (old_top_level, old_nested, recent_nested):
+            for path in (old_top_level, old_nested, recent_nested, old_live3):
                 path.write_text("test\n", encoding="utf-8")
 
             old_timestamp = (datetime.now() - timedelta(days=31)).timestamp()
             recent_timestamp = (datetime.now() - timedelta(days=1)).timestamp()
             os.utime(old_top_level, (old_timestamp, old_timestamp))
             os.utime(old_nested, (old_timestamp, old_timestamp))
+            os.utime(old_live3, (old_timestamp, old_timestamp))
             os.utime(recent_nested, (recent_timestamp, recent_timestamp))
 
             cleanup_logs_directory(str(logs_dir), days_to_keep=30)
 
             self.assertFalse(old_top_level.exists())
             self.assertFalse(old_nested.exists())
+            self.assertFalse(old_live3.exists())
             self.assertTrue(recent_nested.exists())
             self.assertTrue(live2_dir.exists())
 
