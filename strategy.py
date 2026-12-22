@@ -1493,7 +1493,9 @@ def apply_daily_profit_guard(decisions, diagnostics=None):
 # ---------------------------------------------------------
 # Helper for weak market
 # ---------------------------------------------------------
-def _weak_market(symbols: List[str], preds: Dict[str, float]) -> bool:
+def _weak_market(
+    symbols: List[str], preds: Dict[str, float], diagnostics: Dict[str, dict] = None
+) -> bool:
     """
     Return True if enough of the non-SPY symbols are weak.
     Weakness is defined by:
@@ -1520,7 +1522,25 @@ def _weak_market(symbols: List[str], preds: Dict[str, float]) -> bool:
                 print(f"[WEAK-MARKET PRICE] {sym}: no historical data, skipping.")
                 continue
 
-            last_price = float(fetch_latest_price(sym) or 0.0)
+            diag = (diagnostics or {}).get(str(sym).upper(), {}) or {}
+            signal_price = diag.get("intraday_momentum_current_price")
+            signal_source = str(diag.get("intraday_momentum_source") or "")
+            signal_price_fresh = (
+                signal_price is not None
+                and float(signal_price) > 0
+                and (
+                    diag.get("intraday_bar_fresh") is True
+                    or (
+                        signal_source == "yfinance_1m_prepost"
+                        and diag.get("pyramid_yahoo_price_fresh") is True
+                    )
+                )
+            )
+            last_price = (
+                float(signal_price)
+                if signal_price_fresh
+                else float(fetch_latest_price(sym) or 0.0)
+            )
 
             if prev_close <= 0 or last_price <= 0:
                 print(
@@ -1530,7 +1550,9 @@ def _weak_market(symbols: List[str], preds: Dict[str, float]) -> bool:
 
             ret = (last_price - prev_close) / prev_close
             print(
-                f"[WEAK-MARKET PRICE] {sym}: prev_close={prev_close:.2f}, last={last_price:.2f}, ret={ret:.2%}"
+                f"[WEAK-MARKET PRICE] {sym}: prev_close={prev_close:.2f}, "
+                f"last={last_price:.2f}, ret={ret:.2%}, "
+                f"source={(signal_source if signal_price_fresh else 'fetch_latest_price')}"
             )
 
             if ret <= PRICE_WEAK_THRESHOLD:
@@ -1544,7 +1566,7 @@ def _weak_market(symbols: List[str], preds: Dict[str, float]) -> bool:
     # Treat the configured probability boundary as inclusive. With the current
     # four-symbol universe, three weak probabilities are sufficient to block
     # new core entries.
-    is_weak = (prob_ratio >= WEAK_RATIO_THRESHOLD) or (
+    is_weak = (prob_ratio >= WEAK_RATIO_THRESHOLD) and (
         price_ratio >= PRICE_WEAK_RATIO_THRESHOLD
     )
 
@@ -1552,7 +1574,7 @@ def _weak_market(symbols: List[str], preds: Dict[str, float]) -> bool:
         f"[WEAK-MARKET DEBUG] universe={universe} "
         f"weak_prob={weak_prob} (prob_ratio={prob_ratio:.2f}) "
         f"weak_price={weak_price} (price_ratio={price_ratio:.2f}) "
-        f"prob_ratio_rule=>={WEAK_RATIO_THRESHOLD:.2f} "
+        f"prob_ratio_rule=>={WEAK_RATIO_THRESHOLD:.2f} AND "
         f"price_ratio_threshold={PRICE_WEAK_RATIO_THRESHOLD:.2f} "
         f"is_weak={is_weak}"
     )
@@ -2748,7 +2770,7 @@ def compute_strategy_decisions(
     # 2) SPY candidate. Existing positions always get their exit check, while
     # new SPY entries remain restricted to weak markets.
     # ---------------------------------------------------------
-    market_is_weak = _weak_market(symbols, preds)
+    market_is_weak = _weak_market(symbols, preds, diagnostics)
     spy_prob = preds.get(spy_sym)
     spy_shares_now = float(pms[spy_sym].data.get("shares", 0.0) or 0.0)
     spy_candidate = _spy_held_position_exit(

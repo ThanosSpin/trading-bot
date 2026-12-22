@@ -184,8 +184,8 @@ PRICE_WEAK_THRESHOLD = -0.01
 WEAK_PROB_THRESHOLD = 0.50
 # With the four-symbol core universe, three weak model probabilities meet this
 # inclusive threshold and block new core entries.
-WEAK_RATIO_THRESHOLD = 0.75
-PRICE_WEAK_RATIO_THRESHOLD = 0.75
+WEAK_RATIO_THRESHOLD = 0.50
+PRICE_WEAK_RATIO_THRESHOLD = 0.50
 LAST_HOUR_BUY_BUFFER = 0.04
 FINAL_15_MIN_BUY_BUFFER = 0.06
 SPY_ENTRY_THRESHOLD = 0.65

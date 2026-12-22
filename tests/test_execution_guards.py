@@ -238,7 +238,7 @@ class ExecutionGuardTests(unittest.TestCase):
         allowed, _ = strategy._pyramid_allowed("ABBV")
         self.assertTrue(allowed)
 
-    def test_three_of_four_weak_probabilities_block_core_entries(self):
+    def test_probability_weakness_alone_does_not_trigger_combined_weak_market(self):
         symbols = ["NVDA", "AAPL", "ABBV", "PLTR"]
         predictions = {
             "NVDA": 0.648,
@@ -246,17 +246,25 @@ class ExecutionGuardTests(unittest.TestCase):
             "ABBV": 0.48,
             "PLTR": 0.47,
         }
-        with patch.object(strategy, "WEAK_RATIO_THRESHOLD", 0.75), patch.object(
+        with patch.object(strategy, "WEAK_RATIO_THRESHOLD", 0.50), patch.object(
+            strategy, "PRICE_WEAK_RATIO_THRESHOLD", 0.50
+        ), patch.object(
             strategy, "fetch_previous_close", return_value=100.0
         ), patch.object(strategy, "fetch_latest_price", return_value=100.0):
-            self.assertTrue(strategy._weak_market(symbols, predictions))
+            self.assertFalse(strategy._weak_market(symbols, predictions))
 
-    def test_four_of_four_weak_probabilities_block_core_entries(self):
+    def test_both_weakness_ratios_trigger_combined_weak_market(self):
         symbols = ["NVDA", "AAPL", "ABBV", "PLTR"]
-        predictions = {symbol: 0.49 for symbol in symbols}
-        with patch.object(strategy, "WEAK_RATIO_THRESHOLD", 0.75), patch.object(
+        predictions = {"NVDA": 0.49, "AAPL": 0.49, "ABBV": 0.60, "PLTR": 0.60}
+        with patch.object(strategy, "WEAK_RATIO_THRESHOLD", 0.50), patch.object(
+            strategy, "PRICE_WEAK_RATIO_THRESHOLD", 0.50
+        ), patch.object(
             strategy, "fetch_previous_close", return_value=100.0
-        ), patch.object(strategy, "fetch_latest_price", return_value=100.0):
+        ), patch.object(
+            strategy,
+            "fetch_latest_price",
+            side_effect=lambda symbol: 98.0 if symbol in {"NVDA", "AAPL"} else 100.0,
+        ):
             self.assertTrue(strategy._weak_market(symbols, predictions))
 
     def test_stop_exit_blocks_immediate_reentry(self):
