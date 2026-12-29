@@ -250,8 +250,11 @@ def evaluate_walk_forward(
     training_target: Optional[pd.Series] = None,
     movement_target: Optional[pd.Series] = None,
     holding_period_bars: int = 1,
+    estimator_family: str = "xgboost",
 ) -> dict:
     """Fit expanding folds and test every eligible out-of-fold market bar."""
+    if estimator_family not in {"xgboost", "logistic"}:
+        raise ValueError(f"Unsupported estimator family: {estimator_family}")
     if training_target is None:
         training_target = y.copy()
     if movement_target is None:
@@ -315,12 +318,13 @@ def evaluate_walk_forward(
             raise ValueError(f"fold {fold['fold']} lacks two baseline classes")
         baseline_probability = float(baseline_rows.mean())
 
-        estimator = XGBClassifier(**model_params)
-        estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
+        estimator = _fit_estimator(estimator_family, model_params, X_fit, y_fit, X_cal, y_cal)
 
         fold_features = list(X.columns)
         if max_features and 0 < max_features < len(fold_features):
-            importance = np.asarray(estimator.feature_importances_, dtype=float)
+            importance = (np.abs(estimator.named_steps["classifier"].coef_[0])
+                          if estimator_family == "logistic"
+                          else np.asarray(estimator.feature_importances_, dtype=float))
             if len(importance) != len(fold_features):
                 raise ValueError(
                     f"fold {fold['fold']} feature importance/schema mismatch"
@@ -330,8 +334,7 @@ def evaluate_walk_forward(
             X_fit = X_fit.loc[:, fold_features]
             X_cal = X_cal.loc[:, fold_features]
             X_test = X_test.loc[:, fold_features]
-            estimator = XGBClassifier(**model_params)
-            estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
+            estimator = _fit_estimator(estimator_family, model_params, X_fit, y_fit, X_cal, y_cal)
         calibrated = CalibratedClassifierCV(
             estimator,
             method="sigmoid",
@@ -369,19 +372,11 @@ def evaluate_walk_forward(
                 move_weight = move_negative / move_positive
                 if not 0.83 <= move_weight <= 1.2:
                     movement_params["scale_pos_weight"] = move_weight
-            movement_estimator = XGBClassifier(**movement_params)
-            movement_estimator.fit(
-                X.iloc[:fit_end].loc[:, fold_features],
-                move_fit,
-                eval_set=[
-                    (
-                        X.iloc[
-                            fit_end + effective_gap_bars : train_end
-                        ].loc[:, fold_features],
-                        move_cal,
-                    )
-                ],
-                verbose=False,
+            movement_estimator = _fit_estimator(
+                estimator_family, movement_params,
+                X.iloc[:fit_end].loc[:, fold_features], move_fit,
+                X.iloc[fit_end + effective_gap_bars : train_end].loc[:, fold_features],
+                move_cal,
             )
             movement_calibrated = CalibratedClassifierCV(
                 movement_estimator, method="sigmoid", cv="prefit", n_jobs=1
@@ -541,6 +536,7 @@ def evaluate_walk_forward(
     return {
         "version": EVALUATION_VERSION,
         "method": "expanding_walk_forward_with_embargo",
+        "estimator_family": estimator_family,
         "evaluation_universe": "all_eligible_bars_including_neutral_moves",
         "mode": mode,
         "n_splits": len(fold_summaries),
@@ -604,7 +600,7 @@ def _metrics_from_signals(
     return metrics
 
 
-def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
+def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
     """Decide whether a challenger has enough evidence to replace the champion."""
     evaluation = candidate.get("walk_forward_evaluation") or {}
     aggregate = evaluation.get("aggregate") or {}
@@ -773,3 +769,88 @@ def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
         }
     )
     return result
+
+
+def _fit_estimator(family, params, X_fit, y_fit, X_cal, y_cal):
+    if family == "logistic":
+        from sklearn.impute import SimpleImputer
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.pipeline import Pipeline
+        from sklearn.preprocessing import StandardScaler
+
+        estimator = Pipeline([
+            ("imputer", SimpleImputer(strategy="median", add_indicator=False,
+                                      keep_empty_features=True)),
+            ("scaler", StandardScaler()),
+            ("classifier", LogisticRegression(C=1.0, max_iter=2000, random_state=42)),
+        ])
+        estimator.fit(X_fit, y_fit)
+    else:
+        estimator = XGBClassifier(**params)
+        estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
+    return estimator
+
+
+def _session_candidate(artifact, session):
+    from predictive_model.time_features import intraday_session_types
+
+    evaluation = dict(artifact.get("walk_forward_evaluation") or {})
+    frame = pd.DataFrame(evaluation.get("predictions") or [])
+    if frame.empty:
+        return None, 0, 0
+    timestamps = pd.DatetimeIndex(pd.to_datetime(frame["timestamp"], utc=True))
+    mask = intraday_session_types(timestamps).eq(session).to_numpy()
+    frame = frame.loc[mask].copy()
+    if frame.empty:
+        return None, 0, 0
+    timestamps = timestamps[mask]
+    session_fold_count = int(frame["fold"].nunique())
+    # Reset positions at both fold and session boundaries.
+    frame["fold"] = (frame["fold"].astype(str) + "|" +
+                     pd.Series(timestamps.tz_convert("America/New_York").date,
+                               index=frame.index).astype(str))
+    holding = max(1, int(evaluation.get("holding_period_bars", 1)))
+    aggregate = _metrics_from_signals(
+        frame, frame["probability"].to_numpy() >= frame["threshold"].to_numpy(),
+        _finite(evaluation.get("cost_bps"), DEFAULT_COST_BPS), 252 * 26 // holding,
+    )
+    aggregate["baseline_brier_score"] = (
+        float(brier_score_loss(frame["actual"], frame["baseline_probability"]))
+        if "baseline_probability" in frame else None
+    )
+    evaluation.update(aggregate=aggregate, predictions=frame.to_dict("records"),
+                      n_splits=session_fold_count)
+    scoped = dict(artifact, walk_forward_evaluation=evaluation, extended_hours_trained=False)
+    return scoped, len(frame), len(set(timestamps.tz_convert("America/New_York").date))
+
+
+def promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
+    """Approve intraday session scopes independently using the same fitted model."""
+    if candidate.get("mode") not in {"intraday", "intraday_mr", "intraday_mom"}:
+        return _global_promotion_decision(candidate, champion)
+    scopes = {}
+    for session in ("regular", "premarket", "after_hours"):
+        scoped, samples, sessions = _session_candidate(candidate, session)
+        previous, _, _ = _session_candidate(champion or {}, session)
+        if scoped is None:
+            decision = {"accepted": False, "reasons": ["no session evaluation rows"]}
+        else:
+            decision = _global_promotion_decision(scoped, previous)
+        reasons = [] if decision["accepted"] else list(decision["reasons"])
+        minimum_samples = 100 if session == "regular" else 20
+        if samples < minimum_samples:
+            reasons.append(f"only {samples} session samples; need {minimum_samples}")
+        if sessions < 8:
+            reasons.append(f"only {sessions} sessions; need 8")
+        scopes[session] = {**decision, "accepted": not reasons,
+                           "reasons": reasons, "samples": samples, "sessions": sessions}
+    accepted = any(scope["accepted"] for scope in scopes.values())
+    return {
+        "accepted": accepted, "kind": "session_scoped",
+        "session_approval_version": 1, "scopes": scopes,
+        "candidate": (candidate.get("walk_forward_evaluation") or {}).get("aggregate", {}),
+        "champion": None, "overlap_samples": 0,
+        "reasons": (["passed session scopes: " + ", ".join(
+            name for name, result in scopes.items() if result["accepted"])] if accepted else
+            [name + ": " + "; ".join(result["reasons"]) for name, result in scopes.items()]),
+    }

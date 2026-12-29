@@ -438,7 +438,13 @@ def main(argv=None) -> int:
                 if args.apply:
                     existing = artifact.get("champion_revalidation") or {}
                     merged_scopes = dict(existing.get("scopes") or {})
-                    merged_scopes.update(result["scopes"])
+                    from predictive_model.session_approval import merge_validation_scope
+                    for scope_name, current_scope in result["scopes"].items():
+                        merged_scopes[scope_name] = merge_validation_scope(
+                            merged_scopes.get(scope_name), current_scope,
+                            minimum_samples=int(INTRADAY_METRICS_FALLBACK_MIN_TEST_SAMPLES),
+                            minimum_sessions=int(INTRADAY_METRICS_FALLBACK_MIN_TEST_SESSIONS),
+                        )
                     artifact["champion_revalidation"] = {
                         "version": 1,
                         "checked_at": result["checked_at"],

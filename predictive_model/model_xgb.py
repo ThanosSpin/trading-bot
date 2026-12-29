@@ -804,6 +804,10 @@ def _artifact_age_days(artifact: dict, session_scope: Optional[str] = None):
 
 def _artifact_has_validated_extended_scope(artifact: dict, session_scope: str) -> bool:
     """Allow an extended session only when trained or independently revalidated."""
+    promotion = (artifact or {}).get("promotion_evaluation") or {}
+    if promotion.get("session_approval_version") == 1:
+        from predictive_model.session_approval import session_inference_eligibility
+        return session_inference_eligibility(artifact, session_scope)[0]
     if bool((artifact or {}).get("extended_hours_trained")):
         return True
     return _validated_revalidation_scope(artifact, session_scope) is not None
@@ -842,11 +846,16 @@ def train_model(
     use_multiclass: bool = False,
     use_two_stage: Optional[bool] = None,
     benchmark_df: Optional[pd.DataFrame] = None,
+    evaluation_dataset_path: Optional[str] = None,
+    export_evaluation_only: bool = False,
 ):
     """
     Train XGB model with chronological train/calibration/test split.
     Calibration is performed only on the calibration window, never on the final test window.
     """
+    if export_evaluation_only and not evaluation_dataset_path:
+        raise ValueError("An evaluation dataset path is required for export-only mode")
+
     from class_balancing import analyze_class_balance, calculate_scale_pos_weight
     from target_engineering import create_multiclass_target, print_target_distribution
     from predictive_model.feature_selection import select_features_with_shap
@@ -1427,6 +1436,25 @@ def train_model(
             f"selected_features={len(selected_features)}"
         )
 
+        if evaluation_dataset_path:
+            joblib.dump({
+                "symbol": symbol.upper(),
+                "X": evaluation_X_for_walk_forward,
+                "y": walk_forward_target,
+                "forward_returns": walk_forward_returns,
+                "training_target": walk_forward_training_target,
+                "model_params": params,
+                "mode": mode,
+                "n_splits": MODEL_EVAL_WALK_FORWARD_FOLDS,
+                "gap_bars": MODEL_EVAL_GAP_BARS,
+                "cost_bps": MODEL_EVAL_TRANSACTION_COST_BPS,
+                "max_features": len(feature_list),
+                "movement_target": walk_forward_movement_target if use_two_stage else None,
+                "holding_period_bars": 4 if use_two_stage and mode != "daily" else 1,
+            }, evaluation_dataset_path)
+            if export_evaluation_only:
+                return {"evaluation_dataset_path": evaluation_dataset_path}
+
         walk_forward_evaluation = evaluate_walk_forward(
             X=evaluation_X_for_walk_forward,
             y=walk_forward_target,
@@ -1535,9 +1563,9 @@ def train_model(
             f"net_return={wf_metrics['net_return']:.2%} "
             f"profit_factor={wf_metrics['profit_factor']:.3f} "
             f"max_drawdown={wf_metrics['max_drawdown']:.2%} "
-                    f"brier={wf_metrics.get('brier_score')} "
-                    f"baseline_brier={wf_metrics.get('baseline_brier_score')} "
-                    f"brier_skill={wf_metrics.get('brier_skill_score')}"
+            f"brier={wf_metrics.get('brier_score')} "
+            f"baseline_brier={wf_metrics.get('baseline_brier_score')} "
+            f"brier_skill={wf_metrics.get('brier_skill_score')}"
         )
 
         print(
@@ -2749,6 +2777,7 @@ def compute_signals(
 
     fresh_models = []
     stale_models = []
+    session_excluded_models = []
 
     for mode_name, model_obj in [
         ("intraday_mr", model_intra_mr),
@@ -2756,6 +2785,21 @@ def compute_signals(
         ("intraday", model_intraday_legacy),
     ]:
         if model_obj is None:
+            continue
+
+        from predictive_model.session_approval import session_inference_eligibility
+        session_allowed, session_reason = session_inference_eligibility(
+            model_obj, validation_scope
+        )
+        if not session_allowed:
+            session_excluded_models.append(mode_name)
+            print(f"[SESSION MODEL EXCLUDED] {symU}/{mode_name}/{validation_scope}: {session_reason}")
+            if mode_name == "intraday_mr":
+                model_intra_mr = None
+            elif mode_name == "intraday_mom":
+                model_intra_mom = None
+            else:
+                model_intraday_legacy = None
             continue
 
         age = _artifact_age_days(model_obj, session_scope=validation_scope)
@@ -3378,7 +3422,9 @@ def compute_signals(
                 results["allow_intraday"] = False
                 results["intraday_prob"] = None
                 results["intraday_quality_score"] = 0.0
-                if stale_models:
+                if session_excluded_models:
+                    results["intraday_probability_status"] = "session_validation_excluded"
+                elif stale_models:
                     results["intraday_probability_status"] = (
                         "stale_intraday_model_excluded"
                     )

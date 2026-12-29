@@ -1,0 +1,87 @@
+"""Compare ABBV momentum candidates without installing an active artifact.
+
+Run with BOT_ENV=live python -m train_model.compare_intraday_candidates.
+The report supports research selection. Confirm the selected approach on later,
+untouched observations before promoting it.
+"""
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import joblib
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, help="Reuse an exported evaluation dataset")
+    parser.add_argument("--output-dir", type=Path, default=Path("logs/intraday_comparison"))
+    args = parser.parse_args()
+    from predictive_model.model_evaluation import evaluate_walk_forward, promotion_decision
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    dataset_path = args.dataset or args.output_dir / f"ABBV_intraday_mom_{stamp}.joblib"
+    if args.dataset is None:
+        from predictive_model.model_xgb import train_model
+        from train_model.retrain_model import (
+            fetch_intraday_history, INTRADAY_LOOKBACK, INTRADAY_INTERVAL,
+            USE_MULTICLASS, USE_TWO_STAGE,
+        )
+        if USE_MULTICLASS:
+            raise ValueError("This comparison requires the binary/two-stage pipeline")
+        data = fetch_intraday_history(
+            "ABBV", lookback_minutes=INTRADAY_LOOKBACK,
+            interval=INTRADAY_INTERVAL, include_extended_hours=True,
+        )
+        benchmark = fetch_intraday_history(
+            "SPY", lookback_minutes=INTRADAY_LOOKBACK,
+            interval=INTRADAY_INTERVAL, include_extended_hours=True,
+        )
+        if data is None or data.empty or benchmark is None or benchmark.empty:
+            raise ValueError("ABBV and SPY intraday data are required")
+        # train_model returns an in-memory object. No save/promotion is called.
+        train_model(data, "ABBV", mode="intraday_mom", use_multiclass=False,
+                    use_two_stage=USE_TWO_STAGE, benchmark_df=benchmark,
+                    evaluation_dataset_path=str(dataset_path), export_evaluation_only=True)
+
+    inputs = joblib.load(dataset_path)
+    if inputs.pop("symbol", None) != "ABBV":
+        raise ValueError("Comparison dataset must belong to ABBV")
+    if inputs.get("mode") != "intraday_mom":
+        raise ValueError("Comparison dataset must use intraday_mom")
+    results = {}
+    for family in ("xgboost", "logistic"):
+        try:
+            evaluation = evaluate_walk_forward(**inputs, estimator_family=family)
+            artifact = {"mode": "intraday_mom", "walk_forward_evaluation": evaluation}
+            assessment = promotion_decision(artifact, None)
+            results[family] = {"evaluation": evaluation, "session_assessment": assessment}
+            print(f"[COMPARISON] {family}: {evaluation['aggregate']}")
+            for session, result in assessment["scopes"].items():
+                print(f"[COMPARISON SESSION] {family}/{session}: "
+                      f"accepted={result['accepted']} reasons={result['reasons']}")
+        except Exception as exc:
+            results[family] = {"error": f"{type(exc).__name__}: {exc}"}
+            print(f"[COMPARISON FAILED] {family}: {exc}")
+    if all("evaluation" in result for result in results.values()):
+        left = results["xgboost"]["evaluation"]["predictions"]
+        right = results["logistic"]["evaluation"]["predictions"]
+        if [(r["timestamp"], r["fold"], r["actual"]) for r in left] != [
+            (r["timestamp"], r["fold"], r["actual"]) for r in right
+        ]:
+            raise ValueError("Candidate evaluation timestamps/labels do not match")
+    report = {
+        "symbol": "ABBV", "mode": "intraday_mom", "created_at": stamp,
+        "dataset": str(dataset_path.resolve()), "deployment": "research_only",
+        "selection_note": "Confirm any selected approach on later untouched data before deployment",
+        "candidates": results,
+    }
+    path = args.output_dir / f"ABBV_intraday_mom_{stamp}.json"
+    path.write_text(json.dumps(report, indent=2, default=str) + "\n")
+    print(f"[COMPARISON REPORT] {path.resolve()}")
+    return 1 if any("error" in result for result in results.values()) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

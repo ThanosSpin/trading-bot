@@ -67,7 +67,7 @@ class ModelEvaluationTests(unittest.TestCase):
     def test_walk_forward_evaluation_records_out_of_fold_predictions(self):
         rows = 180
         index = pd.date_range("2025-01-01", periods=rows, freq="D")
-        signal = np.tile([0.0, 1.0], rows // 2)
+        signal = ((np.arange(rows) // 4) % 2).astype(float)
         X = pd.DataFrame(
             {
                 "signal": signal,
