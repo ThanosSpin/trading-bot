@@ -88,6 +88,9 @@ from config import (
     COST_AWARE_MIN_HYSTERESIS,
     MODEL_PYRAMID_BUFFER,
     MODEL_FULL_PYRAMID_BUFFER,
+    DAILY_ONLY_PYRAMID_ENABLED,
+    DAILY_ONLY_PYRAMID_MAX_PRICE_AGE_SECONDS,
+    EXTENDED_HOURS_MAX_INTRADAY_BAR_AGE_MINUTES,
     MODEL_MIN_CLASS_BOUNDARY,
     AAPL_MODEL_MIN_CLASS_BOUNDARY,
     BUY_SESSION_RETURN_FLOOR,
@@ -118,6 +121,7 @@ from portfolio import PortfolioManager
 from predictive_model.data_loader import (
     fetch_historical_data,
     fetch_latest_price,
+    fetch_fresh_pyramid_price,
     fetch_previous_close,
 )
 from account_cache import account_cache
@@ -517,6 +521,9 @@ def _rebuy_allowed(
         _effective_buy_threshold(sym, diagnostics),
         _effective_pyramid_threshold(sym, diagnostics),
     )
+
+    if is_pyramid and _daily_only_pyramid_context((diagnostics or {}).get(sym, {})):
+        required_prob = _effective_buy_threshold(sym, diagnostics)
 
     if prob_up < required_prob:
         return False, (
@@ -956,6 +963,78 @@ def _effective_sell_threshold(sym: str, diagnostics: Dict[str, dict] = None) -> 
             threshold = min(threshold, float(COST_AWARE_SELL_CEILING))
         return threshold
     return float(SELL_THRESHOLD)
+
+
+def _daily_only_pyramid_context(diagnostics: dict) -> bool:
+    """Require explicit daily-only inference, never an omitted legacy field."""
+    diag = diagnostics or {}
+    daily = _safe_float(diag.get("daily_prob"), None)
+    final = _safe_float(diag.get("final_prob"), None)
+    weight = _safe_float(diag.get("intraday_weight_used"), None)
+    return bool(
+        DAILY_ONLY_PYRAMID_ENABLED
+        and daily is not None
+        and np.isfinite(daily)
+        and 0 <= daily <= 1
+        and final is not None
+        and np.isfinite(final)
+        and abs(final - daily) < 1e-10
+        and "intraday_prob" in diag
+        and diag["intraday_prob"] is None
+        and diag.get("allow_intraday") is False
+        and weight == 0.0
+    )
+
+
+def _daily_only_pyramid_confirmation(symbol: str, diag: dict) -> tuple:
+    """Confirm positive price momentum without using an excluded model's output."""
+    momentum = _safe_float(diag.get("intraday_mom"), None)
+    if (
+        diag.get("intraday_momentum_confirmed") is not True
+        or diag.get("intraday_momentum_fresh") is not True
+        or momentum is None
+        or not np.isfinite(momentum)
+        or momentum <= 0
+    ):
+        return None, "explicit fresh positive momentum confirmation is required"
+    try:
+        now = pd.Timestamp(_dt.now(timezone.utc))
+        current = pd.Timestamp(diag.get("intraday_momentum_current_price_time"))
+        reference = pd.Timestamp(diag.get("intraday_momentum_reference_time"))
+        reference_price = float(diag.get("intraday_momentum_reference_price"))
+        if (
+            pd.isna(current)
+            or pd.isna(reference)
+            or current.tzinfo is None
+            or reference.tzinfo is None
+        ):
+            raise ValueError("missing aware timestamp")
+        age = (now - current).total_seconds() / 60
+        window = (current - reference).total_seconds() / 60
+        if (
+            not -5 / 60 <= age <= float(EXTENDED_HOURS_MAX_INTRADAY_BAR_AGE_MINUTES)
+            or not 45 <= window <= 90
+            or not np.isfinite(reference_price)
+            or reference_price <= 0
+        ):
+            raise ValueError("stale or invalid momentum window")
+    except (TypeError, ValueError, OverflowError):
+        return None, "momentum timestamps/reference are stale or invalid"
+    fresh = fetch_fresh_pyramid_price(
+        symbol, max_age_seconds=float(DAILY_ONLY_PYRAMID_MAX_PRICE_AGE_SECONDS), now=now
+    )
+    if fresh is None:
+        return None, (
+            f"no timestamped price within the {DAILY_ONLY_PYRAMID_MAX_PRICE_AGE_SECONDS:g}-second freshness limit"
+        )
+    # The fresh price must still confirm the earlier trend, even if the latest
+    # 15-minute momentum bar was positive before a reversal.
+    fresh_time = pd.Timestamp(fresh["timestamp"])
+    if not 45 <= (fresh_time - reference).total_seconds() / 60 <= 90:
+        return None, "fresh price has no valid 45-90 minute momentum reference"
+    if fresh["price"] <= reference_price:
+        return None, "fresh price no longer confirms positive momentum"
+    return fresh, ""
 
 
 def _effective_pyramid_threshold(
@@ -1916,10 +1995,25 @@ def should_trade(
     # If already in a position, don't pyramid by default
     # ---------------------------------------------------------
     if shares > 0 and prob_up >= effective_buy_threshold:
+        daily_only_pyramid = _daily_only_pyramid_context(d_diag)
+        if daily_only_pyramid:
+            fresh_price, blocked_reason = _daily_only_pyramid_confirmation(symbol, d_diag)
+            if fresh_price is None:
+                return make_decision(
+                    "hold", 0, explain + "HOLD - daily-only pyramid blocked: " + blocked_reason + "."
+                )
+            price = fresh_price["price"]
+            effective_pyramid_threshold = effective_buy_threshold
+            explain += (
+                f"Daily-only pyramid eligibility uses BUY>={effective_buy_threshold:.3f}; "
+                f"fresh price={price:.4f} source={fresh_price['source']} "
+                f"age={fresh_price['age_seconds']:.1f}s; positive momentum confirmed. "
+            )
 
         # -- Guard 2: add only after the existing position confirms --------
         if (
-            d_diag.get("intraday_momentum_source") == "yfinance_1m_prepost"
+            not daily_only_pyramid
+            and d_diag.get("intraday_momentum_source") == "yfinance_1m_prepost"
             and d_diag.get("pyramid_yahoo_price_fresh") is not True
         ):
             return make_decision(

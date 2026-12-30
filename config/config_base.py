@@ -148,6 +148,11 @@ COST_AWARE_MIN_HYSTERESIS = 0.03
 # is still required for a full-size pyramid addition.
 MODEL_PYRAMID_BUFFER = 0.005
 MODEL_FULL_PYRAMID_BUFFER = 0.025
+# Daily-only pyramids use the effective entry floor when no intraday blend is
+# available. Require an independently fresh price and confirmed price momentum.
+# Existing sizing tiers, cash/exposure caps and risk exits remain unchanged.
+DAILY_ONLY_PYRAMID_ENABLED = True
+DAILY_ONLY_PYRAMID_MAX_PRICE_AGE_SECONDS = 90
 # A trained, cost-aware artifact may lower the legacy entry floor, but never
 # below a neutral class boundary. AAPL retains a slightly higher safety floor.
 MODEL_MIN_CLASS_BOUNDARY = 0.50

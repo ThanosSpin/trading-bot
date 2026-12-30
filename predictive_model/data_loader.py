@@ -249,6 +249,51 @@ def fetch_latest_price(symbol: str, prefer_yfinance=False) -> Optional[float]:
         return None
 
 
+def fetch_fresh_pyramid_price(symbol, max_age_seconds=90, now=None):
+    """Return a timestamped decision reference, never a submitted order.
+
+    Unlike fetch_latest_price, reject old or untimestamped prices. Use a recent
+    Alpaca minute bar first, then an uncached Yahoo minute bar including pre/post.
+    """
+    now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
+    if now.tzinfo is None or max_age_seconds <= 0:
+        raise ValueError(
+            "Fresh price requires timezone-aware now and positive age limit"
+        )
+
+    def validated(price, timestamp, source):
+        try:
+            price = float(price)
+            timestamp = pd.Timestamp(timestamp)
+            if timestamp.tzinfo is None or pd.isna(timestamp):
+                return None
+            age = (now - timestamp).total_seconds()
+            if not (0 < price < float("inf") and -5 <= age <= max_age_seconds):
+                return None
+            return {
+                "price": price,
+                "timestamp": timestamp.isoformat(),
+                "age_seconds": age,
+                "source": source,
+            }
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+    try:
+        bar = get_trading_api().get_latest_bar(str(symbol).upper(), feed="iex")
+        reference = validated(
+            getattr(bar, "c", None), getattr(bar, "t", None), "alpaca_iex_1m"
+        )
+        if reference is not None:
+            return reference
+    except Exception as exc:
+        logger.warning("Fresh pyramid Alpaca price unavailable for %s: %s", symbol, exc)
+    bars = fetch_intraday_price_fallback(symbol)
+    if bars is not None and not bars.empty:
+        return validated(bars["Close"].iloc[-1], bars.index[-1], "yfinance_1m_prepost")
+    return None
+
+
 def fetch_intraday_price_fallback(symbol: str) -> Optional[pd.DataFrame]:
     """Fetch uncached 1-minute Yahoo bars including pre/post-market data.
 
