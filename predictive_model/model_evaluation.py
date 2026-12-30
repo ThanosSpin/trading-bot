@@ -12,7 +12,7 @@ from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss
 from xgboost import XGBClassifier
 
 
-EVALUATION_VERSION = 9
+EVALUATION_VERSION = 10
 DEFAULT_COST_BPS = 10.0
 
 
@@ -237,6 +237,29 @@ def optimize_cost_aware_threshold(
     }
 
 
+def nonoverlapping_positions(index, horizon_minutes):
+    """Keep the earliest forecast whose start is at/after the previous endpoint."""
+    if not isinstance(index, pd.DatetimeIndex) or index.tz is None:
+        raise ValueError("Timestamp sampling requires timezone-aware timestamps")
+    if not index.is_monotonic_increasing or not index.is_unique:
+        raise ValueError("Timestamp sampling requires sorted unique timestamps")
+    if horizon_minutes <= 0:
+        raise ValueError("Sampling horizon must be positive")
+    positions = []
+    next_start = None
+    for position, timestamp in enumerate(index):
+        if next_start is None or timestamp >= next_start:
+            positions.append(position)
+            next_start = timestamp + pd.Timedelta(minutes=horizon_minutes)
+    return np.asarray(positions, dtype=int)
+
+
+def evaluation_sample_positions(index, holding_period_bars, mode):
+    if str(mode).startswith("intraday"):
+        return nonoverlapping_positions(index, 15 * holding_period_bars)
+    return np.arange(0, len(index), holding_period_bars)
+
+
 def evaluate_walk_forward(
     X: pd.DataFrame,
     y: pd.Series,
@@ -345,9 +368,10 @@ def evaluate_walk_forward(
             n_jobs=1,
         )
         calibrated.fit(X_cal, y_cal)
-        X_scored = X_test.iloc[::holding_period_bars]
-        y_scored = y_test.iloc[::holding_period_bars]
-        returns_scored = returns_test.iloc[::holding_period_bars]
+        sample_positions = evaluation_sample_positions(X_test.index, holding_period_bars, mode)
+        X_scored = X_test.iloc[sample_positions]
+        y_scored = y_test.iloc[sample_positions]
+        returns_scored = returns_test.iloc[sample_positions]
         probability = calibrated.predict_proba(X_scored)[:, 1]
 
         movement_threshold = 0.0
@@ -402,10 +426,11 @@ def evaluate_walk_forward(
         calibration_combined_probability = np.where(
             calibration_movement_gate, calibration_probability, 0.0
         )
+        cal_positions = evaluation_sample_positions(calibration_X_all.index, holding_period_bars, mode)
         threshold_optimization = optimize_cost_aware_threshold(
-            y.iloc[fit_end + effective_gap_bars : train_end].to_numpy(),
-            calibration_combined_probability,
-            forward_returns.iloc[fit_end + effective_gap_bars : train_end].to_numpy(),
+            y.iloc[fit_end + effective_gap_bars : train_end].iloc[cal_positions].to_numpy(),
+            calibration_combined_probability[cal_positions],
+            forward_returns.iloc[fit_end + effective_gap_bars : train_end].iloc[cal_positions].to_numpy(),
             cost_bps=cost_bps,
             periods_per_year=periods_per_year,
             minimum_trades=(3 if mode == "daily" else 5),
@@ -543,6 +568,7 @@ def evaluate_walk_forward(
         "gap_bars": int(effective_gap_bars),
         "cost_bps": float(cost_bps),
         "holding_period_bars": int(holding_period_bars),
+        "sampling_method": "timestamp_nonoverlap" if mode.startswith("intraday") else "row_stride",
         "fold_local_feature_selection": bool(
             max_features and 0 < max_features < X.shape[1]
         ),

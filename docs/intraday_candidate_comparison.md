@@ -70,3 +70,51 @@ Verification used the local tradingbot_env with NumPy 2.2.5, pandas 2.2.3,
 scikit-learn 1.6.1 and XGBoost 3.0.2. Focused numerical and integration tests use
 synthetic fixtures, dummy account settings, and blocked network connections.
 No broker credentials, production artifacts, or live market data are required.
+
+
+## Compact features and timestamp sampling
+
+The research comparison now defaults to 12 fixed features. Both direction and
+movement estimators use return_1, return_5, momentum_5, momentum_20,
+momentum_accel_5, vol_6, rsi_14, relative_return_4, relative_session_return,
+volume_time_ratio, vwap_distance, and spy_vol_regime. These features are chosen
+before examining the new evaluation results. Use --feature-set full on a raw
+snapshot for a separate full-schema experiment. The compact override applies to
+the research export only; ordinary production training keeps its existing
+feature workflow.
+
+Intraday walk-forward test scoring and threshold-selection scoring now use the
+same timestamp-based sampling rule. Select the earliest forecast, then the next
+whose timestamp is at or after the previous target endpoint. Dense 15-minute
+rows remain one per hour for a 60-minute target. Sparse regime rows already an
+hour apart are retained. Fit/calibration observations need not be subsampled for
+estimator fitting. Evaluation version 10 distinguishes this scoring population.
+The row-audit command uses the same sampling helper.
+
+## Longer provider-consistent history
+
+Yahoo 15-minute history is bounded at approximately 60 days. Increasing its
+lookback parameter cannot recover an unavailable year. Request up to a year of
+Alpaca history explicitly as follows.
+
+```bash
+BOT_ENV=live /usr/bin/flock -n -E 75 /tmp/trading-bot-model-training.lock \
+  ./venv/bin/python3 -u -m train_model.compare_intraday_candidates \
+  --history-source alpaca --history-days 365 --feed sip --feature-set compact
+```
+
+The SIP request ends 30 minutes before now so it does not request real-time SIP
+bars. Access still depends on the account and provider response. The downloader
+uses the SDK's paginated iterator and does not truncate to the initial page or
+an inference lookback. Both ABBV and SPY use the same feed, date window, and
+split/dividend adjustment. Overnight bars outside the established session
+windows are excluded. API access errors are visible; there is no silent fallback
+to shorter Yahoo data or another feed.
+
+The command writes a dated raw snapshot, prepared dataset, and JSON report.
+COMPARISON HISTORY reports actual date ranges, session counts, and row coverage
+for both symbols. A 365-day request is not proof of 365 days of returned data.
+For provider-neutral before/after comparisons, first rerun the compact model on
+the existing raw audit snapshot. A separate Alpaca run changes the provider as
+well as the history length, so its score difference cannot be attributed solely
+to the larger training window. No new subscription is purchased by these commands.

@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 import pandas as pd
 from predictive_model.model_evaluation import (
-    EVALUATION_VERSION, evaluate_walk_forward, promotion_decision,
+    EVALUATION_VERSION, evaluate_walk_forward, promotion_decision, walk_forward_splits,
 )
 
 
@@ -45,6 +45,10 @@ class CandidateComparisonTests(unittest.TestCase):
         keys = [[(r["timestamp"], r["fold"], r["actual"])
                  for r in result["predictions"]] for result in evaluations]
         self.assertEqual(keys[0], keys[1])
+        expected = sum(fold["test_end"] - fold["test_start"]
+                       for fold in walk_forward_splits(240, n_splits=3, gap_bars=4))
+        self.assertEqual(len(keys[0]), expected)
+        self.assertEqual(evaluations[0]["sampling_method"], "timestamp_nonoverlap")
         self.assertEqual(evaluations[1]["gap_bars"], 4)
         self.assertTrue(np.isfinite(evaluations[1]["aggregate"]["brier_score"]))
 

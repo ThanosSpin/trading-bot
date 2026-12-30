@@ -39,7 +39,7 @@ class IntradayRowAuditTests(unittest.TestCase):
         self.assertEqual(direction_total, stages["direction_labeled_rows"]["rows"])
         folds = result["walk_forward"]["folds"]
         self.assertEqual(result["walk_forward"]["total_scored_rows"],
-                         sum((fold["test_before_nonoverlap"]["rows"]+3)//4 for fold in folds))
+                         sum(fold["scored_nonoverlap"]["rows"] for fold in folds))
         self.assertGreater(len(result["feature_cleanup"]), 0)
 
     def test_removed_bars_do_not_extend_elapsed_time_horizon(self):

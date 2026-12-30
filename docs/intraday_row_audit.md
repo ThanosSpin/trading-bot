@@ -22,7 +22,7 @@ The report distinguishes the following reductions.
 - Neutral returns excluded from the direction classifier, but retained in the
   movement/evaluation population.
 - Training, calibration, final holdout, pre-holdout embargo, expanding-fold test
-  windows, and every-fourth-row evaluation sampling.
+  windows, and timestamp-based non-overlapping evaluation sampling.
 
 A full regular session has 26 fifteen-minute bars. The regular volatility filter
 requires 12 within-session returns and the four-bar target removes the final
@@ -72,3 +72,10 @@ comparison to share identical raw observations.
 BOT_ENV=live ./venv/bin/python3 -m train_model.compare_intraday_candidates \
   --snapshot logs/intraday_audit/ABBV_TIMESTAMP_raw.joblib
 ```
+
+
+Intraday audit scoring now keeps observations at least one target horizon
+apart in elapsed time. This uses the same helper as the model evaluator, so the
+OOF count no longer discards three sparse regime observations automatically.
+Raw snapshots created by the longer Alpaca comparison can also be inspected with
+`--snapshot PATH`.

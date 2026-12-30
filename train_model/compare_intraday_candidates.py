@@ -17,17 +17,24 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--dataset", type=Path, help="Reuse an exported evaluation dataset")
     source.add_argument("--snapshot", type=Path, help="Use raw ABBV/SPY bars from the row audit")
+    parser.add_argument("--feature-set", choices=["compact", "full"], default="compact")
+    parser.add_argument("--history-source", choices=["yahoo", "alpaca"], default="yahoo")
+    parser.add_argument("--history-days", type=int)
+    parser.add_argument("--feed", choices=["sip", "iex"], default="sip")
     parser.add_argument("--output-dir", type=Path, default=Path("logs/intraday_comparison"))
     args = parser.parse_args()
     from predictive_model.model_evaluation import evaluate_walk_forward, promotion_decision
+    from train_model.research_history import COMPACT_FEATURES, load_research_inputs
+    from train_model.audit_intraday_rows import describe
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     dataset_path = args.dataset or args.output_dir / f"ABBV_intraday_mom_{stamp}.joblib"
+    history_summary = None
+    raw_snapshot = args.snapshot
     if args.dataset is None:
         from predictive_model.model_xgb import train_model
         from train_model.retrain_model import (
-            fetch_intraday_history, INTRADAY_LOOKBACK, INTRADAY_INTERVAL,
             USE_MULTICLASS, USE_TWO_STAGE,
         )
         if USE_MULTICLASS:
@@ -38,20 +45,21 @@ def main():
                 raise ValueError("Raw snapshot must belong to ABBV")
             data, benchmark = raw["bars"], raw["benchmark"]
         else:
-            data = fetch_intraday_history(
-                "ABBV", lookback_minutes=INTRADAY_LOOKBACK,
-                interval=INTRADAY_INTERVAL, include_extended_hours=True,
-            )
-            benchmark = fetch_intraday_history(
-                "SPY", lookback_minutes=INTRADAY_LOOKBACK,
-                interval=INTRADAY_INTERVAL, include_extended_hours=True,
-            )
+            raw = load_research_inputs(args.history_source, args.history_days, args.feed)
+            data, benchmark = raw["bars"], raw["benchmark"]
+            raw_snapshot = args.output_dir / f"ABBV_{stamp}_raw.joblib"
+            joblib.dump(raw, raw_snapshot)
         if data is None or data.empty or benchmark is None or benchmark.empty:
             raise ValueError("ABBV and SPY intraday data are required")
+        history_summary = {"asset": describe(data), "benchmark": describe(benchmark),
+                           "source": data.attrs.get("data_source", "unknown"),
+                           "request": raw.get("history_request")}
+        print(f"[COMPARISON HISTORY] {history_summary}")
         # train_model returns an in-memory object. No save/promotion is called.
         train_model(data, "ABBV", mode="intraday_mom", use_multiclass=False,
                     use_two_stage=USE_TWO_STAGE, benchmark_df=benchmark,
-                    evaluation_dataset_path=str(dataset_path), export_evaluation_only=True)
+                    evaluation_dataset_path=str(dataset_path), export_evaluation_only=True,
+                    evaluation_feature_names=list(COMPACT_FEATURES) if args.feature_set == "compact" else None)
 
     inputs = joblib.load(dataset_path)
     if inputs.pop("dataset_contract_version", None) != 2:
@@ -61,6 +69,15 @@ def main():
         raise ValueError("Comparison dataset must belong to ABBV")
     if inputs.get("mode") != "intraday_mom":
         raise ValueError("Comparison dataset must use intraday_mom")
+    if args.dataset and args.feature_set == "full" and set(inputs["X"].columns) == set(COMPACT_FEATURES):
+        raise ValueError("Compact dataset cannot supply the full feature set; use a raw snapshot")
+    if args.feature_set == "compact":
+        missing = set(COMPACT_FEATURES) - set(inputs["X"].columns)
+        if missing:
+            raise ValueError(f"Compact features unavailable: {sorted(missing)}")
+        inputs["X"] = inputs["X"].loc[:, list(COMPACT_FEATURES)].copy()
+        inputs["max_features"] = len(COMPACT_FEATURES)
+    print(f"[COMPARISON FEATURES] profile={args.feature_set} count={len(inputs['X'].columns)}")
     results = {}
     for family in ("xgboost", "logistic"):
         try:
@@ -86,7 +103,9 @@ def main():
         "symbol": "ABBV", "mode": "intraday_mom", "created_at": stamp,
         "dataset": str(dataset_path.resolve()), "deployment": "research_only",
         "regime_config": regime_config, "dataset_contract_version": 2,
-        "raw_snapshot": str(args.snapshot) if args.snapshot else None,
+        "raw_snapshot": str(raw_snapshot) if raw_snapshot else None,
+        "history": history_summary, "feature_set": args.feature_set,
+        "features": list(inputs["X"].columns),
         "selection_note": "Confirm any selected approach on later untouched data before deployment",
         "candidates": results,
     }

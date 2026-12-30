@@ -31,7 +31,7 @@ def describe(frame):
 
 def audit_rows(bars, benchmark, symbol="ABBV", mode="intraday_mom", use_two_stage=True):
     from predictive_model import features, model_xgb as pipeline
-    from predictive_model.model_evaluation import walk_forward_splits
+    from predictive_model.model_evaluation import walk_forward_splits, evaluation_sample_positions
     from predictive_model.time_features import intraday_session_keys
     report = {"symbol": symbol, "mode": mode, "stages": [], "feature_cleanup": [],
               "findings": [], "model_fitting": False}
@@ -191,7 +191,7 @@ def audit_rows(bars, benchmark, symbol="ABBV", mode="intraday_mom", use_two_stag
         total = 0
         for fold in folds:
             test = oof.iloc[fold["test_start"]:fold["test_end"]]
-            scored = test.iloc[::horizon]
+            scored = test.iloc[evaluation_sample_positions(test.index, horizon, mode)]
             total += len(scored)
             report["walk_forward"]["folds"].append({**fold,
                 "test_before_nonoverlap": describe(test), "scored_nonoverlap": describe(scored)})

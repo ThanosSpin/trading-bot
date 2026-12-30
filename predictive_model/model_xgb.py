@@ -843,11 +843,14 @@ def train_model(
     benchmark_df: Optional[pd.DataFrame] = None,
     evaluation_dataset_path: Optional[str] = None,
     export_evaluation_only: bool = False,
+    evaluation_feature_names: Optional[list] = None,
 ):
     """
     Train XGB model with chronological train/calibration/test split.
     Calibration is performed only on the calibration window, never on the final test window.
     """
+    if evaluation_feature_names is not None and not export_evaluation_only:
+        raise ValueError("Research feature overrides require export-only mode")
     if export_evaluation_only and not evaluation_dataset_path:
         raise ValueError("An evaluation dataset path is required for export-only mode")
 
@@ -1126,6 +1129,11 @@ def train_model(
     ]
     feature_cols = [col for col in df_feat.columns if col not in exclude_cols]
 
+    if evaluation_feature_names is not None:
+        missing_features = set(evaluation_feature_names) - set(feature_cols)
+        if missing_features:
+            raise ValueError(f"Research features missing from schema: {sorted(missing_features)}")
+        feature_cols = list(evaluation_feature_names)
     X = df_feat[feature_cols].copy()
     y = pd.Series(df_feat[target_col], dtype=int)
 
