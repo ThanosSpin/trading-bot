@@ -309,8 +309,14 @@ def evaluate_walk_forward(
     movement_target: Optional[pd.Series] = None,
     holding_period_bars: int = 1,
     estimator_family: str = "xgboost",
+    calibration_fraction: float = 0.15,
+    calibration_min_rows: int = 20,
 ) -> dict:
     """Fit expanding folds and test every eligible out-of-fold market bar."""
+    if not 0 < calibration_fraction < 1:
+        raise ValueError("Calibration fraction must be between zero and one")
+    if calibration_min_rows < 20:
+        raise ValueError("Calibration requires at least 20 source rows")
     if estimator_family not in {"xgboost", "logistic"}:
         raise ValueError(f"Unsupported estimator family: {estimator_family}")
     if training_target is None:
@@ -341,7 +347,7 @@ def evaluate_walk_forward(
 
     for fold in folds:
         train_end = fold["train_end"]
-        calibration_rows = max(20, int(train_end * 0.15))
+        calibration_rows = max(calibration_min_rows, int(train_end * calibration_fraction))
         fit_end = train_end - calibration_rows - effective_gap_bars
         if fit_end < 50:
             raise ValueError(f"fold {fold['fold']} has insufficient fit rows")
@@ -504,6 +510,8 @@ def evaluate_walk_forward(
                 **fold,
                 "fit_rows": int(len(X_fit)),
                 "calibration_rows": int(len(X_cal)),
+                "calibration_rows_all": int(len(calibration_X_all)),
+                "threshold_calibration_samples": int(len(cal_positions)),
                 "baseline_probability": baseline_probability,
                 "fit_end": int(fit_end),
                 "test_rows_all_market_bars": int(len(X_test)),
@@ -616,6 +624,8 @@ def evaluate_walk_forward(
         "cost_bps": float(cost_bps),
         "trade_accounting": trade_accounting,
         "unsupported_threshold_policy": "abstain",
+        "calibration_fraction": float(calibration_fraction),
+        "calibration_min_rows": int(calibration_min_rows),
         "holding_period_bars": int(holding_period_bars),
         "sampling_method": "timestamp_nonoverlap" if mode.startswith("intraday") else "row_stride",
         "fold_local_feature_selection": bool(

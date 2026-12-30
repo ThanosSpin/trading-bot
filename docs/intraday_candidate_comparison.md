@@ -198,3 +198,65 @@ BOT_ENV=live /usr/bin/flock -n -E 75 /tmp/trading-bot-model-training.lock \
   --dataset "$dataset" --feature-set compact \
   2>&1 | tee "logs/intraday_comparison/accounting_${stamp}.log"
 ```
+
+## Target audit and larger calibration-window research
+
+Run compare_intraday_targets on the saved prepared ABBV dataset. This uses the
+same 12 fixed features and identical chronological test timestamps for every
+successful arm. It never fetches history, installs artifacts, selects a winner
+or loads the reserved final holdout. The saved momentum-regime universe remains
+the scope; this experiment does not add other regimes or more history.
+
+The predefined matrix has 18 arms, combining both estimator families with three
+target variants and three pre-test calibration profiles.
+
+- current_two_stage preserves the saved meaningful-up evaluation event,
+  conditional direction labels and meaningful-move labels.
+- economic_single_stage predicts whether the 60-minute forward return exceeds
+  the saved round-trip transaction cost (10 bps means return > 0.001). Every
+  eligible row has a direction label and there is no movement gate.
+- economic_two_stage predicts the identical economic-positive event through
+  P(abs(return) > cost) multiplied by P(return > cost | abs(return) > cost).
+  Its direction estimator trains only on economically meaningful moves.
+  Positive outcomes are necessarily inside its movement event. Returns exactly
+  equal to the cost are not net-positive. This cost is the simulation's trading
+  allowance, not an investor performance fee.
+
+Brier scores for the two economic variants refer to the same event and can be
+compared within matching calibration profiles. The current-target control has a
+different event and its Brier score must not be ranked against economic-target
+Brier scores. Financial simulations retain identical horizons and costs.
+
+Profiles legacy15, larger30 and larger45 respectively use 15%, 30% and 45% of
+each pre-test training window, with minimum source-row counts of 20, 60 and 100.
+These are source rows, not independent samples. Reports expose actual retained
+direction-calibration rows and timestamp-sampled threshold-calibration counts.
+Increasing calibration consumes earlier fit history. Folds preserve their
+existing embargo/test boundaries. Infeasible arms report an error without
+shrinking windows or discarding their difficult test periods. The process exits
+nonzero if any arm fails but still saves every arm's result/error.
+
+Direction estimators are unweighted across research arms; saved full-data
+scale_pos_weight is removed. Existing fold-local movement weighting remains in
+place for XGBoost, while logistic movement fitting remains unweighted. Workers
+are capped at one. Estimator settings otherwise remain fixed. This is a declared
+research control and need not exactly reproduce an older weighted model.
+
+The audit counts economic-positive opportunities that the original evaluation
+labels classify negative and that conditional training excludes. These are
+label/event differences, not proof the old target was incorrectly constructed.
+Probability calibration and threshold optimization still share the pre-test
+calibration window. All results reuse already examined historical data and need
+confirmation on later untouched observations before deployment.
+
+```bash
+cd ~/trading-bot
+set -o pipefail
+mkdir -p logs/intraday_target_comparison
+dataset=$(./venv/bin/python3 -c 'import json; print(json.load(open("logs/intraday_comparison/ABBV_intraday_mom_20261230T144014Z.json"))["dataset"])')
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+BOT_ENV=live /usr/bin/flock -n -E 75 /tmp/trading-bot-model-training.lock \
+  ./venv/bin/python3 -u -m train_model.compare_intraday_targets \
+  --dataset "$dataset" \
+  2>&1 | tee "logs/intraday_target_comparison/targets_${stamp}.log"
+```
