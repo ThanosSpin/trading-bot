@@ -12,7 +12,8 @@ from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss
 from xgboost import XGBClassifier
 
 
-EVALUATION_VERSION = 10
+EVALUATION_VERSION = 11
+ABSTAIN_THRESHOLD = 1.01
 DEFAULT_COST_BPS = 10.0
 
 
@@ -76,8 +77,9 @@ def cost_aware_metrics(
     cost_bps: float = DEFAULT_COST_BPS,
     periods_per_year: int = 252,
     group_ids: Optional[np.ndarray] = None,
+    trade_accounting: str = "held_position",
 ) -> dict:
-    """Evaluate a held long position after an explicit round-trip cost assumption."""
+    """Score explicit round-trip costs under the declared simulation contract."""
     actual = np.asarray(actual, dtype=int)
     probability = np.asarray(probability, dtype=float)
     forward_returns = np.asarray(forward_returns, dtype=float)
@@ -97,10 +99,16 @@ def cost_aware_metrics(
     per_trade_cost = float(cost_bps) / 10000.0
     previous_signal = np.r_[False, signal[:-1]]
     group_changed = np.r_[True, group_ids[1:] != group_ids[:-1]]
-    entries = signal & (~previous_signal | group_changed)
+    if trade_accounting not in {"held_position", "independent_horizons"}:
+        raise ValueError(f"Unknown trade accounting: {trade_accounting}")
+    entries = (
+        signal.copy()
+        if trade_accounting == "independent_horizons"
+        else signal & (~previous_signal | group_changed)
+    )
 
-    # Consecutive positive bars represent one continuously held position.
-    # Charge the configured round-trip allowance once when that position opens.
+    # Independent non-overlapping targets each open/close their own trade.
+    # Preserve the older held-position contract for explicit legacy callers.
     strategy_returns = np.where(signal, forward_returns, 0.0)
     strategy_returns[entries] -= per_trade_cost
 
@@ -108,7 +116,8 @@ def cost_aware_metrics(
     for start in np.flatnonzero(entries):
         end = start + 1
         while (
-            end < len(signal)
+            trade_accounting == "held_position"
+            and end < len(signal)
             and signal[end]
             and group_ids[end] == group_ids[start]
         ):
@@ -116,7 +125,7 @@ def cost_aware_metrics(
         trade_returns.append(float(np.prod(1.0 + strategy_returns[start:end]) - 1.0))
     trade_returns = np.asarray(trade_returns, dtype=float)
     equity = np.cumprod(1.0 + strategy_returns)
-    running_max = np.maximum.accumulate(equity)
+    running_max = np.maximum.accumulate(np.r_[1.0, equity])[1:]
     drawdown = equity / running_max - 1.0
     wins = trade_returns[trade_returns > 0]
     losses = trade_returns[trade_returns <= 0]
@@ -135,6 +144,7 @@ def cost_aware_metrics(
     )
 
     return {
+        "trade_accounting": trade_accounting,
         "samples": int(len(actual)),
         "accuracy": float(accuracy_score(actual, signal.astype(int))),
         "brier_score": (
@@ -183,6 +193,7 @@ def optimize_cost_aware_threshold(
     min_threshold: float = 0.35,
     max_threshold: float = 0.65,
     step: float = 0.01,
+    trade_accounting: str = "held_position",
 ) -> dict:
     """Select an economically useful threshold from out-of-fold returns."""
     grid = []
@@ -198,6 +209,7 @@ def optimize_cost_aware_threshold(
             cost_bps=cost_bps,
             periods_per_year=periods_per_year,
             group_ids=group_ids,
+            trade_accounting=trade_accounting,
         )
         eligible = (
             metrics["trade_count"] >= int(minimum_trades)
@@ -218,20 +230,43 @@ def optimize_cost_aware_threshold(
         )
 
     eligible_rows = [row for row in grid if row["eligible"]]
-    pool = eligible_rows or grid
-    # Prefer the more conservative threshold when scores tie.
-    best = max(pool, key=lambda row: (row["score"], row["threshold"]))
+    # Unsupported attempts are retained for diagnosis, never enabled for trade.
+    attempted = max(grid, key=lambda row: (row["score"], row["threshold"]))
+    best = (
+        max(eligible_rows, key=lambda row: (row["score"], row["threshold"]))
+        if eligible_rows
+        else None
+    )
+    threshold = float(best["threshold"]) if best else ABSTAIN_THRESHOLD
+    selected_metrics = (
+        {key: value for key, value in best.items() if key not in {"eligible", "score"}}
+        if best
+        else cost_aware_metrics(
+            actual,
+            probability,
+            forward_returns,
+            threshold,
+            cost_bps=cost_bps,
+            periods_per_year=periods_per_year,
+            group_ids=group_ids,
+            trade_accounting=trade_accounting,
+        )
+    )
     return {
-        "best_threshold": float(best["threshold"]),
-        "best_score": float(best["score"]),
+        "best_threshold": threshold,
+        "best_score": float(best["score"]) if best else 0.0,
         "metric": "cost_aware_net_return_with_drawdown_penalty",
-        "eligible": bool(best["eligible"]),
+        "eligible": bool(best),
+        "abstained": best is None,
         "minimum_trades": int(minimum_trades),
         "cost_bps": float(cost_bps),
+        "trade_accounting": trade_accounting,
         "grid": grid,
-        "selected_metrics": {
+        "selected_metrics": selected_metrics,
+        "best_attempted_threshold": float(attempted["threshold"]),
+        "best_attempted_metrics": {
             key: value
-            for key, value in best.items()
+            for key, value in attempted.items()
             if key not in {"eligible", "score"}
         },
     }
@@ -299,6 +334,7 @@ def evaluate_walk_forward(
     records = []
     fold_summaries = []
     fold_threshold_optimizations = []
+    trade_accounting = "independent_horizons" if mode.startswith("intraday") else "held_position"
     periods_per_year = (
         252 if mode == "daily" else max(1, (252 * 26) // holding_period_bars)
     )
@@ -434,6 +470,7 @@ def evaluate_walk_forward(
             cost_bps=cost_bps,
             periods_per_year=periods_per_year,
             minimum_trades=(3 if mode == "daily" else 5),
+            trade_accounting=trade_accounting,
         )
         threshold = float(threshold_optimization["best_threshold"])
         fold_threshold_optimizations.append(
@@ -460,6 +497,7 @@ def evaluate_walk_forward(
             threshold=threshold,
             cost_bps=cost_bps,
             periods_per_year=periods_per_year,
+            trade_accounting=trade_accounting,
         )
         fold_summaries.append(
             {
@@ -478,6 +516,7 @@ def evaluate_walk_forward(
                 "movement_threshold": float(movement_threshold),
                 "decision_threshold": threshold,
                 "threshold_eligible": bool(threshold_optimization["eligible"]),
+                "abstained": not threshold_optimization["eligible"],
             }
         )
         for (
@@ -506,6 +545,8 @@ def evaluate_walk_forward(
                     "movement_threshold": float(movement_threshold),
                     "forward_return": float(realized),
                     "threshold": float(threshold),
+                    "threshold_eligible": bool(threshold_optimization["eligible"]),
+                    "trade_enabled": bool(threshold_optimization["eligible"]),
                     "fold": int(fold["fold"]),
                 }
             )
@@ -514,18 +555,23 @@ def evaluate_walk_forward(
     # Each fold's threshold was selected only from its preceding calibration
     # window. This preserves a clean out-of-fold performance estimate. The
     # median fold threshold becomes the stable live artifact boundary.
-    selected_threshold = float(
-        np.median(
-            [item["best_threshold"] for item in fold_threshold_optimizations]
-        )
+    supported_folds = [
+        item for item in fold_threshold_optimizations if item["eligible"]
+    ]
+    selected_threshold = (
+        float(np.median([item["best_threshold"] for item in supported_folds]))
+        if supported_folds
+        else ABSTAIN_THRESHOLD
     )
     threshold_optimization = {
         "best_threshold": selected_threshold,
-        "best_score": float(
-            np.median(
-                [item["best_score"] for item in fold_threshold_optimizations]
-            )
+        "best_score": (
+            float(np.median([item["best_score"] for item in supported_folds]))
+            if supported_folds
+            else 0.0
         ),
+        "abstained": not supported_folds,
+        "supported_fold_count": len(supported_folds),
         "metric": "cost_aware_fold_calibration_median",
         "eligible": bool(
             any(item["eligible"] for item in fold_threshold_optimizations)
@@ -540,6 +586,7 @@ def evaluate_walk_forward(
         signals,
         cost_bps=cost_bps,
         periods_per_year=periods_per_year,
+        trade_accounting=trade_accounting,
     )
     if len(frame) and frame["actual"].nunique() >= 2:
         baseline_brier = float(
@@ -567,6 +614,8 @@ def evaluate_walk_forward(
         "n_splits": len(fold_summaries),
         "gap_bars": int(effective_gap_bars),
         "cost_bps": float(cost_bps),
+        "trade_accounting": trade_accounting,
+        "unsupported_threshold_policy": "abstain",
         "holding_period_bars": int(holding_period_bars),
         "sampling_method": "timestamp_nonoverlap" if mode.startswith("intraday") else "row_stride",
         "fold_local_feature_selection": bool(
@@ -586,6 +635,7 @@ def _metrics_from_signals(
     signals: np.ndarray,
     cost_bps: float,
     periods_per_year: int,
+    trade_accounting: str = "held_position",
 ) -> dict:
     calibration_column = (
         "calibration_probability"
@@ -610,6 +660,7 @@ def _metrics_from_signals(
             if "fold" in frame.columns
             else None
         ),
+        trade_accounting=trade_accounting,
     )
     metrics["accuracy"] = float(accuracy_score(actual, signals.astype(int)))
     metrics["brier_score"] = (
@@ -762,6 +813,7 @@ def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dic
         >= candidate_comparison["threshold"].to_numpy(),
         cost_bps,
         periods_per_year,
+        trade_accounting=evaluation.get("trade_accounting", "held_position"),
     )
     champion_metrics = _metrics_from_signals(
         champion_comparison,
@@ -769,6 +821,7 @@ def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dic
         >= champion_comparison["threshold"].to_numpy(),
         cost_bps,
         periods_per_year,
+        trade_accounting=champion_eval.get("trade_accounting", "held_position"),
     )
 
     comparison_reasons = []
@@ -840,6 +893,7 @@ def _session_candidate(artifact, session):
     aggregate = _metrics_from_signals(
         frame, frame["probability"].to_numpy() >= frame["threshold"].to_numpy(),
         _finite(evaluation.get("cost_bps"), DEFAULT_COST_BPS), 252 * 26 // holding,
+        trade_accounting=evaluation.get("trade_accounting", "held_position"),
     )
     aggregate["baseline_brier_score"] = (
         float(brier_score_loss(frame["actual"], frame["baseline_probability"]))

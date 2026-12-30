@@ -158,3 +158,43 @@ within a fold. The analyzer preserves this behavior and flags simulated trades
 spanning session dates, session types or gaps longer than the target horizon.
 These flags reveal accounting assumptions that may need a separate evaluation
 fix. No missing price path or actual overnight holding return is reconstructed.
+
+## Evaluation version 11 — independent horizons and abstention
+
+Intraday walk-forward calibration and test scoring now treat each selected,
+non-overlapping target window as its own completed trade. Every selected horizon
+pays one configured round-trip cost. Consecutive BUY forecasts do not share an
+entry cost or become a position held across sessions or missing forecasts. The
+same accounting applies to fold, aggregate, session and compatible-champion
+comparison metrics. Drawdown includes losses from the initial unit of equity.
+Legacy report analysis continues to reproduce the accounting saved in that
+report; old and new trade counts/profit factors are not directly comparable.
+Daily walk-forward scoring retains its held-position accounting.
+
+When no calibration threshold meets the existing evidence and economic checks,
+the fold abstains. Its threshold is represented by 1.01, above every valid
+probability, with trade_enabled=False and threshold_eligible=False. All scored
+forecasts remain present for Brier/baseline comparisons, but produce zero trades
+and zero strategy return. The best unsupported attempt and its metrics remain
+in best_attempted_threshold/best_attempted_metrics for diagnosis. Artifact
+threshold aggregation uses supported folds only. If none qualify, the aggregate
+threshold also abstains. The existing promotion checks remain authoritative.
+
+The loss analyzer understands both contracts and preserves abstention in its
+counterfactuals for version-11 reports. After a rerun, independent-horizon trades
+should each contain one horizon, with no spanning-session/gap trade flags.
+
+Reuse the prepared dataset from the original report to compare identical data
+without downloading a new history window. This repeats model fitting and
+calibration using the saved features/labels; it does not install models.
+
+```bash
+cd ~/trading-bot
+set -o pipefail
+dataset=$(./venv/bin/python3 -c 'import json; print(json.load(open("logs/intraday_comparison/ABBV_intraday_mom_20261230T144014Z.json"))["dataset"])')
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+BOT_ENV=live /usr/bin/flock -n -E 75 /tmp/trading-bot-model-training.lock \
+  ./venv/bin/python3 -u -m train_model.compare_intraday_candidates \
+  --dataset "$dataset" --feature-set compact \
+  2>&1 | tee "logs/intraday_comparison/accounting_${stamp}.log"
+```

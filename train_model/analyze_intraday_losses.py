@@ -53,8 +53,31 @@ def prediction_frame(evaluation):
     ):
         if not frame[name].between(0, 1).all():
             raise ValueError(f"Invalid probability range: {name}")
-    if not frame["threshold"].between(0, 1, inclusive="right").all():
-        raise ValueError("Entry thresholds must be positive and no greater than one")
+    if int(evaluation.get("version", 0)) >= 11:
+        if evaluation.get("trade_accounting") != "independent_horizons":
+            raise ValueError(
+                "Current intraday reports require independent-horizon accounting"
+            )
+        if "trade_enabled" not in frame or "threshold_eligible" not in frame:
+            raise ValueError(
+                "Current reports must declare per-forecast threshold support"
+            )
+        enabled = frame["trade_enabled"].eq(True)
+        if not frame["trade_enabled"].isin([True, False]).all() or not enabled.equals(
+            frame["threshold_eligible"].eq(True)
+        ):
+            raise ValueError("Invalid threshold support flags")
+        if not (
+            frame.loc[enabled, "threshold"].between(0, 1, inclusive="right").all()
+            and frame.loc[~enabled, "threshold"].eq(1.01).all()
+        ):
+            raise ValueError("Unsupported thresholds must use the abstention boundary")
+    else:
+        frame["trade_enabled"] = True
+        if not frame["threshold"].between(0, 1, inclusive="right").all():
+            raise ValueError(
+                "Entry thresholds must be positive and no greater than one"
+            )
     if not (frame["forward_return"] > -1).all():
         raise ValueError("Forward returns must be greater than -100%")
     frame["timestamp"] = times.map(lambda value: value.isoformat())
@@ -95,19 +118,27 @@ def prediction_frame(evaluation):
     if not np.allclose(expected, frame["probability"], atol=1e-10, rtol=0):
         raise ValueError("Movement gate and saved decision probabilities disagree")
     frame["direction_eligible"] = frame["direction_probability"] >= frame["threshold"]
-    frame["signal"] = frame["probability"] >= frame["threshold"]
+    frame["signal"] = frame["trade_enabled"] & frame["probability"].ge(
+        frame["threshold"]
+    )
     return frame
 
 
-def ledger(frame, signals, cost_bps):
-    """Reproduce the existing scorer exactly, including its fold-only boundaries."""
+def ledger(frame, signals, cost_bps, trade_accounting="held_position"):
+    """Reproduce the declared scorer, retaining support for historical reports."""
     result = frame.copy()
     signals = np.asarray(signals, dtype=bool)
     changed_fold = np.r_[
         True, result["fold"].to_numpy()[1:] != result["fold"].to_numpy()[:-1]
     ]
     previous_signal = np.r_[False, signals[:-1]]
-    entries = signals & (~previous_signal | changed_fold)
+    if trade_accounting not in {"held_position", "independent_horizons"}:
+        raise ValueError("Unknown trade accounting")
+    entries = (
+        signals.copy()
+        if trade_accounting == "independent_horizons"
+        else signals & (~previous_signal | changed_fold)
+    )
     result["signal"] = signals
     result["entry"] = entries
     result["cost_allowance"] = entries.astype(float) * cost_bps / 10000
@@ -191,7 +222,8 @@ def analyze_evaluation(evaluation):
     cost = float(evaluation["cost_bps"])
     if not np.isfinite(cost) or cost < 0:
         raise ValueError("Invalid cost assumption")
-    rows, trades = ledger(frame, frame["signal"], cost)
+    accounting = evaluation.get("trade_accounting", "held_position")
+    rows, trades = ledger(frame, frame["signal"], cost, accounting)
     summary = ledger_summary(rows, trades)
     reported = evaluation["aggregate"]
     if not np.isclose(
@@ -224,18 +256,23 @@ def analyze_evaluation(evaluation):
         policies = [
             (
                 "movement_gate_disabled",
-                frame["direction_probability"] >= frame["threshold"],
+                frame["trade_enabled"]
+                & frame["direction_probability"].ge(frame["threshold"]),
             )
         ]
         for threshold in (0.50, 0.55, 0.60, 0.65):
             policies.append(
                 (
                     f"fixed_direction_threshold_{threshold:.2f}",
-                    frame["gate_passed"] & frame["direction_probability"].ge(threshold),
+                    frame["trade_enabled"]
+                    & frame["gate_passed"]
+                    & frame["direction_probability"].ge(threshold),
                 )
             )
         for policy, signals in policies:
-            alternative_rows, alternative_trades = ledger(frame, signals, cost)
+            alternative_rows, alternative_trades = ledger(
+                frame, signals, cost, accounting
+            )
             result = ledger_summary(alternative_rows, alternative_trades)
             counterfactuals.append(
                 {
@@ -252,6 +289,8 @@ def analyze_evaluation(evaluation):
     )
     diagnostics = {
         "reconciled_with_saved_aggregate": True,
+        "trade_accounting": accounting,
+        "abstained_forecasts": int((~frame["trade_enabled"]).sum()),
         "actual_policy": summary,
         "by_fold": grouped_contributions(rows, ["fold"]),
         "by_session": grouped_contributions(rows, ["session"]),
@@ -306,7 +345,12 @@ def analyze_evaluation(evaluation):
         ),
         "notes": [
             "Contributions use the original equity path and sum to its compounded return. Entries and costs remain assigned to their original rows.",
-            "Existing accounting groups consecutive signals within a fold. It can span dates, sessions and missing forecast intervals. A trade's last forecast time is not a recorded fill/exit time.",
+            (
+                "Independent-horizon accounting opens/closes each selected target and charges one round-trip cost per selected horizon."
+                if accounting == "independent_horizons"
+                else "Legacy accounting groups consecutive signals within a fold and can span dates, sessions and forecast gaps. No missing price path is reconstructed."
+            ),
+            "Current-report counterfactuals preserve unsupported-fold abstention. A trade's last forecast time is not a broker fill/exit time.",
             "Standalone gate opportunities charge a round-trip cost per isolated horizon. They are descriptive and do not sum to the held-position simulation.",
             "Gate-disabled and fixed-threshold results reuse test outcomes. They are exploratory, cannot select deployable thresholds, and require later untouched validation.",
             "Profit factor is null when no losses occurred. The original scorer caps it at 10.",
