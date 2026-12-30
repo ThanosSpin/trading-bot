@@ -21,6 +21,9 @@ OUTCOME_COLUMNS = [
     "return_pct",
     "outcome_horizon",
     "target_horizon",
+    "target_min_move",
+    "target_contract_version",
+    "strategy_probability",
     "actual_movement",
     "actual_direction",
 ]

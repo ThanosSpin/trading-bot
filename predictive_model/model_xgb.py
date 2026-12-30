@@ -407,6 +407,7 @@ def _build_thresholded_binary_target(
     mode: str,
     use_two_stage: bool = False,
     min_move_override: Optional[float] = None,
+    price_history: Optional[pd.Series] = None,
 ) -> pd.DataFrame:
     """
     Create the binary training target and evaluation target.
@@ -417,7 +418,7 @@ def _build_thresholded_binary_target(
       NaN = neutral/no-trade observation
 
     Evaluation target:
-      1 = non-negative movement target
+      1 = meaningful upward return at or above +min_move
       0 = otherwise, including neutral observations
     """
     df_feat = df_feat.copy()
@@ -428,11 +429,11 @@ def _build_thresholded_binary_target(
     horizon_bars = 1 if mode == "daily" else (4 if use_two_stage else 1)
 
     close = pd.to_numeric(df_feat["Close"], errors="coerce")
-    next_ret = close.shift(-horizon_bars) / close - 1.0
     if mode != "daily" and isinstance(df_feat.index, pd.DatetimeIndex):
-        session_keys = intraday_session_keys(df_feat.index)
-        same_session = session_keys.eq(session_keys.shift(-horizon_bars))
-        next_ret = next_ret.where(same_session)
+        from predictive_model.target_contract import intraday_forward_returns
+        next_ret = intraday_forward_returns(close, horizon_bars * 15, price_history)
+    else:
+        next_ret = close.shift(-horizon_bars) / close - 1.0
 
     default_min_move = 0.002 if mode == "daily" or use_two_stage else 0.0008
     min_move = (
@@ -443,9 +444,10 @@ def _build_thresholded_binary_target(
 
     valid_return = next_ret.notna()
 
+    from predictive_model.target_contract import meaningful_up
     df_feat["evaluation_target"] = np.where(
         valid_return,
-        (next_ret > 0.0).astype(int),
+        meaningful_up(next_ret, min_move).astype(int),
         np.nan,
     )
 
@@ -456,13 +458,13 @@ def _build_thresholded_binary_target(
     )
 
     df_feat["target"] = np.where(
-        next_ret > min_move,
+        next_ret >= min_move,
         1,
-        np.where(next_ret < -min_move, 0, np.nan),
+        np.where(next_ret <= -min_move, 0, np.nan),
     )
 
     valid_count = int(valid_return.sum())
-    neutral_count = int((valid_return & (next_ret.abs() <= min_move)).sum())
+    neutral_count = int((valid_return & (next_ret.abs() < min_move)).sum())
     labeled_count = int(df_feat["target"].notna().sum())
 
     print(
@@ -579,7 +581,7 @@ def _latest_extended_session_volatility(frame: Optional[pd.DataFrame]) -> Option
 def _filter_intraday_rows_by_mode(
     df_feat: pd.DataFrame,
     mode: str,
-    train_frac: float = 0.70,
+    train_frac: float = 0.20,
     percentile: float = 0.70,
     eligible_mask: Optional[pd.Series] = None,
 ) -> Tuple[pd.DataFrame, dict]:
@@ -611,36 +613,26 @@ def _filter_intraday_rows_by_mode(
         "REGIME", mode, "valid_regime_metrics", with_regime.index
     )
 
+    # Reserve a fixed, earliest prefix exclusively for routing thresholds.
+    # No row from this prefix may enter classifier fit/calibration/evaluation.
+    fit_end = max(1, int(len(with_regime) * train_frac))
+    fit_cutoff = with_regime.index[fit_end - 1]
     if isinstance(with_regime.index, pd.DatetimeIndex):
         session_types = intraday_session_types(with_regime.index)
         extended_mask = session_types.isin(["premarket", "after_hours"])
-        regular_threshold_rows = with_regime.loc[
-            ~session_types.eq("after_hours")
-        ].dropna(subset=["mom_4_abs", "vol_12"])
-        fit_end = int(len(regular_threshold_rows) * train_frac)
-        if fit_end < 20:
-            raise ValueError(
-                f"Insufficient pre-split rows to fit regular thresholds: {fit_end}"
-            )
-        regular_fit = regular_threshold_rows.iloc[:fit_end]
-        fit_cutoff = regular_fit.index[-1]
-        extended_fit = with_regime.loc[
-            extended_mask & (with_regime.index <= fit_cutoff)
-        ].dropna(subset=["mom_4_abs", "vol_extended"])
+        prefix = with_regime.iloc[:fit_end]
+        prefix_types = session_types.iloc[:fit_end]
+        regular_fit = prefix.loc[prefix_types.eq("regular")].dropna(
+            subset=["mom_4_abs", "vol_12"])
+        extended_fit = prefix.loc[prefix_types.isin(["premarket", "after_hours"])].dropna(
+            subset=["mom_4_abs", "vol_extended"])
     else:
         session_types = pd.Series("regular", index=with_regime.index)
         extended_mask = pd.Series(False, index=with_regime.index)
-        regular_threshold_rows = with_regime.dropna(
-            subset=["mom_4_abs", "vol_12"]
-        )
-        fit_end = int(len(regular_threshold_rows) * train_frac)
-        if fit_end < 20:
-            raise ValueError(
-                f"Insufficient pre-split rows to fit regular thresholds: {fit_end}"
-            )
-        regular_fit = regular_threshold_rows.iloc[:fit_end]
-        fit_cutoff = regular_fit.index[-1]
+        regular_fit = with_regime.iloc[:fit_end].dropna(subset=["mom_4_abs", "vol_12"])
         extended_fit = with_regime.iloc[0:0]
+    if len(regular_fit) < 20:
+        raise ValueError(f"Insufficient threshold-only prefix rows for regular thresholds: {len(regular_fit)}")
 
     mom_threshold = float(regular_fit["mom_4_abs"].quantile(percentile))
     vol_threshold = float(regular_fit["vol_12"].quantile(percentile))
@@ -652,10 +644,12 @@ def _filter_intraday_rows_by_mode(
             extended_fit["vol_extended"].quantile(percentile)
         )
     else:
-        raise ValueError(
-            "Insufficient extended-session rows to fit regime thresholds: "
-            f"{len(extended_fit)}"
-        )
+        # Regular-only approval remains possible. Extended rows cannot enter
+        # either regime until their own initial thresholds can be fitted.
+        extended_mom_threshold = mom_threshold
+        extended_vol_threshold = vol_threshold
+        print(f"[REGIME] Extended scope unavailable: only {len(extended_fit)} threshold-prefix rows")
+    extended_thresholds_fitted = len(extended_fit) >= 20
     if not all(np.isfinite(value) for value in (
         mom_threshold, vol_threshold, extended_mom_threshold, extended_vol_threshold
     )):
@@ -673,10 +667,18 @@ def _filter_intraday_rows_by_mode(
         with_regime["mom_4_abs"] >= row_mom_threshold
     ) | (with_regime["vol_regime"] >= row_vol_threshold)
     selected_mask = momentum_mask if mode == "intraday_mom" else ~momentum_mask
-    filtered = with_regime.loc[selected_mask].copy()
+    after_fit = np.arange(len(with_regime)) >= fit_end
+    scope_fitted = ~extended_mask | extended_thresholds_fitted
+    filtered = with_regime.loc[selected_mask & after_fit & scope_fitted].copy()
 
     regime_config = {
-        "version": 2,
+        "version": 3,
+        "threshold_fit_policy": "disjoint_initial_prefix",
+        "threshold_fit_fraction": float(train_frac),
+        "threshold_prefix_rows": int(fit_end),
+        "regular_threshold_fit_rows": len(regular_fit),
+        "extended_threshold_fit_rows": len(extended_fit),
+        "extended_thresholds_fitted": extended_thresholds_fitted,
         "momentum_bars": 4,
         "volatility_bars": 12,
         "extended_volatility_bars": 4,
@@ -703,24 +705,17 @@ def _filter_intraday_rows_by_mode(
 def _intraday_target_eligibility_mask(
     df_feat: pd.DataFrame,
     horizon_bars: int,
+    price_history: Optional[pd.Series] = None,
 ) -> np.ndarray:
     """Select rows whose forward horizon stays within one intraday session."""
     close = df_feat["Close"]
     if isinstance(close, pd.DataFrame):
         close = close.iloc[:, 0]
     close = pd.to_numeric(close, errors="coerce")
-    eligible = (
-        close.notna() & close.shift(-horizon_bars).notna()
-    ).to_numpy(dtype=bool)
-
     if isinstance(df_feat.index, pd.DatetimeIndex):
-        session_values = intraday_session_keys(df_feat.index).to_numpy()
-        same_session = np.zeros(len(session_values), dtype=bool)
-        if horizon_bars < len(session_values):
-            same_session[:-horizon_bars] = (
-                session_values[:-horizon_bars] == session_values[horizon_bars:]
-            )
-        eligible &= same_session
+        from predictive_model.target_contract import intraday_forward_returns
+        return intraday_forward_returns(close, horizon_bars * 15, price_history).notna().to_numpy()
+    eligible = (close.notna() & close.shift(-horizon_bars).notna()).to_numpy(dtype=bool)
 
     return eligible
 
@@ -924,6 +919,7 @@ def train_model(
             target_eligible_mask = _intraday_target_eligibility_mask(
                 df_feat,
                 horizon_bars=regime_target_horizon,
+                price_history=df["Close"],
             )
             _log_intraday_session_coverage(
                 symbol,
@@ -1015,6 +1011,7 @@ def train_model(
             mode=mode,
             use_two_stage=use_two_stage,
             min_move_override=min_move_override,
+            price_history=df["Close"] if mode != "daily" else None,
         )
         target_col = "target"
         if regime_selected_index is not None:
@@ -1388,7 +1385,7 @@ def train_model(
         print("\n[WALK-FORWARD] Running expanding-fold evaluation with embargo gaps...")
         # Walk-forward receives the complete evaluation schema.
         # Each fold performs feature selection using only that fold's training window,
-        # capped at the final model's selected-feature count.
+        # without importing a feature list/count selected by later calibration data.
         walk_forward_bundle = evaluation_bundle.loc[
             evaluation_bundle.index < X_test.index.min()
         ].sort_index()
@@ -1423,7 +1420,7 @@ def train_model(
                 f"(train={eval_counts['train']}, cal={eval_counts['cal']}, test={eval_counts['test']})"
             )
 
-        evaluation_feature_columns = list(feature_list)
+        evaluation_feature_columns = list(evaluation_columns)
 
         evaluation_X_for_walk_forward = walk_forward_X.loc[
             :, evaluation_feature_columns
@@ -1439,6 +1436,8 @@ def train_model(
         if evaluation_dataset_path:
             joblib.dump({
                 "symbol": symbol.upper(),
+                "dataset_contract_version": 2,
+                "regime_config": regime_config,
                 "X": evaluation_X_for_walk_forward,
                 "y": walk_forward_target,
                 "forward_returns": walk_forward_returns,
@@ -1448,7 +1447,7 @@ def train_model(
                 "n_splits": MODEL_EVAL_WALK_FORWARD_FOLDS,
                 "gap_bars": MODEL_EVAL_GAP_BARS,
                 "cost_bps": MODEL_EVAL_TRANSACTION_COST_BPS,
-                "max_features": len(feature_list),
+                "max_features": len(evaluation_columns),
                 "movement_target": walk_forward_movement_target if use_two_stage else None,
                 "holding_period_bars": 4 if use_two_stage and mode != "daily" else 1,
             }, evaluation_dataset_path)
@@ -1465,7 +1464,7 @@ def train_model(
             n_splits=MODEL_EVAL_WALK_FORWARD_FOLDS,
             gap_bars=MODEL_EVAL_GAP_BARS,
             cost_bps=MODEL_EVAL_TRANSACTION_COST_BPS,
-            max_features=len(feature_list),
+            max_features=len(evaluation_columns),
             movement_target=walk_forward_movement_target if use_two_stage else None,
             holding_period_bars=4 if use_two_stage and mode != "daily" else 1,
         )
@@ -2031,6 +2030,10 @@ def train_model(
         "feature_importance": feature_importance,
         "extended_hours_trained": extended_hours_trained,
         "extended_hours_training_rows": extended_training_rows,
+        "target_contract_version": 2,
+        "target_min_move": (None if use_multiclass else float(
+            min_move_override if min_move_override is not None else
+            (.002 if mode == "daily" or use_two_stage else .0008))),
         "trained_at": datetime.now().isoformat(),
         "symbol": symbol,
         "mode": mode,
@@ -2147,6 +2150,8 @@ def predict_from_model(model_dict, df_features: pd.DataFrame):
                 )[:5],
                 "model_type": "two_stage",
                 "target_horizon": model_dict.get("target_horizon"),
+                "target_min_move": model_dict.get("target_min_move"),
+                "target_contract_version": model_dict.get("target_contract_version"),
             }
 
         if num_classes == 2 or target_type == "binary":
@@ -2169,6 +2174,9 @@ def predict_from_model(model_dict, df_features: pd.DataFrame):
                     "top_features", []
                 )[:5],
                 "model_type": "binary",
+                "target_horizon": model_dict.get("target_horizon"),
+                "target_min_move": model_dict.get("target_min_move"),
+                "target_contract_version": model_dict.get("target_contract_version"),
             }
 
         actual_num_classes = len(proba)

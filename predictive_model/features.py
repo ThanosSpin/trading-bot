@@ -338,6 +338,11 @@ def add_advanced_features(
     df["body_ratio"] = df["candle_body"] / cr
     df["upper_wick_ratio"] = df["upper_wick"] / cr
     df["lower_wick_ratio"] = df["lower_wick"] / cr
+    # A consistent flat candle has no body or wicks. Its shape ratios are
+    # defined as zero; malformed candles still retain NaNs and fail validation.
+    valid_flat = (df["candle_range"].eq(0) & df["candle_body"].eq(0)
+                  & df["upper_wick"].eq(0) & df["lower_wick"].eq(0))
+    df.loc[valid_flat, ["body_ratio", "upper_wick_ratio", "lower_wick_ratio"]] = 0.0
 
     # -----------------------------
     # Window choices by mode
@@ -740,13 +745,12 @@ def add_spy_regime_features(
         )
 
         spy_vol10 = spy_close.pct_change().rolling(10).std()
-        spy_vol_mean = spy_vol10.mean()
-        if pd.isna(spy_vol_mean) or float(spy_vol_mean) == 0.0:
-            df["spy_vol_regime"] = 1.0
-        else:
-            df["spy_vol_regime"] = (
-                (spy_vol10 / spy_vol_mean).reindex(df.index, method="ffill").fillna(1.0)
-            )
+        # Historical features must use only benchmark observations available
+        # at that timestamp, including the normalizing volatility baseline.
+        spy_vol_mean = spy_vol10.expanding(min_periods=1).mean().replace(0, np.nan)
+        df["spy_vol_regime"] = (
+            (spy_vol10 / spy_vol_mean).reindex(df.index, method="ffill").fillna(1.0)
+        )
 
         df["spy_mom_accel"] = df["spy_ret10d"].diff().fillna(0.0)
 

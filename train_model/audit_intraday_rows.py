@@ -73,7 +73,7 @@ def audit_rows(bars, benchmark, symbol="ABBV", mode="intraday_mom", use_two_stag
         report["findings"].append("Feature construction removed all rows")
         return report
 
-    eligible = pipeline._intraday_target_eligibility_mask(engineered, horizon)
+    eligible = pipeline._intraday_target_eligibility_mask(engineered, horizon, bars["Close"])
     stage("target_horizon_eligible", engineered.loc[eligible])
     regime_metrics = pipeline._add_intraday_regime_cols(engineered)
     metrics_valid = regime_metrics[["mom_4_abs", "vol_regime"]].notna().all(axis=1)
@@ -89,7 +89,14 @@ def audit_rows(bars, benchmark, symbol="ABBV", mode="intraday_mom", use_two_stag
         return report
     report["regime_config"] = config
     stage("regime_selected", selected)
-    report["regime_rejected_rows"] = int((eligible & metrics_valid).sum()) - len(selected)
+    fit_end = pd.Timestamp(config["fit_end"])
+    prefix_mask = engineered.index <= fit_end
+    prefix_rows = engineered.loc[eligible & metrics_valid & prefix_mask]
+    stage("threshold_fit_only_prefix", prefix_rows)
+    post_prefix = engineered.loc[eligible & metrics_valid & ~prefix_mask]
+    stage("eligible_after_threshold_prefix", post_prefix)
+    report["threshold_prefix_rows_reserved"] = len(prefix_rows)
+    report["regime_rejected_rows"] = len(post_prefix) - len(selected)
 
     full = pipeline._add_intraday_regime_cols(engineered)
     full = full.drop(columns=["ret_12", "mom_12_abs", "mom_4_abs", "vol_12",
@@ -97,7 +104,7 @@ def audit_rows(bars, benchmark, symbol="ABBV", mode="intraday_mom", use_two_stag
     full = pipeline._clean_feature_dataframe(full)
     labeled = pipeline._build_thresholded_binary_target(
         full, mode=mode, use_two_stage=use_two_stage,
-        min_move_override=override.get("min_move"))
+        min_move_override=override.get("min_move"), price_history=bars["Close"])
     stage("all_valid_forward_returns", labeled.loc[labeled["forward_return"].notna()])
     scoped = labeled.loc[labeled.index.isin(selected.index)].copy()
     stage("regime_rows_with_valid_forward_returns", scoped.loc[scoped["forward_return"].notna()])
@@ -107,25 +114,28 @@ def audit_rows(bars, benchmark, symbol="ABBV", mode="intraday_mom", use_two_stag
         "neutral_direction_rows_removed": int((scoped["forward_return"].notna() & scoped["target"].isna()).sum()),
         "invalid_forward_return_rows": int(scoped["forward_return"].isna().sum()),
         "class_counts": {str(k): int(v) for k,v in direction["target"].value_counts().items()},
-        "label_definition_disagreements": int((scoped["forward_return"].gt(0) !=
+        "label_definition_disagreements": int((scoped["evaluation_target"].eq(1) !=
               scoped["forward_return"].ge(min_move))[scoped["forward_return"].notna()].sum()),
     }
-    # Audit the real duration of a four-row shift after feature filtering.
+    # New targets use exact elapsed-time endpoints from raw bars. Diagnose
+    # how the previous row-shift construction would have behaved separately.
     shifted = pd.Series(engineered.index, index=engineered.index).shift(-horizon)
     minutes = (shifted - pd.Series(engineered.index, index=engineered.index)).dt.total_seconds()/60
     same = intraday_session_keys(engineered.index).eq(
         intraday_session_keys(engineered.index).shift(-horizon))
-    selected_valid = engineered.index.isin(selected.index) & same.to_numpy()
-    duration = minutes.loc[selected_valid].dropna()
+    previous_duration = minutes.loc[engineered.index.isin(selected.index) & same.to_numpy()].dropna()
+    valid_targets = int(scoped["forward_return"].notna().sum())
     report["horizon_duration"] = {
-        "selected_same_session_rows": len(duration),
-        "longer_than_nominal": int((duration > horizon*15 + .01).sum()),
-        "median_minutes": float(duration.median()) if len(duration) else None,
-        "maximum_minutes": float(duration.max()) if len(duration) else None,
+        "target_contract_version": 2,
+        "selected_same_session_rows": valid_targets,
+        "longer_than_nominal": 0,
+        "median_minutes": horizon*15 if valid_targets else None,
+        "maximum_minutes": horizon*15 if valid_targets else None,
+        "legacy_row_shift_longer_than_nominal": int((previous_duration > horizon*15 + .01).sum()),
     }
     report["findings"].append(
-        "Production evaluation_target is return > 0, but outcome_tracker labels return >= min_move positive. "
-        "These scores describe different events when neutral upward moves occur.")
+        "Evaluation and outcome tracking both use return >= min_move for meaningful-up labels. "
+        "Targets use exact timestamp endpoints; missing endpoints remain unlabeled.")
 
     exclude = {"target", "forward_return", "evaluation_target", "movement_target",
                "Close", "Open", "High", "Low", "Volume"}

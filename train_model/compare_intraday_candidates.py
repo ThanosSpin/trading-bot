@@ -14,7 +14,9 @@ import joblib
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, help="Reuse an exported evaluation dataset")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--dataset", type=Path, help="Reuse an exported evaluation dataset")
+    source.add_argument("--snapshot", type=Path, help="Use raw ABBV/SPY bars from the row audit")
     parser.add_argument("--output-dir", type=Path, default=Path("logs/intraday_comparison"))
     args = parser.parse_args()
     from predictive_model.model_evaluation import evaluate_walk_forward, promotion_decision
@@ -30,14 +32,20 @@ def main():
         )
         if USE_MULTICLASS:
             raise ValueError("This comparison requires the binary/two-stage pipeline")
-        data = fetch_intraday_history(
-            "ABBV", lookback_minutes=INTRADAY_LOOKBACK,
-            interval=INTRADAY_INTERVAL, include_extended_hours=True,
-        )
-        benchmark = fetch_intraday_history(
-            "SPY", lookback_minutes=INTRADAY_LOOKBACK,
-            interval=INTRADAY_INTERVAL, include_extended_hours=True,
-        )
+        if args.snapshot:
+            raw = joblib.load(args.snapshot)
+            if raw.get("symbol") != "ABBV":
+                raise ValueError("Raw snapshot must belong to ABBV")
+            data, benchmark = raw["bars"], raw["benchmark"]
+        else:
+            data = fetch_intraday_history(
+                "ABBV", lookback_minutes=INTRADAY_LOOKBACK,
+                interval=INTRADAY_INTERVAL, include_extended_hours=True,
+            )
+            benchmark = fetch_intraday_history(
+                "SPY", lookback_minutes=INTRADAY_LOOKBACK,
+                interval=INTRADAY_INTERVAL, include_extended_hours=True,
+            )
         if data is None or data.empty or benchmark is None or benchmark.empty:
             raise ValueError("ABBV and SPY intraday data are required")
         # train_model returns an in-memory object. No save/promotion is called.
@@ -46,6 +54,9 @@ def main():
                     evaluation_dataset_path=str(dataset_path), export_evaluation_only=True)
 
     inputs = joblib.load(dataset_path)
+    if inputs.pop("dataset_contract_version", None) != 2:
+        raise ValueError("Old comparison dataset predates target/regime fixes; fetch a new dataset")
+    regime_config = inputs.pop("regime_config", None)
     if inputs.pop("symbol", None) != "ABBV":
         raise ValueError("Comparison dataset must belong to ABBV")
     if inputs.get("mode") != "intraday_mom":
@@ -74,6 +85,8 @@ def main():
     report = {
         "symbol": "ABBV", "mode": "intraday_mom", "created_at": stamp,
         "dataset": str(dataset_path.resolve()), "deployment": "research_only",
+        "regime_config": regime_config, "dataset_contract_version": 2,
+        "raw_snapshot": str(args.snapshot) if args.snapshot else None,
         "selection_note": "Confirm any selected approach on later untouched data before deployment",
         "candidates": results,
     }

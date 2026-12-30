@@ -43,7 +43,10 @@ research selection data. Confirm the selected approach on later untouched data
 before deployment. The live inference and promotion probability semantics must
 also be checked before deploying a new estimator family.
 
-To repeat the experiment without downloading data again, pass the saved dataset.
+To repeat the corrected experiment without downloading data again, pass a saved
+contract-version-2 dataset. Datasets prepared before the target/regime fixes
+are rejected. An earlier raw audit snapshot remains supported through
+`--snapshot PATH`, so both commands can evaluate identical source bars.
 
 ```bash
 BOT_ENV=live ./venv/bin/python3 -m train_model.compare_intraday_candidates \

@@ -35,16 +35,40 @@ each feature. Missing counts overlap and should not be added together. The
 production classifier retains missing optional VWAP features after target
 creation, even though its historical log calls that stage complete_labeled_rows.
 
-The report also measures actual elapsed minutes in a four-row forward target.
-After missing bars or earlier feature drops, four rows can span more than an
-hour even when they stay within one session.
+The corrected target uses a raw close at exactly the nominal timestamp plus
+15 or 60 minutes and requires both endpoints to belong to the same trading
+session. Missing exact endpoints stay unlabeled. It no longer shifts four
+surviving feature rows. The audit reports zero extended-duration targets plus
+`legacy_row_shift_longer_than_nominal` to show where the old method would drift.
 
-The production evaluation target is return > 0. The outcome tracker uses return
->= min_move, normally 0.2% for two-stage intraday models. These scores therefore
-describe different positive events. The audit quantifies the disagreement and
-leaves both definitions unchanged.
+Training evaluation and outcome tracking both use return >= min_move, normally
+0.2% for two-stage intraday models. The audit's label disagreement count should
+be zero. New two-stage logs score the joint probability of meaningful upward
+movement and retain the conditional strategy score separately. Existing resolved
+outcomes and legacy model artifacts are not rewritten.
+
+Regime thresholds are fitted on the earliest 20% of target-eligible rows with
+valid regime metrics. Those rows are reserved exclusively for threshold fitting
+and excluded from classifier fitting, calibration, final holdout, and OOF tests.
+This reservation can reduce samples while eliminating the previous timing leak.
+Regular thresholds require at least 20 prefix observations. Extended thresholds
+also require 20 prefix observations. Insufficient extended history disables the
+extended scope without blocking regular training. The 12-return regular-session
+volatility requirement is unchanged.
 
 Regime fitting dates are compared with calibration, final-holdout, and first
-out-of-fold test dates. If a fitting cutoff reaches an evaluation window, the
-threshold-selection timing must be reviewed before treating that window as
-untouched evaluation data.
+out-of-fold test dates. `fit_reaches_calibration`, `fit_reaches_final_holdout`,
+and `fit_reaches_first_oof_test` should all be false. Out-of-fold evaluation
+receives the complete feature schema and does not import feature selection from
+a later calibration window. Benchmark volatility normalization now uses an
+expanding historical mean instead of a mean over the entire input history.
+
+Evaluation version 9 and comparison dataset contract version 2 distinguish the
+corrected labels and regime preparation. Older prepared comparison datasets are
+rejected. Older raw audit snapshots remain usable, which allows the audit and
+comparison to share identical raw observations.
+
+```bash
+BOT_ENV=live ./venv/bin/python3 -m train_model.compare_intraday_candidates \
+  --snapshot logs/intraday_audit/ABBV_TIMESTAMP_raw.joblib
+```

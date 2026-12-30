@@ -28,7 +28,7 @@ class IntradayRowAuditTests(unittest.TestCase):
                 result = audit_rows(bars, bars.copy())
         self.assertNotIn("blocking_error", result)
         stages = {row["stage"]: row for row in result["stages"]}
-        eligible = stages["eligible_with_valid_regime_metrics"]["rows"]
+        eligible = stages["eligible_after_threshold_prefix"]["rows"]
         selected = stages["regime_selected"]["rows"]
         self.assertEqual(eligible - selected, result["regime_rejected_rows"])
         self.assertEqual(selected - stages["direction_labeled_rows"]["rows"],
@@ -42,15 +42,19 @@ class IntradayRowAuditTests(unittest.TestCase):
                          sum((fold["test_before_nonoverlap"]["rows"]+3)//4 for fold in folds))
         self.assertGreater(len(result["feature_cleanup"]), 0)
 
-    def test_removed_bars_can_extend_four_row_horizon(self):
+    def test_removed_bars_do_not_extend_elapsed_time_horizon(self):
         bars = self.bars()
-        # Removing one out of every three bars keeps valid data but makes
+        # Removing one out of every twelve bars keeps valid data but makes
         # four-row horizons longer than 60 minutes in the actual pipeline.
-        bars = bars.iloc[np.arange(len(bars)) % 3 != 0]
+        bars = bars.iloc[np.arange(len(bars)) % 12 != 0]
         with contextlib.redirect_stdout(io.StringIO()):
             result = audit_rows(bars, bars.copy())
-        self.assertGreater(result["horizon_duration"]["longer_than_nominal"], 0)
-        self.assertGreater(result["horizon_duration"]["median_minutes"], 60)
+        self.assertEqual(result["horizon_duration"]["longer_than_nominal"], 0)
+        self.assertEqual(result["horizon_duration"]["median_minutes"], 60)
+        self.assertGreater(result["horizon_duration"]["legacy_row_shift_longer_than_nominal"], 0)
+        self.assertEqual(result["target_counts"]["label_definition_disagreements"], 0)
+        self.assertFalse(result["regime_threshold_timing"]["fit_reaches_calibration"])
+        self.assertFalse(result["regime_threshold_timing"]["fit_reaches_first_oof_test"])
 
 
 if __name__ == "__main__":

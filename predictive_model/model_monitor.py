@@ -67,6 +67,15 @@ def log_prediction(symbol: str, mode: str, predicted_prob: float, price: float, 
         entry['movement_prob'] = prediction_details.get('movement_prob')
         entry['movement_threshold'] = prediction_details.get('movement_threshold')
         entry['target_horizon'] = prediction_details.get('target_horizon')
+        entry['target_min_move'] = prediction_details.get('target_min_move')
+        entry['target_contract_version'] = prediction_details.get('target_contract_version')
+        # Score the meaningful-up event used by the corrected training contract.
+        # The strategy's conditional direction score remains separately visible.
+        if (prediction_details.get('target_contract_version') == 2
+                and prediction_details.get('model_type') == 'two_stage'):
+            entry['strategy_probability'] = predicted_prob
+            entry['predicted_prob'] = prediction_details['bullish_prob']
+
         
         # Class breakdown
         breakdown = prediction_details.get('class_breakdown', {})

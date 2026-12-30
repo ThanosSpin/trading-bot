@@ -19,7 +19,7 @@ from typing import Optional
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import brier_score_loss, roc_auc_score
+from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 
 from config import (
     INTRADAY_METRICS_FALLBACK_MAX_BRIER,
@@ -111,6 +111,8 @@ def _apply_saved_regime(frame: pd.DataFrame, mode: str, config: dict) -> pd.Seri
     momentum = (regime["mom_4_abs"] >= momentum_threshold) | (
         regime["vol_regime"] >= volatility_threshold
     )
+    if config.get("extended_thresholds_fitted") is False:
+        valid = valid & ~extended
     return valid & (momentum if mode == "intraday_mom" else ~momentum)
 
 
@@ -121,22 +123,24 @@ def evaluate_scope(
     session_dates,
     threshold: float,
     cost_bps: float,
+    calibration_probabilities=None,
 ) -> dict:
     """Apply fixed, non-tuned gates to one untouched session scope."""
     y = np.asarray(labels, dtype=int)
     p = np.asarray(probabilities, dtype=float)
+    calibrated_p = p if calibration_probabilities is None else np.asarray(calibration_probabilities, dtype=float)
     returns = np.asarray(forward_returns, dtype=float)
     dates = np.asarray(session_dates)
     reasons = []
     n = len(y)
     sessions = len(pd.unique(dates))
-    brier = float(brier_score_loss(y, p)) if n and len(np.unique(y)) == 2 else None
+    brier = float(brier_score_loss(y, calibrated_p)) if n and len(np.unique(y)) == 2 else None
     baseline_brier = (
         float(brier_score_loss(y, np.full(n, 0.5)))
         if n and len(np.unique(y)) == 2
         else None
     )
-    auc = float(roc_auc_score(y, p)) if n and len(np.unique(y)) == 2 else None
+    auc = float(roc_auc_score(y, calibrated_p)) if n and len(np.unique(y)) == 2 else None
     trading = None
     if n:
         trading = cost_aware_metrics(
@@ -148,6 +152,8 @@ def evaluate_scope(
             periods_per_year=252 * 26,
             group_ids=dates,
         )
+        trading["brier_score"] = brier
+        trading["logloss"] = float(log_loss(y, calibrated_p, labels=[0, 1]))
 
     if n < int(INTRADAY_METRICS_FALLBACK_MIN_TEST_SAMPLES):
         reasons.append(
@@ -213,7 +219,7 @@ def apply_data_freshness_gate(result: dict, data_through, now=None) -> dict:
     return result
 
 
-def _predict_frozen_artifact(artifact: dict, frame: pd.DataFrame) -> np.ndarray:
+def _predict_frozen_artifact(artifact: dict, frame: pd.DataFrame, calibration=False) -> np.ndarray:
     if artifact.get("target_type", "binary") == "multiclass":
         raise ValueError("multiclass intraday artifact is not supported by this check")
     features = (artifact.get("feature_schema") or {}).get("features") or artifact.get(
@@ -235,7 +241,9 @@ def _predict_frozen_artifact(artifact: dict, frame: pd.DataFrame) -> np.ndarray:
         raise ValueError("two-stage artifact has no movement model")
     movement = np.asarray(movement_model.predict_proba(X)[:, 1], dtype=float)
     movement_threshold = float(artifact.get("movement_threshold", 0.5))
-    return np.where(movement >= movement_threshold, direction, 0.5)
+    if calibration:
+        return movement * direction
+    return np.where(movement >= movement_threshold, direction, 0.0)
 
 
 def revalidate_artifact(
@@ -266,12 +274,13 @@ def revalidate_artifact(
         mode=mode,
         use_two_stage=use_two_stage,
         min_move_override=target_override.get("min_move"),
+        price_history=symbol_bars["Close"],
     )
     if "evaluation_target" not in labeled or "forward_return" not in labeled:
         raise ValueError("generated evaluation labels are missing")
 
     session_types = intraday_session_types(labeled.index)
-    label_known_at = pd.Series(labeled.index, index=labeled.index).shift(-horizon_bars)
+    label_known_at = pd.Series(labeled.index + pd.Timedelta(minutes=15*horizon_bars), index=labeled.index)
     training_mask = np.asarray(labeled.index > trained_at)
     valid_mask = (
         training_mask
@@ -283,6 +292,7 @@ def revalidate_artifact(
     if scored.empty:
         raise ValueError("no labeled post-training observations in the saved regime")
     probabilities = _predict_frozen_artifact(artifact, scored)
+    calibrated_probabilities = _predict_frozen_artifact(artifact, scored, calibration=True)
     if not np.isfinite(probabilities).all():
         raise ValueError("frozen model produced non-finite probabilities")
 
@@ -332,6 +342,7 @@ def revalidate_artifact(
             scope_dates,
             threshold,
             float(MODEL_EVAL_TRANSACTION_COST_BPS),
+            calibration_probabilities=calibrated_probabilities[positions],
         )
         latest_row_time = rows.index.max()
         data_through = label_known_at.loc[latest_row_time]

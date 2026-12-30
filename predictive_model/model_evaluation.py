@@ -12,7 +12,7 @@ from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss
 from xgboost import XGBClassifier
 
 
-EVALUATION_VERSION = 8
+EVALUATION_VERSION = 9
 DEFAULT_COST_BPS = 10.0
 
 
@@ -677,11 +677,12 @@ def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dic
         return result
 
     champion_eval = (champion or {}).get("walk_forward_evaluation") or {}
-    champion_records = champion_eval.get("predictions") or []
+    champion_records = (champion_eval.get("predictions") or []
+                        if champion_eval.get("version") == EVALUATION_VERSION else [])
     candidate_records = evaluation.get("predictions") or []
     if not champion_records:
         result["accepted"] = True
-        result["reasons"] = ["champion predates walk-forward evaluation; absolute gates passed"]
+        result["reasons"] = ["champion has no compatible evaluation contract; absolute gates passed"]
         return result
 
     candidate_frame = pd.DataFrame(candidate_records).drop_duplicates("timestamp", keep="last")

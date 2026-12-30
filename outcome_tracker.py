@@ -19,6 +19,7 @@ import numpy as np
 from datetime import datetime, time as dtime, timedelta, timezone
 import argparse
 
+from predictive_model.target_contract import meaningful_up
 from model_outcome_store import outcome_history_path, upsert_resolved_outcomes
 from predictive_model.time_features import intraday_session_types
 
@@ -204,6 +205,7 @@ def get_intraday_horizon_close(
         bar_session_types = intraday_session_types(df.index).to_numpy()
         eligible = (
             (bar_end >= target_time)
+            & (df.index < target_time)
             & (bar_end <= now_utc)
             & (bar_sessions == pred_session)
             & (bar_session_types == pred_session_type)
@@ -320,6 +322,11 @@ def update_outcomes_for_symbol(symbol: str, lookback_hours: int = None) -> int:
                 actual_price = get_next_day_close(symbol, pred_time)
                 min_move = 0.002
                 outcome_horizon = "next_trading_session"
+            saved_min_move = pd.to_numeric(row.get("target_min_move"), errors="coerce")
+            if pd.notna(saved_min_move):
+                if not np.isfinite(saved_min_move) or saved_min_move <= 0:
+                    continue
+                min_move = float(saved_min_move)
             if actual_price is None:
                 print(f"[DEBUG] {symbol} row {idx}: no completed horizon close found, skipping")
                 continue
@@ -332,7 +339,7 @@ def update_outcomes_for_symbol(symbol: str, lookback_hours: int = None) -> int:
             # actual_outcome matches deployment evaluation: only a meaningful
             # upward move is positive; neutral and downward bars are negative.
             meaningful_move = abs(ret) >= min_move
-            if ret >= min_move:
+            if meaningful_up(ret, min_move):
                 actual_outcome = 1
             else:
                 actual_outcome = 0
