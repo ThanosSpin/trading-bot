@@ -260,3 +260,68 @@ BOT_ENV=live /usr/bin/flock -n -E 75 /tmp/trading-bot-model-training.lock \
   --dataset "$dataset" \
   2>&1 | tee "logs/intraday_target_comparison/targets_${stamp}.log"
 ```
+
+## All eligible bars with session and sector features
+
+The research command compare_intraday_universe rebuilds ABBV from the original
+raw snapshot and adds XLV as the healthcare-sector reference. Supply the original
+comparison report, which links the raw snapshot and prepared dataset. When XLV
+is absent, only XLV is downloaded, using the original Alpaca feed and historical
+range ending at the previous research cutoff. An account/provider access error
+is visible; there is no silent change of source or feed. XLV bars are saved as a
+new dated joblib snapshot and can be reused with --sector-snapshot on later runs.
+
+The 15 fixed features cover volatility-scaled 15-minute returns and 60-minute
+momentum, recent volatility, VWAP distance, session return, session-open gap to
+the prior regular close, causal volume pace, relative SPY/XLV performance,
+clock sine/cosine, and three session indicators. Session opens are the first
+observed valid open in that session. Benchmark comparisons use exact timestamps,
+never future/overnight fill. Sparse inputs and warmup gaps remain NaN. The
+existing fold-local median imputation for logistic regression and XGBoost's
+missing-value handling apply. Coverage and missing-feature counts are reported.
+
+The raw-bar provider timestamps refer to bar starts. A feature row is assumed
+available once its 15-minute bar completes. Targets compare that completed close
+with the close exactly 60 minutes later. Both endpoints must remain inside the
+same NYSE date-specific session. Missing endpoints, invalid OHLCV bars and closed
+sessions are excluded. There is no momentum/volatility regime filter, neutral
+row removal or requirement that every feature be non-null.
+
+Every eligible row receives the economic single-stage label return > saved
+round-trip transaction cost. Models are regularized logistic regression and a
+predefined constrained XGBoost (150 trees, depth 2, minimum child weight 10,
+learning rate .03, subsample/column fraction .8, L2 10, L1 .1, seed 42, one
+worker). There is no parameter search or automatic winner selection.
+
+The original report supplies calendar test-window boundaries and training
+cutoffs. They are mapped to the wider universe with an embargo, including
+removal of cross-fold forecast overlap. All arms share the same rebuilt test
+dates/labels. This is a broader evaluation population, so its aggregate returns
+and Brier scores are not an identical-population comparison with the old
+momentum-only experiment.
+
+Feature dates stop at the old prepared OOF cutoff. Only their required future
+60-minute price endpoints are retained for labels. The reserved final holdout is
+not scored. The raw source file is never overwritten. Probability calibration
+uses the earlier half of the calibration window; threshold selection uses the
+later half, separated by the usual embargo. The 15%, 30% and 45% profiles each
+share their pre-test budget between those two tasks. Insufficient windows fail
+explicitly. Independent-horizon costs and unsupported-threshold abstention
+remain in force. Production defaults do not opt into these research settings.
+
+The command writes a contract-version-3 research dataset, an XLV snapshot and a
+JSON report under logs/intraday_universe_comparison. The new dataset contract
+cannot be passed to the older production/target-comparison dataset loader.
+Even passed session checks are research evidence, not artifact installation.
+Any proposed model still requires validation on later untouched data.
+
+```bash
+cd ~/trading-bot
+set -o pipefail
+mkdir -p logs/intraday_universe_comparison
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+BOT_ENV=live /usr/bin/flock -n -E 75 /tmp/trading-bot-model-training.lock \
+  ./venv/bin/python3 -u -m train_model.compare_intraday_universe \
+  --reference-report logs/intraday_comparison/ABBV_intraday_mom_20261230T144014Z.json \
+  2>&1 | tee "logs/intraday_universe_comparison/universe_${stamp}.log"
+```

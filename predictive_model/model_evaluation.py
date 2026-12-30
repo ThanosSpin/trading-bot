@@ -311,6 +311,8 @@ def evaluate_walk_forward(
     estimator_family: str = "xgboost",
     calibration_fraction: float = 0.15,
     calibration_min_rows: int = 20,
+    folds_override: Optional[List[dict]] = None,
+    separate_threshold_selection: bool = False,
 ) -> dict:
     """Fit expanding folds and test every eligible out-of-fold market bar."""
     if not 0 < calibration_fraction < 1:
@@ -334,35 +336,78 @@ def evaluate_walk_forward(
     # Forward labels can overlap an evaluation window when the embargo is
     # shorter than the target holding horizon.
     effective_gap_bars = max(int(gap_bars), int(holding_period_bars))
-    folds = walk_forward_splits(
-        len(X), n_splits=n_splits, gap_bars=effective_gap_bars
-    )
+    folds = walk_forward_splits(len(X), n_splits=n_splits, gap_bars=effective_gap_bars)
+    if folds_override is not None:
+        folds = [dict(fold) for fold in folds_override]
+        if len(folds) < 2:
+            raise ValueError("At least two fixed research folds are required")
+        previous_test_end, previous_train_end = 0, 0
+        seen_fold_ids = set()
+        for fold in folds:
+            if not all(
+                isinstance(fold.get(key), (int, np.integer))
+                for key in ("fold", "train_end", "test_start", "test_end")
+            ):
+                raise ValueError("Fixed folds require integer boundaries")
+            if (
+                not 0
+                < fold["train_end"]
+                < fold["test_start"]
+                < fold["test_end"]
+                <= len(X)
+                or fold["test_start"] - fold["train_end"] < effective_gap_bars
+                or fold["test_start"] < previous_test_end
+                or fold["train_end"] <= previous_train_end
+                or fold["test_end"] - fold["test_start"] < 15
+                or fold["fold"] in seen_fold_ids
+            ):
+                raise ValueError(
+                    "Invalid, overlapping or unembargoed fixed research folds"
+                )
+            fold.update(train_start=0, gap_bars=effective_gap_bars)
+            seen_fold_ids.add(fold["fold"])
+            previous_test_end, previous_train_end = fold["test_end"], fold["train_end"]
     records = []
     fold_summaries = []
     fold_threshold_optimizations = []
-    trade_accounting = "independent_horizons" if mode.startswith("intraday") else "held_position"
+    trade_accounting = (
+        "independent_horizons" if mode.startswith("intraday") else "held_position"
+    )
     periods_per_year = (
         252 if mode == "daily" else max(1, (252 * 26) // holding_period_bars)
     )
 
     for fold in folds:
         train_end = fold["train_end"]
-        calibration_rows = max(calibration_min_rows, int(train_end * calibration_fraction))
+        calibration_rows = max(
+            calibration_min_rows, int(train_end * calibration_fraction)
+        )
         fit_end = train_end - calibration_rows - effective_gap_bars
         if fit_end < 50:
             raise ValueError(f"fold {fold['fold']} has insufficient fit rows")
 
+        calibration_start = fit_end + effective_gap_bars
+        calibration_end = train_end
+        threshold_start = calibration_start
+        if separate_threshold_selection:
+            threshold_start = calibration_start + calibration_rows // 2
+            calibration_end = threshold_start - effective_gap_bars
+            if (
+                calibration_end - calibration_start < 20
+                or train_end - threshold_start < 20
+            ):
+                raise ValueError(
+                    f"fold {fold['fold']} cannot support separate calibration/threshold windows"
+                )
         X_fit = X.iloc[:fit_end]
         y_fit = training_target.iloc[:fit_end]
-        X_cal = X.iloc[fit_end + effective_gap_bars : train_end]
-        y_cal = training_target.iloc[fit_end + effective_gap_bars : train_end]
+        X_cal = X.iloc[calibration_start:calibration_end]
+        y_cal = training_target.iloc[calibration_start:calibration_end]
         X_test = X.iloc[fold["test_start"] : fold["test_end"]]
         y_test = y.iloc[fold["test_start"] : fold["test_end"]]
         returns_test = forward_returns.iloc[fold["test_start"] : fold["test_end"]]
         move_fit = movement_target.iloc[:fit_end].astype(int)
-        move_cal = movement_target.iloc[
-            fit_end + effective_gap_bars : train_end
-        ].astype(int)
+        move_cal = movement_target.iloc[calibration_start:calibration_end].astype(int)
 
         fit_mask = y_fit.notna()
         calibration_mask = y_cal.notna()
@@ -418,7 +463,7 @@ def evaluate_walk_forward(
 
         movement_threshold = 0.0
         movement_probability = np.ones(len(X_scored), dtype=float)
-        calibration_X_all = X.iloc[fit_end + effective_gap_bars : train_end].loc[
+        calibration_X_all = X.iloc[threshold_start : train_end].loc[
             :, fold_features
         ]
         calibration_probability = calibrated.predict_proba(calibration_X_all)[:, 1]
@@ -441,7 +486,7 @@ def evaluate_walk_forward(
             movement_estimator = _fit_estimator(
                 estimator_family, movement_params,
                 X.iloc[:fit_end].loc[:, fold_features], move_fit,
-                X.iloc[fit_end + effective_gap_bars : train_end].loc[:, fold_features],
+                X.iloc[calibration_start : calibration_end].loc[:, fold_features],
                 move_cal,
             )
             movement_calibrated = CalibratedClassifierCV(
@@ -449,18 +494,18 @@ def evaluate_walk_forward(
             )
             movement_calibrated.fit(
                 X.iloc[
-                    fit_end + effective_gap_bars : train_end
+                    calibration_start : calibration_end
                 ].loc[:, fold_features],
                 move_cal,
             )
             movement_cal_probability = movement_calibrated.predict_proba(
                 X.iloc[
-                    fit_end + effective_gap_bars : train_end
+                    calibration_start : calibration_end
                 ].loc[:, fold_features]
             )[:, 1]
             movement_threshold = _best_threshold(move_cal, movement_cal_probability)
             movement_probability = movement_calibrated.predict_proba(X_scored)[:, 1]
-            calibration_movement_probability = movement_cal_probability
+            calibration_movement_probability = movement_calibrated.predict_proba(calibration_X_all)[:, 1]
 
         calibration_movement_gate = (
             calibration_movement_probability >= movement_threshold
@@ -470,9 +515,9 @@ def evaluate_walk_forward(
         )
         cal_positions = evaluation_sample_positions(calibration_X_all.index, holding_period_bars, mode)
         threshold_optimization = optimize_cost_aware_threshold(
-            y.iloc[fit_end + effective_gap_bars : train_end].iloc[cal_positions].to_numpy(),
+            y.iloc[threshold_start : train_end].iloc[cal_positions].to_numpy(),
             calibration_combined_probability[cal_positions],
-            forward_returns.iloc[fit_end + effective_gap_bars : train_end].iloc[cal_positions].to_numpy(),
+            forward_returns.iloc[threshold_start : train_end].iloc[cal_positions].to_numpy(),
             cost_bps=cost_bps,
             periods_per_year=periods_per_year,
             minimum_trades=(3 if mode == "daily" else 5),
@@ -511,6 +556,11 @@ def evaluate_walk_forward(
                 "fit_rows": int(len(X_fit)),
                 "calibration_rows": int(len(X_cal)),
                 "calibration_rows_all": int(len(calibration_X_all)),
+                "probability_calibration_rows_all": calibration_end-calibration_start,
+                "probability_calibration_start_timestamp": str(X.index[calibration_start]),
+                "probability_calibration_end_timestamp": str(X.index[calibration_end-1]),
+                "threshold_selection_start_timestamp": str(X.index[threshold_start]),
+                "threshold_selection_end_timestamp": str(X.index[train_end-1]),
                 "threshold_calibration_samples": int(len(cal_positions)),
                 "baseline_probability": baseline_probability,
                 "fit_end": int(fit_end),
@@ -626,6 +676,8 @@ def evaluate_walk_forward(
         "unsupported_threshold_policy": "abstain",
         "calibration_fraction": float(calibration_fraction),
         "calibration_min_rows": int(calibration_min_rows),
+        "separate_threshold_selection": bool(separate_threshold_selection),
+        "fixed_calendar_folds": folds_override is not None,
         "holding_period_bars": int(holding_period_bars),
         "sampling_method": "timestamp_nonoverlap" if mode.startswith("intraday") else "row_stride",
         "fold_local_feature_selection": bool(
