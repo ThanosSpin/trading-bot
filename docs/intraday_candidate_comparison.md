@@ -118,3 +118,43 @@ For provider-neutral before/after comparisons, first rerun the compact model on
 the existing raw audit snapshot. A separate Alpaca run changes the provider as
 well as the history length, so its score difference cannot be attributed solely
 to the larger training window. No new subscription is purchased by these commands.
+
+## Analyze saved losses without retraining
+
+The saved comparison JSON contains all scored forecasts, fold entry thresholds,
+movement probabilities, movement thresholds and forward returns. Analyze that
+file directly. The command performs no fitting, market access, broker access or
+model installation.
+
+```bash
+./venv/bin/python3 -m train_model.analyze_intraday_losses \
+  --report logs/intraday_comparison/ABBV_intraday_mom_20261230T144014Z.json
+```
+
+The analyzer writes a JSON breakdown and per-candidate horizon/trade CSV files
+under logs/intraday_loss_analysis. It first reconstructs the original simulation
+and requires its return and trade count to match the saved aggregate. Fold,
+session, fold/session and selected-entry-threshold groups partition the original
+weighted PnL contributions, so each grouping sums to the reported return. Costs
+remain on the original entry rows. Group contribution is a fraction of the
+original one-unit starting equity, not an independently compounded subgroup
+return. The ledger contains simulated horizon returns, not broker fills or
+account dollar PnL.
+
+Movement-gate diagnostics report blocked direction-eligible opportunities.
+Standalone horizon returns deduct one round-trip cost per opportunity and are
+not additive held-position returns. Direction probability can be recovered from
+older reports as joint probability divided by movement probability. Where that
+is undefined and no direction probability was saved, the value remains unknown
+and counterfactual results are omitted.
+
+The report compares the original policy with gate-disabled and fixed-threshold
+scenarios. These reuse evaluation outcomes and are diagnostic only. They must
+not select a deployable threshold, alter promotion gates or establish a claimed
+out-of-sample improvement. Confirm changes on later untouched data.
+
+The original scorer charges one cost allowance for consecutive positive signals
+within a fold. The analyzer preserves this behavior and flags simulated trades
+spanning session dates, session types or gaps longer than the target horizon.
+These flags reveal accounting assumptions that may need a separate evaluation
+fix. No missing price path or actual overnight holding return is reconstructed.
