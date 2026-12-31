@@ -92,3 +92,69 @@ order and quote evidence, with no API credentials. It can be replayed offline
 with --snapshot PATH_TO_SNAPSHOT_JSON. Live accounts are rejected in online
 mode. The original source files, trading behavior and model promotion gates
 remain unchanged.
+
+## Rejected quote ages, condition metadata and fixed-policy cost sensitivity
+
+The paper_cost_sensitivity command reads the saved paper audit snapshot and
+latest universe comparison report. It reports quote-age bands by symbol,
+session, submission/fill reference and rejection reason. Age bands are future,
+0–0.5s, 0.5–1s, 1–2s, 2–5s, 5–15s, 15–60s, >60s and unknown. Fill references,
+distinct orders and unique quote-reference keys are counted separately so that
+partial fills are not mistaken for independent observations. It reports which
+age-rejected quotes pass the other numeric price/size checks without accepting
+those quotes or widening the two-second default.
+
+Older snapshots did not retain condition codes, exchange identifiers or tape.
+Future audit snapshots now retain those fields. --enrich-conditions uses the
+verified paper API to request the same historical SIP quote at/before each saved
+reference time. Metadata is added only when timestamp (including nanoseconds),
+bid/ask prices and sizes exactly match the saved quote. Price/timestamp/size
+fields are never replaced. Provider revisions/mismatches and access failures
+remain explicit unknowns. The enriched snapshot is saved separately; the
+original audit snapshot is not modified. Missing quotes are not backfilled.
+
+Condition names are fetched from the official quote-condition metadata endpoint
+for the quote's matching tape A/B/C. Unknown codes/tapes remain unmapped. A
+single condition applies to both sides; a two-code list refers to bid then ask.
+No fuzzy interpretation or new condition-acceptance gate is introduced. A quote
+classified numerically OK by the old audit can still carry a condition needing
+review. Age alone does not establish that the last displayed quote expired, and
+this evidence does not justify silently relaxing quote freshness.
+See [Alpaca historical quote fields](https://docs.alpaca.markets/us/reference/stockquotesingle-1)
+and [condition-code mappings](https://docs.alpaca.markets/us/reference/stockmetaconditions-1).
+
+The predefined cost grid is 5, 7.5, 10 and 15 bps. This is frozen-policy repricing,
+not model fitting. Features, probabilities, target labels, selected timestamps,
+per-fold thresholds and unsupported-fold abstentions remain unchanged. Every
+selected horizon pays the specified round-trip cost. The 10-bps control must
+reproduce the saved report's return, trade count, profit factor and drawdown.
+Per-session returns compound independently and are not additive contributions.
+Probability scores refer to the unchanged original event at every cost level.
+No alternative-cost promotion check or winner selection is performed. Original
+10-bps research checks are retained as source evidence; production settings and
+promotion gates are unchanged. Uniform extended-hours cost scenarios remain
+hypothetical because the paper audit has not established those execution costs.
+
+Run against the existing evidence files as follows. Only condition enrichment
+uses online account reads, and no new fills/history/model fitting are required.
+It can take several minutes because of historical quote request limits.
+
+```bash
+cd ~/trading-bot
+set -o pipefail
+mkdir -p logs_paper/execution_cost_sensitivity
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+BOT_ENV=paper /usr/bin/flock -n -E 75 /tmp/trading-bot-paper-cost-audit.lock \
+  ./venv/bin/python3 -u -m checks.paper_cost_sensitivity \
+  --audit-snapshot logs_paper/execution_cost_audit/paper_costs_20261230T204838Z_snapshot.json \
+  --comparison-report logs/intraday_universe_comparison/ABBV_universe_20261230T192658Z.json \
+  --enrich-conditions \
+  2>&1 | tee "logs_paper/execution_cost_sensitivity/sensitivity_${stamp}.log"
+```
+
+Omit --enrich-conditions for completely offline analysis. Legacy snapshots will
+then report unknown conditions while still supplying quote ages and costs.
+Outputs are a combined JSON report, quote-reference CSV, model/scenario CSV and,
+when enrichment is requested, a separate enriched snapshot for offline replay.
+A passed-looking alternative-cost scenario is descriptive evidence and never an
+automatic recommendation to lower the default or deploy a model.

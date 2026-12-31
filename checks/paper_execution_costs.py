@@ -184,7 +184,17 @@ def collect_snapshot(api, start, end, symbols, maximum_age):
                     "raw": (
                         {
                             field: value(raw, field)
-                            for field in ("t", "bp", "ap", "bs", "as")
+                            for field in (
+                                "t",
+                                "bp",
+                                "ap",
+                                "bs",
+                                "as",
+                                "c",
+                                "bx",
+                                "ax",
+                                "z",
+                            )
                         }
                         if raw is not None
                         else None
@@ -517,6 +527,20 @@ def summarize(snapshot, rows, pairs, unmatched, assumption):
     }
 
 
+def verified_paper_api():
+    """Verify environment/account/endpoint before any online paper audit reads."""
+    from broker import get_active_env, get_trading_api, verify_active_account
+
+    if get_active_env() != "paper":
+        raise ValueError("Run with BOT_ENV=paper to audit the paper account")
+    verify_active_account()
+    api = get_trading_api()
+    endpoint = urlparse(str(api._base_url))
+    if endpoint.scheme != "https" or endpoint.hostname != "paper-api.alpaca.markets":
+        raise ValueError("Paper audit requires the verified paper endpoint")
+    return api
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--symbols", nargs="+", default=["ABBV"])
@@ -550,18 +574,7 @@ def main():
         if snapshot.get("environment") != "paper" or snapshot.get("feed") != "sip":
             raise ValueError("Snapshot must identify paper fills with SIP quotes")
     else:
-        from broker import get_active_env, get_trading_api, verify_active_account
-
-        if get_active_env() != "paper":
-            raise ValueError("Run with BOT_ENV=paper to audit the paper account")
-        verify_active_account()
-        api = get_trading_api()
-        endpoint = urlparse(str(api._base_url))
-        if (
-            endpoint.scheme != "https"
-            or endpoint.hostname != "paper-api.alpaca.markets"
-        ):
-            raise ValueError("Paper audit requires the verified paper endpoint")
+        api = verified_paper_api()
 
         def boundary(text):
             return timestamp(text + "T00:00:00Z" if len(text) == 10 else text)
