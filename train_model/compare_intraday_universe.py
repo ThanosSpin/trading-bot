@@ -9,7 +9,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from predictive_model.model_evaluation import evaluate_walk_forward, promotion_decision
+from predictive_model.model_evaluation import SUPPORTED_ESTIMATORS, evaluate_walk_forward, promotion_decision
 from train_model.compare_intraday_targets import CALIBRATION_PROFILES, load_dataset
 from train_model.research_history import fetch_alpaca_research_history
 from train_model.research_universe import UNIVERSE_FEATURES, rebuild_dataset
@@ -99,7 +99,7 @@ def main():
     parser.add_argument(
         "--families",
         nargs="+",
-        choices=["xgboost", "logistic"],
+        choices=SUPPORTED_ESTIMATORS,
         default=["xgboost", "logistic"],
     )
     parser.add_argument(

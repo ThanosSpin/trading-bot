@@ -22,6 +22,9 @@ def main():
     parser.add_argument("--history-days", type=int)
     parser.add_argument("--feed", choices=["sip", "iex"], default="sip")
     parser.add_argument("--output-dir", type=Path, default=Path("logs/intraday_comparison"))
+    from predictive_model.model_evaluation import SUPPORTED_ESTIMATORS
+    parser.add_argument("--families", nargs="+", choices=SUPPORTED_ESTIMATORS,
+                        default=["xgboost", "logistic"])
     args = parser.parse_args()
     from predictive_model.model_evaluation import evaluate_walk_forward, promotion_decision
     from train_model.research_history import COMPACT_FEATURES, load_research_inputs
@@ -79,7 +82,7 @@ def main():
         inputs["max_features"] = len(COMPACT_FEATURES)
     print(f"[COMPARISON FEATURES] profile={args.feature_set} count={len(inputs['X'].columns)}")
     results = {}
-    for family in ("xgboost", "logistic"):
+    for family in dict.fromkeys(args.families):
         try:
             evaluation = evaluate_walk_forward(**inputs, estimator_family=family)
             artifact = {"mode": "intraday_mom", "walk_forward_evaluation": evaluation}
@@ -92,13 +95,14 @@ def main():
         except Exception as exc:
             results[family] = {"error": f"{type(exc).__name__}: {exc}"}
             print(f"[COMPARISON FAILED] {family}: {exc}")
-    if all("evaluation" in result for result in results.values()):
-        left = results["xgboost"]["evaluation"]["predictions"]
-        right = results["logistic"]["evaluation"]["predictions"]
-        if [(r["timestamp"], r["fold"], r["actual"]) for r in left] != [
-            (r["timestamp"], r["fold"], r["actual"]) for r in right
-        ]:
-            raise ValueError("Candidate evaluation timestamps/labels do not match")
+    successful = [result["evaluation"] for result in results.values() if "evaluation" in result]
+    if successful:
+        expected = [(r["timestamp"], r["fold"], r["actual"])
+                    for r in successful[0]["predictions"]]
+        for evaluation in successful[1:]:
+            if expected != [(r["timestamp"], r["fold"], r["actual"])
+                            for r in evaluation["predictions"]]:
+                raise ValueError("Candidate evaluation timestamps/labels do not match")
     report = {
         "symbol": "ABBV", "mode": "intraday_mom", "created_at": stamp,
         "dataset": str(dataset_path.resolve()), "deployment": "research_only",

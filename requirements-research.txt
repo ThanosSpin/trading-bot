@@ -1,0 +1,2 @@
+# Optional challengers. Install into the existing project environment.
+catboost==1.2.10

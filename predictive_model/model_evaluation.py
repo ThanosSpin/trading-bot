@@ -15,6 +15,7 @@ from xgboost import XGBClassifier
 EVALUATION_VERSION = 11
 ABSTAIN_THRESHOLD = 1.01
 DEFAULT_COST_BPS = 10.0
+SUPPORTED_ESTIMATORS = ("xgboost", "logistic", "catboost", "ridge", "random_forest")
 
 
 def _finite(value, default: float = 0.0) -> float:
@@ -319,7 +320,7 @@ def evaluate_walk_forward(
         raise ValueError("Calibration fraction must be between zero and one")
     if calibration_min_rows < 20:
         raise ValueError("Calibration requires at least 20 source rows")
-    if estimator_family not in {"xgboost", "logistic"}:
+    if estimator_family not in SUPPORTED_ESTIMATORS:
         raise ValueError(f"Unsupported estimator family: {estimator_family}")
     if training_target is None:
         training_target = y.copy()
@@ -432,9 +433,16 @@ def evaluate_walk_forward(
 
         fold_features = list(X.columns)
         if max_features and 0 < max_features < len(fold_features):
-            importance = (np.abs(estimator.named_steps["classifier"].coef_[0])
-                          if estimator_family == "logistic"
-                          else np.asarray(estimator.feature_importances_, dtype=float))
+            fitted = (
+                estimator.named_steps["classifier"]
+                if hasattr(estimator, "named_steps") else estimator
+            )
+            if hasattr(fitted, "coef_"):
+                importance = np.abs(np.asarray(fitted.coef_)).reshape(
+                    -1, len(fold_features)
+                ).mean(axis=0)
+            else:
+                importance = np.asarray(fitted.feature_importances_, dtype=float)
             if len(importance) != len(fold_features):
                 raise ValueError(
                     f"fold {fold['fold']} feature importance/schema mismatch"
@@ -914,22 +922,68 @@ def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dic
 
 
 def _fit_estimator(family, params, X_fit, y_fit, X_cal, y_cal):
-    if family == "logistic":
+    if family in {"logistic", "ridge", "random_forest"}:
         from sklearn.impute import SimpleImputer
-        from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import Pipeline
         from sklearn.preprocessing import StandardScaler
 
-        estimator = Pipeline([
-            ("imputer", SimpleImputer(strategy="median", add_indicator=False,
-                                      keep_empty_features=True)),
-            ("scaler", StandardScaler()),
-            ("classifier", LogisticRegression(C=1.0, max_iter=2000, random_state=42)),
-        ])
+        if family == "random_forest":
+            from sklearn.ensemble import RandomForestClassifier
+
+            classifier = RandomForestClassifier(
+                n_estimators=int(params.get("n_estimators", 200)),
+                max_depth=5,
+                min_samples_leaf=10,
+                max_features=0.8,
+                random_state=42,
+                n_jobs=1,
+            )
+        elif family == "ridge":
+            from sklearn.linear_model import RidgeClassifier
+
+            classifier = RidgeClassifier(alpha=1.0, solver="lsqr")
+        else:
+            from sklearn.linear_model import LogisticRegression
+
+            classifier = LogisticRegression(C=1.0, max_iter=2000, random_state=42)
+        steps = [
+            (
+                "imputer",
+                SimpleImputer(
+                    strategy="median", add_indicator=False, keep_empty_features=True
+                ),
+            )
+        ]
+        if family != "random_forest":
+            steps.append(("scaler", StandardScaler()))
+        steps.append(("classifier", classifier))
+        estimator = Pipeline(steps)
         estimator.fit(X_fit, y_fit)
-    else:
+    elif family == "catboost":
+        try:
+            from catboost import CatBoostClassifier
+        except ImportError as exc:
+            raise ImportError(
+                "CatBoost research dependency is missing; install requirements-research.txt"
+            ) from exc
+        estimator = CatBoostClassifier(
+            iterations=int(params.get("n_estimators", 150)),
+            depth=3,
+            learning_rate=0.03,
+            l2_leaf_reg=10.0,
+            loss_function="Logloss",
+            random_seed=42,
+            thread_count=1,
+            allow_writing_files=False,
+            verbose=False,
+            use_best_model=False,
+        )
+        estimator.fit(X_fit, y_fit)
+    elif family == "xgboost":
         estimator = XGBClassifier(**params)
         estimator.fit(X_fit, y_fit, eval_set=[(X_cal, y_cal)], verbose=False)
+    else:
+        raise ValueError(f"Unsupported estimator family: {family}")
     return estimator
 
 

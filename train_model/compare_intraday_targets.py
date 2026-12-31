@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from predictive_model.model_evaluation import (
+    SUPPORTED_ESTIMATORS,
     evaluate_walk_forward,
     evaluation_sample_positions,
     promotion_decision,
@@ -248,7 +249,7 @@ def main():
     parser.add_argument(
         "--families",
         nargs="+",
-        choices=["xgboost", "logistic"],
+        choices=SUPPORTED_ESTIMATORS,
         default=["xgboost", "logistic"],
     )
     parser.add_argument(
@@ -273,7 +274,7 @@ def main():
         "regime_config": regime,
         "target_audit": audit,
         "direction_class_weight_policy": "unweighted_all_arms",
-        "movement_class_weight_policy": "existing_fold_local_xgboost_weighting_logistic_unweighted",
+        "movement_class_weight_policy": "existing_fold_local_xgboost_weighting_other_families_unweighted",
         "calibration_profiles": CALIBRATION_PROFILES,
         "features": list(COMPACT_FEATURES),
         "candidates": candidates,
