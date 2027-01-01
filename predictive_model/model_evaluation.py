@@ -747,11 +747,8 @@ def _metrics_from_signals(
     return metrics
 
 
-def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
-    """Decide whether a challenger has enough evidence to replace the champion."""
-    evaluation = candidate.get("walk_forward_evaluation") or {}
-    aggregate = evaluation.get("aggregate") or {}
-    mode = str(candidate.get("mode", ""))
+def economic_promotion_reasons(aggregate: dict, mode: str) -> list:
+    """Shared, unchanged numerical gates for development and holdout reports."""
     minimum_trades_by_mode = {
         "daily": 20,
         "intraday": 15,
@@ -760,13 +757,6 @@ def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dic
     }
     minimum_trades = minimum_trades_by_mode.get(mode, 15)
     reasons = []
-
-    if evaluation.get("version") != EVALUATION_VERSION:
-        reasons.append("candidate has no supported walk-forward evaluation")
-    if int(evaluation.get("n_splits", 0)) < 3:
-        reasons.append("candidate has fewer than three walk-forward folds")
-    if int(evaluation.get("gap_bars", 0)) < 1:
-        reasons.append("candidate evaluation has no embargo gap")
     if int(aggregate.get("trade_count", 0)) < minimum_trades:
         reasons.append(f"candidate has fewer than {minimum_trades} evaluated trades")
     if _finite(aggregate.get("net_return"), -1.0) <= 0:
@@ -783,6 +773,24 @@ def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dic
         reasons.append("candidate Brier score does not beat fold-local prevalence baseline")
     if _finite(aggregate.get("max_drawdown"), -1.0) < -0.20:
         reasons.append("candidate walk-forward drawdown exceeds 20%")
+
+    return reasons
+
+
+def _global_promotion_decision(candidate: dict, champion: Optional[dict]) -> dict:
+    """Decide whether a challenger has enough evidence to replace the champion."""
+    evaluation = candidate.get("walk_forward_evaluation") or {}
+    aggregate = evaluation.get("aggregate") or {}
+    mode = str(candidate.get("mode", ""))
+    reasons = []
+
+    if evaluation.get("version") != EVALUATION_VERSION:
+        reasons.append("candidate has no supported walk-forward evaluation")
+    if int(evaluation.get("n_splits", 0)) < 3:
+        reasons.append("candidate has fewer than three walk-forward folds")
+    if int(evaluation.get("gap_bars", 0)) < 1:
+        reasons.append("candidate evaluation has no embargo gap")
+    reasons.extend(economic_promotion_reasons(aggregate, mode))
 
     if candidate.get("extended_hours_trained"):
         extended_oof = (candidate.get("metrics") or {}).get(

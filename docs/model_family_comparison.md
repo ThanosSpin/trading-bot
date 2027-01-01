@@ -140,3 +140,77 @@ fixed for fair reruns and leave the final holdout untouched during development.
 grep -nE '\[POOLED (CALENDAR|COMPARISON|ASSESSMENT|FAILED|REPORT)\]|Traceback|ERROR' \
   "logs/pooled_model_comparison/compare_${stamp}.log"
 ```
+
+## Reserved holdout confirmation
+
+`train_model.test_pooled_holdout` fixes the shortlist to:
+
+| Mode | Family/cohort | Symbol | Scope |
+| --- | --- | --- | --- |
+| Daily | CatBoost / 40 | PLTR | Daily |
+| Momentum | Ridge / 40 | AAPL | Regular |
+| Momentum | CatBoost / 40 | ABBV | Regular |
+| MR | CatBoost / 5 | SPY | Regular |
+
+Use the **original saved panel and completed benchmark**, not newly downloaded
+bars. The runner verifies the original request, coverage, calendars, candidate
+settings and recorded development outcomes against the panel. Original benchmark
+reports predate panel fingerprints, so they cannot prove that every original
+feature value is unchanged. The new holdout run fingerprints the supplied panel,
+reference reports, relevant code and package versions for all later resumes.
+
+The original routing prefix and regime thresholds stay fixed. For each candidate,
+refit once using the full pre-holdout development calendar, keeping the existing
+60% fit / 20% calibration / 20% threshold-selection policy. Calibration remains
+on the fixed five symbols. Threshold selection remains per symbol over all
+eligible sessions, exactly as in development; scoring is restricted to the
+selected symbol/session. At each boundary, exclude any label whose endpoint
+reaches the next window. Thresholds are chosen exclusively before the holdout
+and remain constant throughout it. No model or threshold is updated within the
+holdout. Cost remains 10 bps.
+
+The report checks the same economic gates: positive net return, profit factor
+at least 1, Brier at most 0.27 and better than the training-prevalence baseline,
+maximum drawdown no worse than -20%, at least 20 trades for daily or 10 for MR/
+momentum, plus the same intraday session sample/session counts (100 regular
+samples and eight sessions). Sparse holdout trading is `insufficient_evidence`,
+not permission to lower a threshold or a trade-count requirement. Economic
+failures are still listed when evidence is sparse.
+
+This is **one held-out period**; the three-fold development requirement is
+satisfied by the referenced original research process, not by manufacturing
+three new holdout folds. A holdout pass is a confirmation assessment, not an
+automatic production promotion or incumbent comparison. Always-long on the
+same evaluation rows and cash are descriptive benchmarks, not additional gates.
+For intraday, always-long means an independent round trip for every sampled
+forecast; it is not an account portfolio return. Daily buy-and-hold equivalence
+assumes consecutive available evaluation rows. Predictions and label endpoints
+are saved so gaps can be inspected.
+
+After pulling the commit on the VM, reuse these paths from the completed run:
+
+```bash
+cd ~/trading-bot
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+nohup env BOT_ENV=live OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  ./venv/bin/python3 -u -m train_model.test_pooled_holdout \
+  --panel data/research_pooled/panel_20261231T143028Z.joblib \
+  --benchmark logs/pooled_model_comparison/results_resume_20261231T151816Z/benchmark.json \
+  > "logs/pooled_model_comparison/holdout_${stamp}.log" 2>&1 < /dev/null &
+```
+
+This uses cached prepared inputs, with **no history download or feature rebuild**.
+The output directory is fixed beside the reference benchmark as
+`reserved_holdout/`. It contains `summary.csv`, per-candidate JSON/prediction CSVs,
+`holdout.json` and `run.json`. The latter freezes the selection and input identity.
+A lock prevents concurrent copies. A completed run cannot be silently repeated.
+If interrupted, rerun the same command with `--resume`; successfully recorded
+candidates are read from their reports, and only incomplete/error candidates
+are retried with identical frozen settings. Do not delete the run record or
+modify settings after viewing holdout results.
+
+```bash
+latest_log=$(ls -t logs/pooled_model_comparison/holdout_*.log | head -n 1)
+grep -nE '\[HOLDOUT (START|RESULT|ASSESSMENT|BASELINE|FAILED|REPORT)\]|Traceback|ERROR' \
+  "$latest_log"
+```
