@@ -24,7 +24,7 @@ import joblib
 
 from predictive_model.data_loader import fetch_historical_data, fetch_intraday_history
 from predictive_model.model_xgb import train_model, MODEL_DIR
-from predictive_model.model_evaluation import promotion_decision
+from predictive_model.session_approval import compatible_promotion_decision as promotion_decision
 from config import (
     TRAIN_SYMBOLS,
     USE_MULTICLASS_MODELS,

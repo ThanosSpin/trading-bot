@@ -85,6 +85,20 @@ def log_prediction(symbol: str, mode: str, predicted_prob: float, price: float, 
         entry['prob_weak_up'] = breakdown.get('weak_up')
         entry['prob_strong_up'] = breakdown.get('strong_up')
     
+    # Pooled forecasts are defined at completed-bar availability, not at the
+    # five-minute polling time/current quote. Keep their 60-minute labels aligned.
+    if (prediction_details or {}).get("feature_contract") == "pooled_compact_intraday_v1":
+        timestamp = pd.Timestamp(prediction_details["feature_available_at"])
+        if timestamp.tzinfo is None:
+            raise ValueError("Pooled prediction availability must be timezone aware")
+        entry["timestamp"] = timestamp.isoformat()
+        entry["price"] = float(prediction_details["feature_close_price"])
+        if os.path.exists(log_file):
+            previous = pd.read_csv(log_file, usecols=lambda name: name in {"timestamp", "mode"})
+            same_time = pd.to_datetime(previous["timestamp"], utc=True, format="mixed", errors="coerce").eq(timestamp)
+            if (same_time & previous["mode"].eq(mode)).any():
+                return  # Repeated polling of the same completed feature bar.
+
     # Append to CSV
     df_entry = pd.DataFrame([entry])
     

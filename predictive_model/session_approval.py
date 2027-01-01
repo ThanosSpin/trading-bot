@@ -2,6 +2,9 @@
 
 
 def session_inference_eligibility(artifact, session):
+    allowed_sessions = (artifact or {}).get("allowed_sessions")
+    if allowed_sessions is not None and session not in allowed_sessions:
+        return False, "session explicitly disabled for this artifact"
     validation = (artifact or {}).get("champion_revalidation") or {}
     if validation.get("version") == 1:
         scope = (validation.get("scopes") or {}).get(session) or {}
@@ -71,3 +74,15 @@ def merge_validation_scope(previous, current, minimum_samples=100, minimum_sessi
                                           minimum_sessions) == "failed"
     suspended = status == "failed" or (status == "insufficient_evidence" and was_suspended)
     return dict(current, validation_status=status, performance_suspended=suspended)
+
+
+def compatible_promotion_decision(candidate, champion):
+    """Do not silently replace a new feature contract with a legacy pipeline."""
+    contract = (champion or {}).get('feature_contract')
+    if contract and (candidate or {}).get('feature_contract') != contract:
+        return {'accepted': False, 'kind': 'incompatible_feature_contract',
+                'reasons': ['champion uses a different feature contract; compatible explicit promotion required'],
+                'candidate': (candidate.get('walk_forward_evaluation') or {}).get('aggregate', {}),
+                'champion': None, 'overlap_samples': 0}
+    from predictive_model.model_evaluation import promotion_decision
+    return promotion_decision(candidate, champion)

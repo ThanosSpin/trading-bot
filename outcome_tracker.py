@@ -313,9 +313,13 @@ def update_outcomes_for_symbol(symbol: str, lookback_hours: int = None) -> int:
             if mode.startswith("intraday"):
                 target_horizon = str(row.get("target_horizon", "")).lower()
                 horizon_minutes = 60 if target_horizon == "60min" else 15
-                actual_price = get_intraday_horizon_close(
-                    symbol, pred_time, horizon_minutes
-                )
+                if str(row.get("target_contract_version")) in {"3", "3.0"}:
+                    from predictive_model.pooled_runtime import outcome_close
+                    actual_price = outcome_close(symbol, pred_time)
+                else:
+                    actual_price = get_intraday_horizon_close(
+                        symbol, pred_time, horizon_minutes
+                    )
                 min_move = 0.002 if horizon_minutes == 60 else 0.0008
                 outcome_horizon = f"{horizon_minutes}min"
             else:
@@ -339,7 +343,9 @@ def update_outcomes_for_symbol(symbol: str, lookback_hours: int = None) -> int:
             # actual_outcome matches deployment evaluation: only a meaningful
             # upward move is positive; neutral and downward bars are negative.
             meaningful_move = abs(ret) >= min_move
-            if meaningful_up(ret, min_move):
+            is_positive = (ret > min_move if str(row.get("target_contract_version")) in {"3", "3.0"}
+                           else meaningful_up(ret, min_move))
+            if is_positive:
                 actual_outcome = 1
             else:
                 actual_outcome = 0

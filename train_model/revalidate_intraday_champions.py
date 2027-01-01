@@ -253,6 +253,8 @@ def revalidate_artifact(
     symbol_bars: pd.DataFrame,
     benchmark_bars: pd.DataFrame,
 ) -> dict:
+    if artifact.get("feature_contract") == "pooled_compact_intraday_v1":
+        raise ValueError("Pooled compact artifacts require matching SIP/sector revalidation; existing approval left unchanged")
     trained_at = _parse_utc(artifact.get("trained_at"))
     if trained_at is None:
         raise ValueError("artifact trained_at is missing or invalid")

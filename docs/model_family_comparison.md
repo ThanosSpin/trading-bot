@@ -214,3 +214,78 @@ latest_log=$(ls -t logs/pooled_model_comparison/holdout_*.log | head -n 1)
 grep -nE '\[HOLDOUT (START|RESULT|ASSESSMENT|BASELINE|FAILED|REPORT)\]|Traceback|ERROR' \
   "$latest_log"
 ```
+
+## Promote the two passing regular-session CatBoost candidates
+
+`train_model.promote_pooled_holdout` is restricted to ABBV momentum (40-symbol
+training) and SPY MR (five-symbol training). It requires the passing reserved
+holdout records and their recorded hashes, package versions, reference files and
+original evaluation code. Validation data must be no more than seven days old.
+It reconstructs the frozen **pre-holdout** classifiers and calibration, reproduces
+the stored threshold and probabilities (absolute tolerance 1e-10), and refuses
+installation on any mismatch. It does not refit with holdout labels or change
+10 bps costs, sizing, blending, or risk-exit rules.
+
+The artifact's `trained_at`/training-data cutoff remains the historical fit
+endpoint. The passing holdout endpoint is stored separately as regular-session
+validation evidence, which the existing freshness gate already supports. The
+current installation date is not used to pretend old training data is new.
+Existing model-age limits remain in force.
+
+Production uses a dedicated `pooled_compact_intraday_v1` feature contract and the
+same 15 feature definitions as research. The runtime requests SIP/all-adjusted
+15-minute asset, SPY and sector bars, with a 60-day initial history cached under
+`DATA_DIR/pooled_live_cache`. It refreshes incrementally each 15-minute clock slot
+and fully each New York date. It requires completed, fresh bars, an exact current
+market/sector reference and 20 previous regular observations of the clock slot
+for the volume baseline. Missing/invalid features fail closed; this path does not
+substitute IEX or Yahoo prices. The exact frozen pooled regime rule selects MR or
+momentum; its normalized momentum threshold is not passed to the legacy router.
+The 60-minute forecast may not cross regular-session close.
+
+These two artifacts have an explicit `allowed_sessions=['regular']` restriction,
+checked even if later metadata claims another session passed. Their compact
+features are never fed into the old feature builder. Prediction logs use the
+completed bar's availability time and closing price, deduplicate repeated polls,
+and resolve the strict `return > 0.001` event from the exact SIP horizon close.
+The feature path can work independently of unavailable legacy IEX history.
+Legacy model handling remains the fallback when the new contract is ineligible.
+
+The live bot still applies its existing daily/intraday blend, absolute threshold
+floors, sizing, market-entry and risk rules. Consequently, standalone holdout
+returns are not a backtest of the complete deployed bot.
+
+After pulling the promotion commit, run on the VM:
+
+```bash
+cd ~/trading-bot
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+set -o pipefail
+BOT_ENV=live OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  ./venv/bin/python3 -u -m train_model.promote_pooled_holdout \
+  --panel data/research_pooled/panel_20261231T143028Z.joblib \
+  --benchmark logs/pooled_model_comparison/results_resume_20261231T151816Z/benchmark.json \
+  --apply \
+  2>&1 | tee "logs/pooled_model_comparison/promote_${stamp}.log"
+```
+
+Without `--apply`, the command verifies/reconstructs without installing files.
+On apply, both models are staged, serialized and loaded for a prediction parity
+check before replacing either active file. Existing artifacts are copied into
+`MODEL_DIR/promotion_backups/pooled_<UTC timestamp>/`, alongside a manifest of old
+and new file hashes. An installation exception rolls back replacements already
+made. The output prints the backup path and each installed target. The legacy
+filenames are retained for loader compatibility (`ABBV_intraday_mom_xgb.pkl` and
+`SPY_intraday_mr_xgb.pkl`); metadata identifies CatBoost explicitly.
+
+Standard legacy retraining is prevented from silently overwriting a different
+feature contract. Legacy champion revalidation explicitly declines these compact
+artifacts rather than scoring them on the wrong features or 15-minute labels.
+A future refresh needs a matching pooled SIP/sector validation workflow; this
+promotion command does not claim to implement that separate workflow.
+
+New bot invocations load these active files automatically. A continuously running
+Python process must reload them or restart through its existing service workflow.
+In regular hours, look for `[POOLED INFERENCE]`; unavailable data or a mismatched
+regime is explained by `[POOLED INFERENCE SKIP]`. No order is placed by the
+promotion command itself.

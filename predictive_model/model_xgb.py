@@ -3603,6 +3603,10 @@ def compute_signals(
                     model_used = None
 
                     for cand_name, cand_model in prediction_models:
+                        # Compact pooled artifacts use their own SIP feature path
+                        # below and never consume legacy feature columns.
+                        if cand_model.get("feature_contract") == "pooled_compact_intraday_v1":
+                            continue
                         try:
                             pred = predict_from_model(cand_model, df_feat_intra)
                             if pred is not None:
@@ -3699,6 +3703,49 @@ def compute_signals(
         results["intraday_prob"] = None
         results["intraday_quality_score"] = 0.0
         results["intraday_probability_status"] = "inference_error"
+
+    # The pooled path is independent of legacy IEX feature availability. Its
+    # completed SIP features own the tested regime rule and freshness checks.
+    if market_session == "market_hours":
+        from predictive_model.pooled_runtime import CONTRACT, predict_pooled
+        for pooled_name, pooled_model, pooled_age in fresh_models:
+            if pooled_model.get("feature_contract") != CONTRACT:
+                continue
+            try:
+                prediction = predict_pooled(
+                    pooled_model, symU,
+                    max_age_minutes=EXTENDED_HOURS_MAX_INTRADAY_BAR_AGE_MINUTES,
+                )
+                context = prediction["pooled_context"]
+                results.update(
+                    intraday_prob=float(prediction["final_prob"]),
+                    intraday_prediction=prediction,
+                    intraday_model_used=pooled_name,
+                    intraday_signal=get_signal_details(prediction),
+                    intraday_probability_status="validated_model",
+                    intraday_probability_source="intraday_model",
+                    allow_intraday=True,
+                    intraday_quality_score=min(1.0, context["history_rows"] / 120.0),
+                    intraday_regime=context["regime"],
+                    intraday_regime_raw=context["regime"],
+                    intraday_regime_source=CONTRACT,
+                    intraday_bar_source="alpaca_sip_pooled",
+                    intraday_latest_bar_time=context["bar_time"],
+                    intraday_bar_age_minutes=context["bar_age_minutes"],
+                    intraday_bar_fresh=True,
+                    intraday_rows=context["history_rows"],
+                )
+                results[f"{pooled_name}_model_age_days"] = pooled_age
+                results["intraday_candidate_order"] = [pooled_name] + [
+                    name for name in results.get("intraday_candidate_order", []) if name != pooled_name
+                ]
+                log_prediction(symU, pooled_name, prediction["final_prob"],
+                               prediction["feature_close_price"], prediction_details=prediction)
+                print(f"[POOLED INFERENCE] {symU}/{pooled_name}: "
+                      f"regime={context['regime']} bar={context['bar_time']}")
+                break
+            except Exception as exc:
+                print(f"[POOLED INFERENCE SKIP] {symU}/{pooled_name}: {exc}")
 
     # Intraday probability is trained on 15-minute features. A fresh 1-minute
     # price used by momentum/limit-price checks does not make stale 15-minute
