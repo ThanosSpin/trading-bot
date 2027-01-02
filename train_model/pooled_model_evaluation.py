@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 from sklearn.metrics import brier_score_loss
 
 from predictive_model.model_evaluation import (
@@ -248,7 +249,7 @@ def evaluate_pooled(
             cal.actual,
         )
         calibrated = CalibratedClassifierCV(
-            classifier, method="sigmoid", cv="prefit", n_jobs=1
+            FrozenEstimator(classifier), method="sigmoid", ensemble=False, n_jobs=1
         )
         calibrated.fit(cal[features], cal.actual)
         threshold = sample_symbols(threshold, mode)

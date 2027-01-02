@@ -8,6 +8,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, log_loss
 from xgboost import XGBClassifier
 
@@ -454,9 +455,9 @@ def evaluate_walk_forward(
             X_test = X_test.loc[:, fold_features]
             estimator = _fit_estimator(estimator_family, model_params, X_fit, y_fit, X_cal, y_cal)
         calibrated = CalibratedClassifierCV(
-            estimator,
+            FrozenEstimator(estimator),
             method="sigmoid",
-            cv="prefit",
+            ensemble=False,
             # The estimator already carries the configured worker limit.
             # Keeping calibration single-process avoids duplicating a fitted
             # XGBoost model in memory on small VMs.
@@ -498,7 +499,8 @@ def evaluate_walk_forward(
                 move_cal,
             )
             movement_calibrated = CalibratedClassifierCV(
-                movement_estimator, method="sigmoid", cv="prefit", n_jobs=1
+                FrozenEstimator(movement_estimator),
+                method="sigmoid", ensemble=False, n_jobs=1
             )
             movement_calibrated.fit(
                 X.iloc[

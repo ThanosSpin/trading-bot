@@ -5,6 +5,7 @@ import hashlib
 import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 from sklearn.metrics import roc_auc_score
 
 from predictive_model.model_evaluation import (
@@ -53,6 +54,11 @@ def _canonical_state(value):
     import json
     import tempfile
 
+    if isinstance(value, FrozenEstimator):
+        # Freezing changes fitting behavior, not prediction weights. Some native
+        # estimators delegate __deepcopy__ through this wrapper and copy back as
+        # the underlying fitted estimator; both forms must have the same ID.
+        return _canonical_state(value.estimator)
     if value is None or isinstance(value, (str, bool, int)):
         return value
     if isinstance(value, (float, np.floating)):
@@ -218,7 +224,9 @@ def fit_group(panel, features, mode, source, plan, end):
         cal[features],
         cal.actual,
     )
-    model = CalibratedClassifierCV(base, method="sigmoid", cv="prefit", n_jobs=1)
+    model = CalibratedClassifierCV(
+        FrozenEstimator(base), method="sigmoid", ensemble=False, n_jobs=1
+    )
     model.fit(cal[features], cal.actual)
     return dict(
         model=model,
@@ -501,7 +509,9 @@ def development_evaluation(panel, features, mode, symbols, family, plan):
         base = _fit_estimator(
             family, MODEL_PARAMS, fit[features], fit.actual, cal[features], cal.actual
         )
-        model = CalibratedClassifierCV(base, method="sigmoid", cv="prefit", n_jobs=1)
+        model = CalibratedClassifierCV(
+            FrozenEstimator(base), method="sigmoid", ensemble=False, n_jobs=1
+        )
         model.fit(cal[features], cal.actual)
         threshold = sample_symbols(threshold, mode)
         test = sample_symbols(test, mode)

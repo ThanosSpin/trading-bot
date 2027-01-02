@@ -296,6 +296,7 @@ class MonthlySelectionTests(unittest.TestCase):
     ):
         from predictive_model.model_evaluation import _fit_estimator
         from sklearn.calibration import CalibratedClassifierCV
+        from sklearn.frozen import FrozenEstimator
         from tests import test_horizon_accounting
 
         inputs = test_horizon_accounting.HorizonAccountingTests.inputs()
@@ -311,7 +312,7 @@ class MonthlySelectionTests(unittest.TestCase):
                     y.iloc[180:220],
                 )
                 model = CalibratedClassifierCV(
-                    base, method="sigmoid", cv="prefit", n_jobs=1
+                    FrozenEstimator(base), method="sigmoid", ensemble=False, n_jobs=1
                 ).fit(X.iloc[180:220], y.iloc[180:220])
                 artifact = simple_artifact()
                 artifact["model"] = model

@@ -12,6 +12,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 from sklearn.metrics import roc_auc_score
 
 from predictive_model.model_evaluation import (
@@ -126,7 +127,9 @@ def reconstruct(item, now):
         cal[features],
         cal.actual,
     )
-    model = CalibratedClassifierCV(classifier, method="sigmoid", cv="prefit", n_jobs=1)
+    model = CalibratedClassifierCV(
+        FrozenEstimator(classifier), method="sigmoid", ensemble=False, n_jobs=1
+    )
     model.fit(cal[features], cal.actual)
     threshold = sample_symbols(threshold, mode)
     threshold = threshold.loc[threshold.symbol.eq(symbol)]

@@ -1,7 +1,6 @@
 # model_xgb.py
 import os
 import traceback
-import warnings
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Tuple, Union
 from pathlib import Path
@@ -10,6 +9,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 from sklearn.metrics import (
     accuracy_score,
     brier_score_loss,
@@ -74,8 +74,6 @@ MODEL_DIR = Path(CONFIG_MODEL_DIR).resolve()
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 CALIBRATOR_DIR = MODEL_DIR / "calibrators"
 _calibrator_cache = {}
-
-warnings.filterwarnings("ignore", message=".*cv='prefit'.*")
 
 INTRADAY_TARGET_OVERRIDES = {
     ("SPY", "intraday_mr"): {
@@ -1594,9 +1592,9 @@ def train_model(
     )
     try:
         calibrated_model = CalibratedClassifierCV(
-            model,
+            FrozenEstimator(model),
             method=calibration_method,
-            cv="prefit",
+            ensemble=False,
             n_jobs=MODEL_TRAIN_N_JOBS,
         )
         calibrated_model.fit(X_cal, y_cal)
@@ -1648,9 +1646,9 @@ def train_model(
             verbose=False,
         )
         movement_model = CalibratedClassifierCV(
-            movement_base,
+            FrozenEstimator(movement_base),
             method="sigmoid",
-            cv="prefit",
+            ensemble=False,
             n_jobs=MODEL_TRAIN_N_JOBS,
         )
         movement_model.fit(move_X_cal, move_y_cal)
