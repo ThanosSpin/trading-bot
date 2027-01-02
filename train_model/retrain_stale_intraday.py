@@ -47,6 +47,8 @@ def _artifact_age_days(symbol: str, mode: str, now: datetime):
     except Exception as exc:
         return None, f"artifact_unreadable:{exc}"
 
+    if (artifact or {}).get("feature_contract") in {"pooled_compact_intraday_v1", "pooled_compact_daily_v1"}:
+        return None, "pooled_monthly_managed"
     trained_at = _parse_timestamp((artifact or {}).get("trained_at"))
     if trained_at is None:
         return None, "trained_at_missing_or_invalid"
@@ -104,6 +106,7 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     attempts = _load_attempt_state()
     due_by_symbol = {}
+    pooled_present = False
 
     print(
         f"[STALE INTRADAY RETRAIN] checked_at={now.isoformat()} "
@@ -116,6 +119,10 @@ def main() -> int:
         for mode in INTRADAY_MODES:
             key = f"{symbol.upper()}/{mode}"
             age_days, issue = _artifact_age_days(symbol.upper(), mode, now)
+            if issue == "pooled_monthly_managed":
+                pooled_present = True
+                print(f"[STALE INTRADAY RETRAIN] {key}: managed by monthly pooled selection")
+                continue
             if issue:
                 print(f"[STALE INTRADAY RETRAIN] {key}: due ({issue})")
                 due = True
@@ -173,6 +180,8 @@ def main() -> int:
                     f"revalidation: {exc}"
                 )
                 continue
+            if artifact.get("feature_contract") == "pooled_compact_intraday_v1":
+                continue  # Matching SIP/sector revalidation is handled below.
             due, reason = champion_revalidation_due(artifact, now)
             print(
                 f"[CHAMPION REVALIDATION SCHEDULE] {symbol}/{mode}: "
@@ -202,6 +211,21 @@ def main() -> int:
         except Exception as exc:
             failures.append(f"champion revalidation: {exc}")
             print(f"[ERROR] Champion revalidation failed: {exc}")
+
+    if pooled_present:
+        cache_manifest = MODEL_ROOT.parent / "data_cache/pooled_monthly/cache.json"
+        if cache_manifest.exists():
+            try:
+                from train_model.monthly_pooled import main as pooled_main
+                status = pooled_main(["--revalidate-only", "--apply"])
+                if status:
+                    failures.append(f"pooled revalidation exited with status {status}")
+            except BlockingIOError:
+                print("[POOLED REVALIDATION] Another pooled maintenance run is active; skipping duplicate")
+            except Exception as exc:
+                failures.append(f"pooled revalidation: {exc}")
+        else:
+            print("[POOLED REVALIDATION] Initialize monthly pooled cache before scheduled checks")
 
     # The metrics fallback has its own validation and promotion state. Refresh
     # it on every scheduled weekly run, including weeks with no stale XGBoost

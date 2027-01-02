@@ -87,7 +87,7 @@ def log_prediction(symbol: str, mode: str, predicted_prob: float, price: float, 
     
     # Pooled forecasts are defined at completed-bar availability, not at the
     # five-minute polling time/current quote. Keep their 60-minute labels aligned.
-    if (prediction_details or {}).get("feature_contract") == "pooled_compact_intraday_v1":
+    if (prediction_details or {}).get("feature_contract") in {"pooled_compact_intraday_v1", "pooled_compact_daily_v1"}:
         timestamp = pd.Timestamp(prediction_details["feature_available_at"])
         if timestamp.tzinfo is None:
             raise ValueError("Pooled prediction availability must be timezone aware")

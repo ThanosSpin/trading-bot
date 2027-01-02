@@ -202,7 +202,7 @@ def predict_pooled(
         decision_threshold=artifact["decision_threshold"],
         threshold_metric="cost_aware_net_return",
         model_type="binary",
-        model_family="catboost",
+        model_family=artifact.get("model_family", "catboost"),
         feature_contract=CONTRACT,
         target_horizon="60min",
         target_min_move=0.001,
@@ -247,3 +247,139 @@ def outcome_close(symbol, prediction_time, now=None, api=None, cache_dir=None):
         return None
     price = float(bars.loc[start, "Close"])
     return price if np.isfinite(price) and price > 0 else None
+
+
+DAILY_CONTRACT = "pooled_compact_daily_v1"
+
+
+def fetch_daily_history(symbol, now, cache_dir, api):
+    from alpaca_trade_api.rest import TimeFrame
+
+    now = pd.Timestamp(now).tz_convert("UTC")
+    root = Path(cache_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / f"{symbol}_daily_sip.joblib"
+    slot = now.floor("15min").isoformat()
+    if path.exists():
+        cached = joblib.load(path)
+        if cached["slot"] == slot:
+            return cached["bars"]
+    records = [
+        (bar.t, float(bar.o), float(bar.h), float(bar.l), float(bar.c), float(bar.v))
+        for bar in api.get_bars_iter(
+            symbol,
+            TimeFrame.Day,
+            start=(now - pd.Timedelta(days=400)).isoformat(),
+            end=now.isoformat(),
+            feed="sip",
+            adjustment="all",
+        )
+    ]
+    if not records:
+        raise ValueError("No SIP daily history")
+    frame = pd.DataFrame(
+        records, columns=["timestamp", "Open", "High", "Low", "Close", "Volume"]
+    )
+    frame["timestamp"] = pd.to_datetime(frame.timestamp, utc=True)
+    frame = frame.set_index("timestamp").sort_index()
+    from uuid import uuid4
+
+    temporary = path.with_suffix(f".{uuid4().hex}.tmp")
+    joblib.dump(dict(slot=slot, bars=frame), temporary)
+    temporary.replace(path)
+    return frame
+
+
+def predict_pooled_daily(artifact, symbol, now=None, api=None, cache_dir=None):
+    from predictive_model.session_approval import session_inference_eligibility
+    from train_model.pooled_research_data import daily_features, clean_daily
+    from predictive_model.pooled_calendar import year_bounds
+
+    now = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
+    if (
+        not session_inference_eligibility(artifact, "regular")[0]
+        or intraday_session_types(pd.DatetimeIndex([now])).iloc[0] != "regular"
+    ):
+        raise ValueError("Pooled daily approval is regular-hours only")
+    if (
+        artifact.get("feature_contract") != DAILY_CONTRACT
+        or artifact.get("symbol") != symbol
+    ):
+        raise ValueError("Pooled daily schema/symbol mismatch")
+    if api is None:
+        from broker import get_trading_api
+
+        api = get_trading_api()
+    if cache_dir is None:
+        from config import DATA_DIR
+
+        cache_dir = Path(DATA_DIR) / "pooled_live_cache"
+    names = (symbol, "SPY", artifact["sector_symbol"])
+    histories = {
+        name: fetch_daily_history(name, now, cache_dir, api) for name in set(names)
+    }
+    trimmed = {}
+    for name, bars in histories.items():
+        available = bars.index.tz_convert(
+            "America/New_York"
+        ).normalize() + pd.Timedelta(hours=16)
+        trimmed[name] = bars.loc[available <= now]
+    features, _, _ = daily_features(*(trimmed[name] for name in names))
+    if features.empty or list(features.columns) != artifact["features"]:
+        raise ValueError("Pooled daily features unavailable")
+    latest = features.iloc[[-1]]
+    valid_days = {**year_bounds(now.year - 1), **year_bounds(now.year)}
+    completed = [
+        pd.Timestamp(day).tz_localize("America/New_York") + pd.Timedelta(hours=16)
+        for day in valid_days
+        if pd.Timestamp(day).tz_localize("America/New_York") + pd.Timedelta(hours=16)
+        <= now
+    ]
+    if (
+        not completed
+        or latest.index[-1] != max(completed)
+        or not np.isfinite(latest.to_numpy()).all()
+    ):
+        raise ValueError("Pooled daily latest completed session is missing/stale")
+    probability = float(artifact["model"].predict_proba(latest)[0, 1])
+    from predictive_model.model_xgb import probability_to_position_size
+
+    return dict(
+        final_prob=probability,
+        decision_threshold=artifact["decision_threshold"],
+        threshold_metric="cost_aware_net_return",
+        position_size=probability_to_position_size(
+            probability, artifact["decision_threshold"]
+        ),
+        model_type="binary",
+        model_family=artifact["model_family"],
+        feature_contract=DAILY_CONTRACT,
+        feature_available_at=latest.index[-1].isoformat(),
+        feature_close_price=float(
+            clean_daily(trimmed[symbol]).loc[latest.index[-1], "Close"]
+        ),
+        target_contract_version=3,
+        target_min_move=0.001,
+        target_horizon="next_trading_session",
+        top_features=[],
+    )
+
+
+def daily_outcome_close(symbol, prediction_time, now=None, api=None, cache_dir=None):
+    from train_model.pooled_research_data import clean_daily
+
+    now = pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
+    if api is None:
+        from broker import get_trading_api
+
+        api = get_trading_api()
+    if cache_dir is None:
+        from config import DATA_DIR
+
+        cache_dir = Path(DATA_DIR) / "pooled_live_cache"
+    benchmark = clean_daily(fetch_daily_history("SPY", now, cache_dir, api))
+    later = benchmark.index[benchmark.index > pd.Timestamp(prediction_time)]
+    if not len(later) or later[0] > now:
+        return None
+    bars = clean_daily(fetch_daily_history(symbol, now, cache_dir, api))
+    return float(bars.loc[later[0], "Close"]) if later[0] in bars.index else None

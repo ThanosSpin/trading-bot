@@ -2865,7 +2865,8 @@ def compute_signals(
             results["daily_rows"] = len(df_daily)
             df_feat = build_daily_features(df_daily)
 
-            daily_prediction = predict_from_model(model_daily, df_feat)
+            daily_prediction = (None if (model_daily or {}).get("feature_contract") == "pooled_compact_daily_v1"
+                                else predict_from_model(model_daily, df_feat))
             results["daily_prediction"] = daily_prediction
             results["daily_prob"] = get_final_prob(daily_prediction)
             results["daily_signal"] = get_signal_details(daily_prediction)
@@ -2906,6 +2907,21 @@ def compute_signals(
                     pass
     except Exception as e:
         print(f"[ERROR] Daily prediction error: {e}")
+
+    if (model_daily or {}).get("feature_contract") == "pooled_compact_daily_v1":
+        from predictive_model.pooled_runtime import predict_pooled_daily
+        from predictive_model.session_approval import session_inference_eligibility
+        try:
+            age = _artifact_age_days(model_daily, session_scope="regular")
+            if age is None or age >= INTRADAY_MODEL_MAX_AGE_DAYS:
+                raise ValueError("Pooled daily validation is stale")
+            prediction = predict_pooled_daily(model_daily, symU)
+            results["daily_prediction"] = prediction
+            results["daily_prob"] = get_final_prob(prediction)
+            results["daily_signal"] = get_signal_details(prediction)
+            log_prediction(symU, "daily", prediction["final_prob"], prediction["feature_close_price"], prediction_details=prediction)
+        except Exception as exc:
+            print(f"[POOLED DAILY SKIP] {symU}: {exc}")
 
     df_intra_resampled = None
     vol = None

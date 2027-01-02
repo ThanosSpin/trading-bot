@@ -449,6 +449,9 @@ def _validate_existing(symbols: List[str]) -> Tuple[dict, List[str]]:
 
 
 def main() -> int:
+    if "--pooled" in sys.argv[1:]:
+        from train_model.monthly_pooled import main as pooled_main
+        return pooled_main([argument for argument in sys.argv[1:] if argument != "--pooled"])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--symbols", nargs="+", help="Optional symbol subset")
     parser.add_argument(

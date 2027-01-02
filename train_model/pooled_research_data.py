@@ -3,8 +3,8 @@
 import numpy as np
 import pandas as pd
 
-from predictive_model.target_contract import intraday_forward_returns
-from predictive_model.time_features import intraday_session_types
+from predictive_model.pooled_calendar import forward_returns as intraday_forward_returns
+from predictive_model.pooled_calendar import intraday_session_types
 from train_model.research_universe import build_features
 
 EVALUATION_SYMBOLS = ("NVDA", "AAPL", "SPY", "ABBV", "PLTR")

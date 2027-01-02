@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from predictive_model.target_contract import intraday_forward_returns
-from predictive_model.time_features import intraday_session_types, intraday_session_keys
+from predictive_model.pooled_calendar import intraday_session_types, intraday_session_keys
 from predictive_model.model_evaluation import evaluation_sample_positions
 
 UNIVERSE_FEATURES = (

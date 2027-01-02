@@ -323,7 +323,11 @@ def update_outcomes_for_symbol(symbol: str, lookback_hours: int = None) -> int:
                 min_move = 0.002 if horizon_minutes == 60 else 0.0008
                 outcome_horizon = f"{horizon_minutes}min"
             else:
-                actual_price = get_next_day_close(symbol, pred_time)
+                if str(row.get("target_contract_version")) in {"3", "3.0"}:
+                    from predictive_model.pooled_runtime import daily_outcome_close
+                    actual_price = daily_outcome_close(symbol, pred_time)
+                else:
+                    actual_price = get_next_day_close(symbol, pred_time)
                 min_move = 0.002
                 outcome_horizon = "next_trading_session"
             saved_min_move = pd.to_numeric(row.get("target_min_move"), errors="coerce")

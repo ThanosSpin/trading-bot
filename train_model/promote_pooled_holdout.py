@@ -237,13 +237,23 @@ def reconstruct(item, now):
     return artifact, test[features].iloc[[-1]]
 
 
-def install(artifacts, model_dir, now):
+def install(artifacts, model_dir, now, expected_active_files=None):
     model_dir = Path(model_dir)
     model_dir.mkdir(parents=True, exist_ok=True)
     with (model_dir / "pooled_promotion.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if expected_active_files is not None:
+            for filename, expected in expected_active_files.items():
+                active = model_dir / filename
+                actual = digest(active) if active.exists() else None
+                if actual != expected:
+                    raise ValueError(
+                        "Incumbent changed before installation; keeping current files"
+                    )
         stamp = now.strftime("%Y%m%dT%H%M%S%fZ")
-        backup = model_dir / "promotion_backups" / f"pooled_{stamp}"
+        from uuid import uuid4
+
+        backup = model_dir / "promotion_backups" / f"pooled_{stamp}_{uuid4().hex[:8]}"
         backup.mkdir(parents=True, exist_ok=False)
         manifest = {"backup_dir": str(backup.resolve()), "models": []}
         with tempfile.TemporaryDirectory(

@@ -5,19 +5,20 @@ def session_inference_eligibility(artifact, session):
     allowed_sessions = (artifact or {}).get("allowed_sessions")
     if allowed_sessions is not None and session not in allowed_sessions:
         return False, "session explicitly disabled for this artifact"
+    support = (0, 0) if (artifact or {}).get("feature_contract") == "pooled_compact_daily_v1" else (100, 8)
     validation = (artifact or {}).get("champion_revalidation") or {}
     if validation.get("version") == 1:
         scope = (validation.get("scopes") or {}).get(session) or {}
         if scope.get("performance_suspended") is True:
             return False, "suspended after supported session validation failure"
-        if scope.get("accepted") is False and validation_status(scope) == "failed":
+        if scope.get("accepted") is False and validation_status(scope, *support) == "failed":
             return False, "suspended after supported session validation failure"
     approval = (artifact or {}).get("promotion_evaluation") or {}
     if approval.get("session_approval_version") != 1:
         return True, "legacy artifact uses existing age and validation policy"
     if validation.get("version") == 1:
         recent_scope = (validation.get("scopes") or {}).get(session) or {}
-        if recent_scope.get("accepted") is True and validation_status(recent_scope) == "passed":
+        if recent_scope.get("accepted") is True and validation_status(recent_scope, *support) == "passed":
             from datetime import datetime, timezone, timedelta
             try:
                 timestamp = datetime.fromisoformat(
